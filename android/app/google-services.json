@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "468050778748",
+    "project_id": "wallet-manager-km",
+    "storage_bucket": "wallet-manager-km.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:468050778748:android:fcb4d163dcb297877d07f9",
+        "android_client_info": {
+          "package_name": "com.kamlesh.walletmanager"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "468050778748-r9t7sck038ht0vhsc76tb06j0i8v6vmn.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.kamlesh.walletmanager",
+            "certificate_hash": "c775ea6dc8aa803e654c11c9ea0bb01b41769743"
+          }
+        },
+        {
+          "client_id": "468050778748-hog5t8oalfld2i5bmvh1ut1d0c9gsrd7.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAVbvFcIOusdzYLn1N6kR4EZF5SaCaAL8w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "468050778748-hog5t8oalfld2i5bmvh1ut1d0c9gsrd7.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

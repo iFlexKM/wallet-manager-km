@@ -27,11 +27,51 @@ class _BackupSyncScreenState extends ConsumerState<BackupSyncScreen> {
   bool _isLoading = false;
   DateTime? _lastSyncTime;
   DateTime? _remoteBackupTime;
+  String? _errorTitle;
+  String? _errorDetail;
 
   @override
   void initState() {
     super.initState();
     _loadStatus();
+  }
+
+  void _clearError() {
+    if (_errorTitle != null || _errorDetail != null) {
+      setState(() {
+        _errorTitle = null;
+        _errorDetail = null;
+      });
+    }
+  }
+
+  void _showDriveError<T>(DriveOperationResult<T> result) {
+    if (result.isCancelled) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Google Sign-In was cancelled.')),
+        );
+      }
+      return;
+    }
+
+    final codePrefix = result.errorCode != null ? '[${result.errorCode}] ' : '';
+    final message = result.errorMessage ?? 'Google Drive operation failed.';
+
+    if (mounted) {
+      setState(() {
+        _errorTitle = '$codePrefix$message';
+        _errorDetail = (result.errorDetail != null && result.errorDetail != message)
+            ? result.errorDetail
+            : null;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message, maxLines: 3, overflow: TextOverflow.ellipsis),
+          duration: const Duration(seconds: 5),
+        ),
+      );
+    }
   }
 
   Future<void> _loadStatus() async {
@@ -40,7 +80,12 @@ class _BackupSyncScreenState extends ConsumerState<BackupSyncScreen> {
     DateTime? parsed = savedIso != null ? DateTime.tryParse(savedIso) : null;
 
     if (mounted) {
-      setState(() => _lastSyncTime = parsed);
+      setState(() {
+        _lastSyncTime = parsed;
+        if (_errorTitle == null && GoogleDriveBackupService.instance.lastError != null) {
+          _errorTitle = GoogleDriveBackupService.instance.lastError;
+        }
+      });
     }
 
     if (GoogleDriveBackupService.instance.currentUser != null) {
@@ -54,6 +99,26 @@ class _BackupSyncScreenState extends ConsumerState<BackupSyncScreen> {
   String _formatTimestamp(DateTime? dt) {
     if (dt == null) return 'Never backed up yet';
     return '${DateFormatters.formatDateWithDay(dt.toLocal())} • ${DateFormatters.formatTime(dt.toLocal())}';
+  }
+
+  Future<void> _connectGoogleAccount() async {
+    _clearError();
+    setState(() => _isLoading = true);
+    try {
+      final result = await GoogleDriveBackupService.instance.signInWithResult();
+      if (!mounted) return;
+      if (result.success && result.data != null) {
+        HapticFeedback.mediumImpact();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Connected as ${result.data!.email}')),
+        );
+        await _loadStatus();
+      } else {
+        _showDriveError(result);
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   Future<void> _exportLocalBackup() async {
@@ -140,21 +205,19 @@ class _BackupSyncScreenState extends ConsumerState<BackupSyncScreen> {
   }
 
   Future<void> _syncToGoogleDrive() async {
+    _clearError();
     setState(() => _isLoading = true);
     try {
-      final success = await GoogleDriveBackupService.instance.uploadBackupToDrive();
-      if (mounted) {
-        if (success) {
-          HapticFeedback.mediumImpact();
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Google Drive backup completed!')),
-          );
-          await _loadStatus();
-        } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Drive backup failed. Please check internet & Google account.')),
-          );
-        }
+      final result = await GoogleDriveBackupService.instance.uploadBackupToDrive();
+      if (!mounted) return;
+      if (result.success) {
+        HapticFeedback.mediumImpact();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Google Drive backup completed!')),
+        );
+        await _loadStatus();
+      } else {
+        _showDriveError(result);
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -187,24 +250,23 @@ class _BackupSyncScreenState extends ConsumerState<BackupSyncScreen> {
 
     if (confirm != true) return;
 
+    _clearError();
     setState(() => _isLoading = true);
     try {
-      final success = await GoogleDriveBackupService.instance.restoreBackupFromDrive();
-      if (success) {
+      final result = await GoogleDriveBackupService.instance.restoreBackupFromDrive();
+      if (result.success) {
         await ref.read(accountsProvider.notifier).loadAccounts();
         await ref.read(transactionsProvider.notifier).loadTransactions();
         await ref.read(budgetsProvider.notifier).loadBudgets();
       }
-      if (mounted) {
+      if (!mounted) return;
+      if (result.success) {
+        HapticFeedback.mediumImpact();
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              success
-                  ? 'Google Drive backup restored successfully!'
-                  : 'No backup found or restore failed.',
-            ),
-          ),
+          const SnackBar(content: Text('Google Drive backup restored successfully!')),
         );
+      } else {
+        _showDriveError(result);
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -214,7 +276,11 @@ class _BackupSyncScreenState extends ConsumerState<BackupSyncScreen> {
   Future<void> _handleSignOut() async {
     await GoogleDriveBackupService.instance.signOut();
     if (mounted) {
-      setState(() => _remoteBackupTime = null);
+      setState(() {
+        _remoteBackupTime = null;
+        _errorTitle = null;
+        _errorDetail = null;
+      });
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Disconnected from Google Drive.')),
       );
@@ -234,7 +300,71 @@ class _BackupSyncScreenState extends ConsumerState<BackupSyncScreen> {
           ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              // Honest Manual Backup Status Card (replaces non-functional auto-sync toggle)
+              // Diagnostic error banner surfacing exact Google Sign-In / Drive failure details
+              if (_errorTitle != null) ...[
+                Container(
+                  margin: const EdgeInsets.only(bottom: 14),
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: AppColors.expenseLight.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: AppColors.expenseLight.withValues(alpha: 0.35),
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(Icons.error_outline_rounded, color: AppColors.expenseLight, size: 20),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              _errorTitle!,
+                              style: const TextStyle(
+                                color: AppColors.textPrimaryDark,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                                height: 1.35,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            visualDensity: VisualDensity.compact,
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(),
+                            icon: const Icon(Icons.close_rounded, color: AppColors.textMutedDark, size: 18),
+                            onPressed: _clearError,
+                          ),
+                        ],
+                      ),
+                      if (_errorDetail != null) ...[
+                        const SizedBox(height: 8),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.25),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: SelectableText(
+                            _errorDetail!,
+                            style: const TextStyle(
+                              color: AppColors.textSecondaryDark,
+                              fontSize: 10.5,
+                              fontFamily: 'monospace',
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+
+              // Honest Manual Backup Status Card
               AmbientMeshGlow(
                 child: GlassCard(
                   enableBlur: true,
@@ -323,13 +453,37 @@ class _BackupSyncScreenState extends ConsumerState<BackupSyncScreen> {
                         ),
                       ),
                       const SizedBox(height: 16),
+                      if (user == null) ...[
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.accentSky,
+                              foregroundColor: const Color(0xFF060911),
+                              padding: const EdgeInsets.symmetric(vertical: 13),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                            ),
+                            onPressed: _isLoading ? null : _connectGoogleAccount,
+                            icon: const Icon(Icons.login_rounded, size: 18),
+                            label: const Text(
+                              'Connect Google Account',
+                              style: TextStyle(fontWeight: FontWeight.w800),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                      ],
                       Row(
                         children: [
                           Expanded(
                             child: ElevatedButton.icon(
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.accentSky,
-                                foregroundColor: const Color(0xFF060911),
+                                backgroundColor: user != null
+                                    ? AppColors.accentSky
+                                    : Colors.white.withValues(alpha: 0.10),
+                                foregroundColor: user != null
+                                    ? const Color(0xFF060911)
+                                    : AppColors.textPrimaryDark,
                                 padding: const EdgeInsets.symmetric(vertical: 12),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                               ),

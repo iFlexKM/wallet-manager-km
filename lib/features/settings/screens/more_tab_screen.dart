@@ -11,6 +11,8 @@ import '../../../core/services/csv_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/glass_widgets.dart';
 import '../../accounts/providers/account_provider.dart';
+import '../../auth/providers/firebase_auth_provider.dart';
+import '../../auth/screens/sign_in_screen.dart';
 import '../../budgets/screens/budgets_screen.dart';
 import '../../transactions/providers/transaction_provider.dart';
 import 'about_screen.dart';
@@ -154,6 +156,8 @@ class _MoreTabScreenState extends ConsumerState<MoreTabScreen> {
   @override
   Widget build(BuildContext context) {
     final symbol = ref.watch(currencySymbolProvider);
+    final userAsync = ref.watch(firebaseUserProvider);
+    final user = userAsync.valueOrNull;
 
     return Scaffold(
       backgroundColor: AppColors.darkBackground,
@@ -170,6 +174,179 @@ class _MoreTabScreenState extends ConsumerState<MoreTabScreen> {
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.5,
               ),
+            ),
+            const SizedBox(height: 16),
+
+            // Firebase Account Card (optional; app always works offline)
+            GlassCard(
+              padding: const EdgeInsets.all(16),
+              borderRadius: 20,
+              child: user != null
+                  ? Row(
+                      children: [
+                        Container(
+                          width: 46,
+                          height: 46,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: const LinearGradient(
+                              colors: [AppColors.accentSky, AppColors.accentIndigo],
+                            ),
+                          ),
+                          child: Text(
+                            ((user.displayName?.trim().isNotEmpty == true
+                                        ? user.displayName!.trim()
+                                        : (user.email ?? 'U'))
+                                    .substring(0, 1))
+                                .toUpperCase(),
+                            style: const TextStyle(
+                              color: Color(0xFF060911),
+                              fontSize: 18,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                user.displayName?.trim().isNotEmpty == true
+                                    ? user.displayName!.trim()
+                                    : 'Wallet Manager User',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: AppColors.textPrimaryDark,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                user.email ?? 'Signed in',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: AppColors.textSecondaryDark,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () async {
+                            final confirm = await showDialog<bool>(
+                              context: context,
+                              builder: (ctx) => AlertDialog(
+                                backgroundColor: AppColors.darkCard,
+                                title: const Text('Sign Out?'),
+                                content: const Text(
+                                  'Your local SQLite data will remain safely on this device.',
+                                  style: TextStyle(color: AppColors.textSecondaryDark, fontSize: 13),
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(ctx, false),
+                                    child: const Text(
+                                      'Cancel',
+                                      style: TextStyle(color: AppColors.textSecondaryDark),
+                                    ),
+                                  ),
+                                  ElevatedButton(
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: AppColors.expense,
+                                    ),
+                                    onPressed: () => Navigator.pop(ctx, true),
+                                    child: const Text(
+                                      'Sign Out',
+                                      style: TextStyle(
+                                        color: Color(0xFF060911),
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                            if (confirm == true) {
+                              await ref.read(authControllerProvider.notifier).signOut();
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Signed out. Continuing offline with local data.'),
+                                  ),
+                                );
+                              }
+                            }
+                          },
+                          child: const Text(
+                            'Sign Out',
+                            style: TextStyle(
+                              color: AppColors.expenseLight,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    )
+                  : Row(
+                      children: [
+                        const _LeadingIconPill(
+                          icon: Icons.person_outline_rounded,
+                          color: AppColors.accentSky,
+                        ),
+                        const SizedBox(width: 14),
+                        const Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Offline / Local Mode',
+                                style: TextStyle(
+                                  color: AppColors.textPrimaryDark,
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              SizedBox(height: 2),
+                              Text(
+                                'Sign in optionally with email or Google',
+                                style: TextStyle(
+                                  color: AppColors.textSecondaryDark,
+                                  fontSize: 11.5,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.accentSky,
+                            foregroundColor: const Color(0xFF060911),
+                            elevation: 0,
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                          ),
+                          onPressed: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const SignInScreen(returnToCaller: true),
+                            ),
+                          ),
+                          child: const Text(
+                            'Sign In',
+                            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800),
+                          ),
+                        ),
+                      ],
+                    ),
             ),
             const SizedBox(height: 18),
 

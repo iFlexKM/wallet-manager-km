@@ -2,7 +2,7 @@ name: wallet_manager
 description: "A pixel-perfect, high-performance Wallet Manager personal finance app built with Flutter, SQLite offline-first ledger, Google Drive sync, and GitHub Releases OTA in-app updater."
 publish_to: 'none'
 
-version: 1.2.0+4
+version: 1.3.0+5
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -38,6 +38,10 @@ dependencies:
   open_filex: ^4.5.0
   package_info_plus: ^8.0.2
   url_launcher: ^6.3.0
+
+  # Firebase Authentication (optional cloud account; app works offline without it)
+  firebase_core: ^3.12.1
+  firebase_auth: ^5.5.1
 
   # Cloud Backup & Google Drive Integration
   google_sign_in: ^6.2.1

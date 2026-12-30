@@ -1,4 +1,4 @@
-package com.kamlesh.moneymanager;
+package com.kamlesh.walletmanager;
 
 import io.flutter.embedding.android.FlutterFragmentActivity;
 

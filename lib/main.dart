@@ -1,3 +1,4 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +12,7 @@ import 'core/services/notification_service.dart';
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
 import 'core/utils/currency_formatter.dart';
+import 'features/auth/services/firebase_auth_service.dart';
 import 'features/security/screens/passcode_lock_screen.dart';
 import 'features/security/screens/splash_screen.dart';
 
@@ -26,6 +28,15 @@ void main() async {
       systemNavigationBarIconBrightness: Brightness.light,
     ),
   );
+
+  // Initialize Firebase safely (app continues offline if unavailable)
+  try {
+    await Firebase.initializeApp();
+    FirebaseAuthService.isFirebaseReady = true;
+  } catch (e) {
+    FirebaseAuthService.isFirebaseReady = false;
+    debugPrint('Firebase initialization skipped: $e');
+  }
 
   // Preload currency symbol preference before first frame
   try {

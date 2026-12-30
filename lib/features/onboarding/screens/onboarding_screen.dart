@@ -4,6 +4,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/glass_widgets.dart';
+import '../../auth/screens/sign_in_screen.dart';
+import '../../auth/services/firebase_auth_service.dart';
 import '../../navigation/main_bottom_nav_scaffold.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -58,9 +60,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(AppConstants.prefOnboardingCompleted, true);
     if (!mounted) return;
+    final hasUser = FirebaseAuthService.instance.currentUser != null;
+    final skippedOffline = prefs.getBool(AppConstants.prefAuthSkippedOffline) ?? false;
+    final Widget destination = (hasUser || skippedOffline)
+        ? const MainBottomNavScaffold()
+        : const SignInScreen();
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
-        pageBuilder: (_, __, ___) => const MainBottomNavScaffold(),
+        pageBuilder: (_, __, ___) => destination,
         transitionsBuilder: (_, anim, __, child) =>
             FadeTransition(opacity: anim, child: child),
         transitionDuration: const Duration(milliseconds: 280),

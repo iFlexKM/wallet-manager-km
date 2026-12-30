@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">Wallet Manager</string>
     <string name="title_activity_main">Wallet Manager</string>
-    <string name="package_name">com.kamlesh.moneymanager</string>
-    <string name="custom_url_scheme">com.kamlesh.moneymanager</string>
+    <string name="package_name">com.kamlesh.walletmanager</string>
+    <string name="custom_url_scheme">com.kamlesh.walletmanager</string>
 </resources>

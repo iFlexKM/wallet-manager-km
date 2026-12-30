@@ -2,7 +2,7 @@
 
 ## Why Consistent Keystore Signing is Critical for OTA Updates
 When Android installs an APK update over an existing installed app, Android's Package Manager strictly verifies:
-1. **Application ID match** (`com.kamlesh.moneymanager`)
+1. **Application ID match** (`com.kamlesh.walletmanager`)
 2. **Package Signature match** (Certificate SHA-256 fingerprint)
 
 If the update APK was signed with a different key or debug keystore:

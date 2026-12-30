@@ -4,6 +4,8 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/glass_widgets.dart';
+import '../../auth/screens/sign_in_screen.dart';
+import '../../auth/services/firebase_auth_service.dart';
 import '../../navigation/main_bottom_nav_scaffold.dart';
 import '../../onboarding/screens/onboarding_screen.dart';
 import 'passcode_lock_screen.dart';
@@ -53,6 +55,8 @@ class _SplashScreenState extends State<SplashScreen>
 
     final prefs = await SharedPreferences.getInstance();
     final onboardingDone = prefs.getBool(AppConstants.prefOnboardingCompleted) ?? false;
+    final skippedOffline = prefs.getBool(AppConstants.prefAuthSkippedOffline) ?? false;
+    final hasFirebaseUser = FirebaseAuthService.instance.currentUser != null;
 
     final passcodeEnabled = await AuthService.instance.isPasscodeEnabled();
     final hasPin = await AuthService.instance.hasPin();
@@ -63,9 +67,14 @@ class _SplashScreenState extends State<SplashScreen>
 
     if (!mounted) return;
 
-    final Widget destination = onboardingDone
-        ? const MainBottomNavScaffold()
-        : const OnboardingScreen();
+    final Widget destination;
+    if (!onboardingDone) {
+      destination = const OnboardingScreen();
+    } else if (!hasFirebaseUser && !skippedOffline) {
+      destination = const SignInScreen();
+    } else {
+      destination = const MainBottomNavScaffold();
+    }
 
     if (requiresLock) {
       Navigator.of(context).pushReplacement(

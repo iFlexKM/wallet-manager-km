@@ -1,7 +1,7 @@
 class AppConstants {
   static const String appName = 'Wallet Manager';
-  static const String currentVersion = '1.2.0';
-  static const int currentVersionCode = 4;
+  static const String currentVersion = '1.3.0';
+  static const int currentVersionCode = 5;
 
   // GitHub OTA In-App Update Configuration
   static const String githubOwner = 'iFlexKM';
@@ -29,4 +29,5 @@ class AppConstants {
   static const String prefReminderHour = 'pref_reminder_hour';
   static const String prefReminderMinute = 'pref_reminder_minute';
   static const String prefOnboardingCompleted = 'pref_onboarding_completed';
+  static const String prefAuthSkippedOffline = 'pref_auth_skipped_offline';
 }

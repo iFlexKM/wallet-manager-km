@@ -147,7 +147,7 @@ jobs:
 
             #### Highlights
             - Dark-Mode Fluid Glass UI with floating pill dock and real app branding
-            - Offline-first SQLite relational ledger (`com.kamlesh.moneymanager`) with double-entry balances
+            - Offline-first SQLite relational ledger (`com.kamlesh.walletmanager`) with double-entry balances
             - Monthly category budgets with progress bars & near-limit alerts
             - First-launch 3-slide onboarding flow
             - Passcode & Biometric unlock with background auto-lock
