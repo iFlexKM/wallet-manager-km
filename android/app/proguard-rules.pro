@@ -7,6 +7,11 @@
 -keep class io.flutter.plugins.** { *; }
 -keepattributes *Annotation*, Signature, InnerClasses, EnclosingMethod
 
+# Ignore unused optional Play Core deferred-components classes referenced by Flutter embedding
+-dontwarn com.google.android.play.core.splitcompat.**
+-dontwarn com.google.android.play.core.splitinstall.**
+-dontwarn com.google.android.play.core.tasks.**
+
 # SQLite (sqflite)
 -keep class com.tekartik.sqflite.** { *; }
 
