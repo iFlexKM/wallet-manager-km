@@ -14,40 +14,40 @@ export default function Footer() {
   const [privacyOpen, setPrivacyOpen] = useState(false);
 
   return (
-    <footer className="bg-white dark:bg-[#060911] border-t border-[#E8E6E1] dark:border-[#1F2937] pt-14 pb-28 sm:py-14 text-[#6B7280] dark:text-[#9CA3AF] transition-colors duration-200">
+    <footer className="bg-white dark:bg-[#1F1F1F] border-t-2 border-[#111111] dark:border-[#F5F2E8] pt-14 pb-28 sm:py-14 text-[#4B4B4B] dark:text-[#B8B4A8]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-[#E8E6E1] dark:border-[#1F2937]">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b-[1.5px] border-[#111111] dark:border-[#F5F2E8]">
           {/* Brand */}
           <div className="md:col-span-5">
             <div className="flex items-center gap-2.5 mb-3">
               <img
                 src="/android-chrome-192x192.png"
                 alt="Wallet Manager"
-                className="w-9 h-9 rounded-xl shadow-editorial-sm"
+                className="w-9 h-9 rounded-xl border-2 border-[#111111] dark:border-[#F5F2E8]"
               />
-              <span className="font-extrabold text-lg text-[#111318] dark:text-[#F9FAFB]">
+              <span className="font-extrabold text-lg text-[#111111] dark:text-[#F5F2E8]">
                 Wallet Manager
               </span>
-              <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#10B981]/10 text-[#10B981] border border-[#10B981]/25">
+              <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2.5 py-0.5 neo-badge bg-[#B8E8D2] text-[#111111]">
                 <ShieldCheck className="w-3 h-3" />
                 MIT Open Source
               </span>
             </div>
-            <p className="text-sm text-[#6B7280] dark:text-[#9CA3AF] max-w-sm leading-relaxed">
+            <p className="text-sm max-w-sm leading-relaxed font-medium">
               Offline-first personal finance &amp; expense tracker for Android,
-              crafted in a calm editorial design.
+              crafted in a Pastel-Bento Neo-Brutalist zine design.
             </p>
           </div>
 
           {/* Contact & Support */}
-          <div className="md:col-span-3 space-y-2.5 text-sm">
-            <div className="text-xs font-bold uppercase tracking-wider text-[#111318] dark:text-[#F9FAFB] mb-3">
+          <div className="md:col-span-3 space-y-2.5 text-sm font-semibold">
+            <div className="text-xs font-extrabold uppercase tracking-wider text-[#111111] dark:text-[#F5F2E8] mb-3">
               Contact &amp; Support
             </div>
             <div>
               <a
                 href={`mailto:${SITE_CONFIG.supportEmail}?subject=Wallet%20Manager%20Support`}
-                className="hover:text-[#D99B26] transition-colors inline-flex items-center gap-1.5"
+                className="hover:text-[#111111] dark:hover:text-[#FFE55C] transition-colors inline-flex items-center gap-1.5"
               >
                 <Mail className="w-3.5 h-3.5" />
                 <span>{SITE_CONFIG.supportEmail}</span>
@@ -58,7 +58,7 @@ export default function Footer() {
                 href={SITE_CONFIG.github.issuesUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-[#D99B26] transition-colors inline-flex items-center gap-1.5"
+                className="hover:text-[#111111] dark:hover:text-[#FFE55C] transition-colors inline-flex items-center gap-1.5"
               >
                 <GithubIcon className="w-3.5 h-3.5" />
                 <span>GitHub Issues</span>
@@ -69,7 +69,7 @@ export default function Footer() {
                 href={SITE_CONFIG.github.repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-[#D99B26] transition-colors"
+                className="hover:text-[#111111] dark:hover:text-[#FFE55C] transition-colors"
               >
                 Source Repository
               </a>
@@ -79,7 +79,7 @@ export default function Footer() {
                 href={SITE_CONFIG.github.releasesUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-[#D99B26] transition-colors"
+                className="hover:text-[#111111] dark:hover:text-[#FFE55C] transition-colors"
               >
                 All Releases
               </a>
@@ -88,36 +88,34 @@ export default function Footer() {
 
           {/* Download & Legal */}
           <div className="md:col-span-4 space-y-3">
-            <div className="text-xs font-bold uppercase tracking-wider text-[#111318] dark:text-[#F9FAFB]">
+            <div className="text-xs font-extrabold uppercase tracking-wider text-[#111111] dark:text-[#F5F2E8]">
               Latest Android Build
             </div>
             <a
               href={apkUrl}
               download="app-release.apk"
               onClick={() => triggerDownloadConfetti()}
-              className="flex items-center justify-between px-4 py-3 rounded-2xl bg-[#F8F7F4] dark:bg-[#111827] border border-[#E8E6E1] dark:border-[#1F2937] hover:border-[#D99B26]/50 transition-colors"
+              className="neo-btn flex items-center justify-between px-4 py-3 bg-[#FFE55C] text-[#111111]"
             >
               <div className="flex items-center gap-2.5">
-                <Download className="w-4 h-4 text-[#D99B26]" />
-                <span className="text-sm font-bold text-[#111318] dark:text-[#F9FAFB]">
-                  Download APK
-                </span>
+                <Download className="w-4 h-4" />
+                <span className="text-sm font-extrabold">Download APK</span>
               </div>
-              <span className="text-xs font-semibold text-[#D99B26] tabular-nums">
+              <span className="text-xs font-extrabold tabular-nums">
                 {tagName} • {apkSizeMb}
               </span>
             </a>
 
-            <div className="flex flex-wrap items-center gap-4 text-xs pt-2">
-              <Link href="/privacy" className="hover:text-[#D99B26] transition-colors">
+            <div className="flex flex-wrap items-center gap-4 text-xs font-bold pt-2">
+              <Link href="/privacy" className="hover:underline">
                 Privacy Policy
               </Link>
-              <Link href="/terms" className="hover:text-[#D99B26] transition-colors">
+              <Link href="/terms" className="hover:underline">
                 Terms &amp; Conditions
               </Link>
               <button
                 onClick={() => setPrivacyOpen(true)}
-                className="hover:text-[#D99B26] transition-colors"
+                className="hover:underline"
               >
                 Privacy Summary
               </button>
@@ -125,14 +123,14 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-semibold">
           <div>
             © {new Date().getFullYear()} Wallet Manager • Built by{" "}
             <a
               href={SITE_CONFIG.portfolioUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#D99B26] hover:underline font-semibold"
+              className="text-[#111111] dark:text-[#FFE55C] underline font-extrabold"
             >
               {SITE_CONFIG.author}
             </a>

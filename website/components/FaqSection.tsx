@@ -32,42 +32,42 @@ export default function FaqSection() {
   return (
     <section
       id="faq"
-      className="relative py-20 lg:py-28 bg-[#F8F7F4] dark:bg-[#090D16] border-t border-[#E8E6E1] dark:border-[#1F2937] transition-colors duration-200"
+      className="relative py-20 lg:py-24 border-t-2 border-[#111111] dark:border-[#F5F2E8]"
     >
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D99B26]/10 text-[#D99B26] border border-[#D99B26]/25 text-xs font-bold uppercase tracking-wider mb-4">
+          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 neo-badge bg-[#FFEBB2] text-[#111111] text-xs font-extrabold uppercase tracking-wider mb-4">
             <HelpCircle className="w-3.5 h-3.5" />
             FAQ
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#111318] dark:text-[#F9FAFB] tracking-tight">
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#111111] dark:text-[#F5F2E8] tracking-tight">
             Frequently asked questions
           </h2>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-3.5">
           {faqs.map((item, idx) => {
             const isOpen = openIndex === idx;
             return (
               <div
                 key={item.q}
-                className="rounded-2xl bg-white dark:bg-[#111827] border border-[#E8E6E1] dark:border-[#1F2937] overflow-hidden shadow-editorial-sm"
+                className="neo-card bg-white dark:bg-[#1F1F1F] overflow-hidden"
               >
                 <button
                   onClick={() => setOpenIndex(isOpen ? null : idx)}
                   className="w-full px-6 py-4 flex items-center justify-between text-left gap-4"
                 >
-                  <span className="text-sm sm:text-base font-bold text-[#111318] dark:text-[#F9FAFB]">
+                  <span className="text-sm sm:text-base font-extrabold text-[#111111] dark:text-[#F5F2E8]">
                     {item.q}
                   </span>
                   <ChevronDown
-                    className={`w-5 h-5 text-[#D99B26] flex-shrink-0 transition-transform ${
+                    className={`w-5 h-5 text-[#111111] dark:text-[#F5F2E8] flex-shrink-0 transition-transform ${
                       isOpen ? "rotate-180" : ""
                     }`}
                   />
                 </button>
                 {isOpen && (
-                  <div className="px-6 pb-5 text-sm text-[#6B7280] dark:text-[#9CA3AF] leading-relaxed border-t border-[#E8E6E1] dark:border-[#1F2937] pt-3">
+                  <div className="px-6 pb-5 text-sm font-medium text-[#4B4B4B] dark:text-[#B8B4A8] leading-relaxed border-t-[1.5px] border-[#111111] dark:border-[#F5F2E8] pt-3">
                     {item.a}
                   </div>
                 )}

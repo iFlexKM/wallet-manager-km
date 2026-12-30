@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
 import { GitHubReleaseProvider } from "@/hooks/useGitHubRelease";
 import { ThemeProvider } from "@/hooks/useTheme";
 import "./globals.css";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-sans",
@@ -18,8 +18,8 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F8F7F4" },
-    { media: "(prefers-color-scheme: dark)", color: "#090D16" },
+    { media: "(prefers-color-scheme: light)", color: "#FFFDF4" },
+    { media: "(prefers-color-scheme: dark)", color: "#141414" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://walletmanager.pages.dev"),
   title: "Wallet Manager — Offline-First Personal Finance & Expense Tracker",
   description:
-    "Sikka-inspired editorial personal finance app for Android. Offline SQLite ledger, Net Cash Flow analytics, Recurring reminders, Savings Goals, Udhaar tracker, Receipts, Monthly PDF export, and Google Drive AppData sync.",
+    "Pastel-Bento personal finance app for Android. Offline SQLite ledger, Total Balance & 2x2 Bento Dashboard, Recurring reminders, Savings Goals, Udhaar tracker, Receipts, Monthly PDF export, and Google Drive AppData sync.",
   keywords: [
     "Wallet Manager",
     "Money Manager",
@@ -45,9 +45,9 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   openGraph: {
-    title: "Wallet Manager — Editorial Personal Finance for Android",
+    title: "Wallet Manager — Pastel-Bento Personal Finance for Android",
     description:
-      "Offline-first, 100% private expense tracker with Net Cash Flow analytics, Recurring reminders, Savings Goals, Udhaar tracker, PDF export, and Google Drive AppData sync.",
+      "Offline-first, 100% private expense tracker with Pastel-Bento dashboard, Recurring reminders, Savings Goals, Udhaar tracker, PDF export, and Google Drive AppData sync.",
     type: "website",
     url: "https://walletmanager.pages.dev",
     siteName: "Wallet Manager",
@@ -101,13 +101,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`scroll-smooth ${plusJakartaSans.variable} ${jetbrainsMono.variable}`}
+      className={`scroll-smooth ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="min-h-screen bg-[#F8F7F4] dark:bg-[#090D16] text-[#111318] dark:text-[#F9FAFB] font-sans antialiased selection:bg-[#D99B26] selection:text-white transition-colors duration-200">
+      <body className="min-h-screen paper-dot-bg text-[#111111] dark:text-[#F5F2E8] font-sans antialiased selection:bg-[#FFE55C] selection:text-[#111111]">
         <ThemeProvider>
           <GitHubReleaseProvider>{children}</GitHubReleaseProvider>
         </ThemeProvider>

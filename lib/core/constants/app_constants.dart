@@ -1,7 +1,7 @@
 class AppConstants {
   static const String appName = 'Wallet Manager';
-  static const String currentVersion = '1.4.4';
-  static const int currentVersionCode = 10;
+  static const String currentVersion = '1.5.0';
+  static const int currentVersionCode = 11;
 
   // GitHub OTA In-App Update & Support Configuration
   static const String githubOwner = 'iFlexKM';

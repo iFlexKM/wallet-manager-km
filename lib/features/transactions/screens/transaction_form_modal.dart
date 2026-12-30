@@ -13,6 +13,7 @@ import '../../../core/providers/currency_provider.dart';
 import '../../../core/services/receipt_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/neo_widgets.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/icon_resolver.dart';
 import '../../accounts/models/account_model.dart';
@@ -549,7 +550,6 @@ class _TransactionFormModalState extends ConsumerState<TransactionFormModal> {
                   TransactionType.transfer,
                 ].map((t) {
                   final selected = _selectedType == t;
-                  final tone = _toneForType(t, p);
                   return Expanded(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -570,22 +570,50 @@ class _TransactionFormModalState extends ConsumerState<TransactionFormModal> {
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           decoration: BoxDecoration(
                             color: selected
-                                ? tone.withValues(alpha: 0.10)
+                                ? switch (t) {
+                                    TransactionType.income => NeoColors.cardFor(
+                                        context,
+                                        NeoColors.mint,
+                                        NeoColors.darkMint,
+                                      ),
+                                    TransactionType.expense => NeoColors.cardFor(
+                                        context,
+                                        NeoColors.coral,
+                                        NeoColors.darkCoral,
+                                      ),
+                                    TransactionType.transfer => NeoColors.cardFor(
+                                        context,
+                                        NeoColors.mustard,
+                                        NeoColors.darkMustard,
+                                      ),
+                                  }
                                 : p.card,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: selected ? tone : p.border,
-                              width: selected ? 1.5 : 1,
+                              color: NeoColors.inkFor(context),
+                              width: selected ? 2 : 1.5,
                             ),
+                            boxShadow: selected
+                                ? [
+                                    BoxShadow(
+                                      color: NeoColors.shadowFor(context),
+                                      offset: const Offset(2, 2),
+                                      blurRadius: 0,
+                                    ),
+                                  ]
+                                : null,
                           ),
                           alignment: Alignment.center,
                           child: Text(
                             t.displayName,
-                            style: TextStyle(
-                              color: selected ? tone : p.textSecondary,
-                              fontSize: 13,
-                              fontWeight:
-                                  selected ? FontWeight.w800 : FontWeight.w600,
+                            style: AppTypography.body(
+                              selected
+                                  ? (p.isDark && t != TransactionType.transfer
+                                      ? p.textPrimary
+                                      : NeoColors.inkBlack)
+                                  : p.textSecondary,
+                              weight:
+                                  selected ? FontWeight.w700 : FontWeight.w600,
                             ),
                           ),
                         ),
@@ -1053,27 +1081,40 @@ class _TransactionFormModalState extends ConsumerState<TransactionFormModal> {
                               onPressed: _saving ? null : () => _save(),
                               style: FilledButton.styleFrom(
                                 backgroundColor: accentTone,
-                                foregroundColor: Colors.white,
+                                foregroundColor:
+                                    _selectedType == TransactionType.transfer
+                                        ? NeoColors.inkBlack
+                                        : Colors.white,
+                                side: BorderSide(
+                                  color: NeoColors.inkFor(context),
+                                  width: 2,
+                                ),
                                 padding:
                                     const EdgeInsets.symmetric(vertical: 14),
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
                               ),
                               child: _saving
-                                  ? const SizedBox(
+                                  ? SizedBox(
                                       width: 20,
                                       height: 20,
                                       child: CircularProgressIndicator(
                                         strokeWidth: 2,
-                                        color: Colors.white,
+                                        color: _selectedType ==
+                                                TransactionType.transfer
+                                            ? NeoColors.inkBlack
+                                            : Colors.white,
                                       ),
                                     )
-                                  : const Text(
+                                  : Text(
                                       'Save',
-                                      style: TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w800,
+                                      style: AppTypography.body(
+                                        _selectedType ==
+                                                TransactionType.transfer
+                                            ? NeoColors.inkBlack
+                                            : Colors.white,
+                                        weight: FontWeight.w700,
                                       ),
                                     ),
                             ),

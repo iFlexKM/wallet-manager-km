@@ -1,72 +1,72 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  // Editorial Light Mode Palette
-  static const Color lightBackground = Color(0xFFF8F7F4);
+  // Pastel-Bento Light Mode Palette
+  static const Color lightBackground = Color(0xFFFFFDF4); // Warm Cream Paper
   static const Color lightCard = Color(0xFFFFFFFF);
-  static const Color lightCardSubtle = Color(0xFFF1EFEA);
-  static const Color lightBorder = Color(0xFFE8E6E1);
-  static const Color lightDivider = Color(0xFFE8E6E1);
-  static const Color textPrimaryLight = Color(0xFF111318);
-  static const Color textSecondaryLight = Color(0xFF6B7280);
-  static const Color textMutedLight = Color(0xFF9CA3AF);
+  static const Color lightCardSubtle = Color(0xFFF7F3E3);
+  static const Color lightBorder = Color(0xFF111111); // Rich Black Ink
+  static const Color lightDivider = Color(0xFF111111);
+  static const Color textPrimaryLight = Color(0xFF111111);
+  static const Color textSecondaryLight = Color(0xFF4B4B4B);
+  static const Color textMutedLight = Color(0xFF757575);
 
-  // Editorial Dark Mode Palette
-  static const Color darkBackground = Color(0xFF090D16);
-  static const Color darkBackgroundDeep = Color(0xFF060911);
-  static const Color darkCard = Color(0xFF111827);
-  static const Color darkCardElevated = Color(0xFF182235);
-  static const Color darkBorder = Color(0xFF1F2937);
-  static const Color darkDivider = Color(0xFF1F2937);
-  static const Color textPrimaryDark = Color(0xFFF9FAFB);
-  static const Color textSecondaryDark = Color(0xFF9CA3AF);
-  static const Color textMutedDark = Color(0xFF6B7280);
+  // Neo-Brutalist Dark Mode Palette
+  static const Color darkBackground = Color(0xFF141414);
+  static const Color darkBackgroundDeep = Color(0xFF0E0E0E);
+  static const Color darkCard = Color(0xFF1F1F1F);
+  static const Color darkCardElevated = Color(0xFF2A2A2A);
+  static const Color darkBorder = Color(0xFFF5F2E8);
+  static const Color darkDivider = Color(0xFF3A3A3A);
+  static const Color textPrimaryDark = Color(0xFFF5F2E8);
+  static const Color textSecondaryDark = Color(0xFFB8B4A8);
+  static const Color textMutedDark = Color(0xFF8E8A7E);
 
-  // Shared Editorial Brand & Semantic Accents
-  static const Color amber = Color(0xFFD99B26);
-  static const Color amberSoft = Color(0x1FD99B26);
-  static const Color amberDark = Color(0xFFB87F16);
+  // Shared Pastel-Bento Accents
+  static const Color amber = Color(0xFFFFE55C); // Mustard Yellow
+  static const Color amberSoft = Color(0x40FFE55C);
+  static const Color amberDark = Color(0xFFD8BE3D);
 
-  static const Color income = Color(0xFF10B981); // Emerald
-  static const Color incomeLight = Color(0xFF34D399);
-  static const Color incomeDim = Color(0x1A10B981);
+  static const Color income = Color(0xFF0F7A4D); // Deep Mint Text / Semantic
+  static const Color incomeLight = Color(0xFFB8E8D2); // Mint Pastel Surface
+  static const Color incomeDim = Color(0xFFB8E8D2);
 
-  static const Color expense = Color(0xFFEF4444); // Coral / Red
-  static const Color expenseLight = Color(0xFFF87171);
-  static const Color expenseDim = Color(0x1AEF4444);
+  static const Color expense = Color(0xFFC81E1E); // High-Contrast Coral Text
+  static const Color expenseLight = Color(0xFFFFB7B2); // Coral Pastel Surface
+  static const Color expenseDim = Color(0xFFFFB7B2);
 
-  static const Color transfer = Color(0xFF6366F1); // Indigo
-  static const Color transferDim = Color(0x1A6366F1);
+  static const Color transfer = Color(0xFF4F46E5);
+  static const Color transferDim = Color(0xFFD6C7FF);
 
-  static const Color warning = Color(0xFFD99B26);
-  static const Color asset = Color(0xFF10B981);
-  static const Color liability = Color(0xFFEF4444);
-  static const Color netWorth = Color(0xFF10B981);
+  static const Color warning = Color(0xFFB45309);
+  static const Color asset = Color(0xFF0F7A4D);
+  static const Color liability = Color(0xFFC81E1E);
+  static const Color netWorth = Color(0xFF0F7A4D);
 
   // Legacy aliases kept for incremental migration compatibility
-  static const Color glassSurface = Color(0x0FFFFFFF);
-  static const Color glassSurfaceElevated = Color(0x17FFFFFF);
-  static const Color glassBorder = Color(0xFF1F2937);
+  static const Color glassSurface = Color(0xFFFFFFFF);
+  static const Color glassSurfaceElevated = Color(0xFFF7F3E3);
+  static const Color glassBorder = Color(0xFF111111);
   static const Color accentSky = amber;
-  static const Color accentIndigo = Color(0xFF6366F1);
+  static const Color accentIndigo = Color(0xFF4F46E5);
   static const Color accentPink = expense;
 
   // Badge indicators
-  static const Color sundayBadge = Color(0xFFEF4444);
-  static const Color saturdayBadge = Color(0xFF3B82F6);
+  static const Color sundayBadge = Color(0xFFC81E1E);
+  static const Color saturdayBadge = Color(0xFF2563EB);
 
   // Category & Goal Colors Palette
   static const List<Color> categoryPalette = [
-    Color(0xFFEF4444), // Coral Red
-    Color(0xFFD99B26), // Warm Amber
-    Color(0xFF0EA5E9), // Sky Blue
-    Color(0xFF10B981), // Emerald
-    Color(0xFF8B5CF6), // Violet
-    Color(0xFFEC4899), // Rose
-    Color(0xFF14B8A6), // Teal
-    Color(0xFF3B82F6), // Royal Blue
-    Color(0xFFF97316), // Orange
-    Color(0xFF64748B), // Slate
+    Color(0xFFC81E1E),
+    Color(0xFFD97706),
+    Color(0xFF0284C7),
+    Color(0xFF0F7A4D),
+    Color(0xFF7C3AED),
+    Color(0xFFDB2777),
+    Color(0xFF0D9488),
+    Color(0xFF2563EB),
+    Color(0xFFEA580C),
+    Color(0xFF475569),
   ];
 }
 
@@ -127,26 +127,26 @@ class AppPalette extends ThemeExtension<AppPalette> {
     isDark: false,
     bg: AppColors.lightBackground,
     card: AppColors.lightCard,
-    cardElevated: Color(0xFFFFFFFF),
+    cardElevated: AppColors.lightCard,
     surfaceSubtle: AppColors.lightCardSubtle,
     border: AppColors.lightBorder,
-    divider: AppColors.lightDivider,
+    divider: Color(0xFF111111),
     textPrimary: AppColors.textPrimaryLight,
     textSecondary: AppColors.textSecondaryLight,
     textMuted: AppColors.textMutedLight,
     accent: AppColors.amber,
-    accentSoft: Color(0x1FD99B26),
-    onAccent: Color(0xFFFFFFFF),
+    accentSoft: Color(0xFFFFEBB2),
+    onAccent: Color(0xFF111111),
     income: AppColors.income,
-    incomeSoft: Color(0x1A10B981),
+    incomeSoft: Color(0xFFB8E8D2),
     expense: AppColors.expense,
-    expenseSoft: Color(0x17EF4444),
+    expenseSoft: Color(0xFFFFB7B2),
     transfer: AppColors.transfer,
-    transferSoft: Color(0x176366F1),
-    warning: AppColors.amberDark,
-    warningSoft: Color(0x1FD99B26),
-    chartGrid: Color(0xFFE8E6E1),
-    shadow: Color(0x0A111318),
+    transferSoft: Color(0xFFD6C7FF),
+    warning: AppColors.warning,
+    warningSoft: Color(0xFFFFE55C),
+    chartGrid: Color(0xFFE5DFC9),
+    shadow: Color(0xFF111111),
   );
 
   static const AppPalette dark = AppPalette(
@@ -154,25 +154,25 @@ class AppPalette extends ThemeExtension<AppPalette> {
     bg: AppColors.darkBackground,
     card: AppColors.darkCard,
     cardElevated: AppColors.darkCardElevated,
-    surfaceSubtle: Color(0xFF161F30),
+    surfaceSubtle: Color(0xFF282828),
     border: AppColors.darkBorder,
-    divider: AppColors.darkDivider,
+    divider: Color(0xFF3A3A3A),
     textPrimary: AppColors.textPrimaryDark,
     textSecondary: AppColors.textSecondaryDark,
     textMuted: AppColors.textMutedDark,
-    accent: AppColors.amber,
-    accentSoft: Color(0x26D99B26),
-    onAccent: Color(0xFF090D16),
-    income: AppColors.income,
-    incomeSoft: Color(0x2410B981),
-    expense: AppColors.expense,
-    expenseSoft: Color(0x24EF4444),
-    transfer: AppColors.transfer,
-    transferSoft: Color(0x246366F1),
-    warning: AppColors.amber,
-    warningSoft: Color(0x24D99B26),
-    chartGrid: Color(0xFF1F2937),
-    shadow: Color(0x40000000),
+    accent: AppColors.amberDark,
+    accentSoft: Color(0xFF5C4B21),
+    onAccent: Color(0xFF111111),
+    income: Color(0xFF69C9A0),
+    incomeSoft: Color(0xFF285944),
+    expense: Color(0xFFF28C85),
+    expenseSoft: Color(0xFF6B2D2A),
+    transfer: Color(0xFFA799FF),
+    transferSoft: Color(0xFF3E3166),
+    warning: Color(0xFFE8CE4A),
+    warningSoft: Color(0xFF5C4B21),
+    chartGrid: Color(0xFF2E2E2E),
+    shadow: Color(0xFF000000),
   );
 
   @override

@@ -12,15 +12,73 @@
   }
 }
 
-/* Editorial card surface utility */
-.editorial-card {
-  background-color: #FFFFFF;
-  border: 1px solid #E8E6E1;
+/* Faint paper dot-grid background */
+.paper-dot-bg {
+  background-color: #FFFDF4;
+  background-image: radial-gradient(rgba(17, 17, 17, 0.08) 1px, transparent 1px);
+  background-size: 20px 20px;
 }
 
-.dark .editorial-card {
-  background-color: #111827;
-  border-color: #1F2937;
+.dark .paper-dot-bg {
+  background-color: #141414;
+  background-image: radial-gradient(rgba(245, 242, 232, 0.06) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Neo-Brutalist Bento Card */
+.neo-card {
+  border: 2px solid #111111;
+  border-radius: 16px;
+  box-shadow: 3px 3px 0px #111111;
+  transition: transform 90ms ease, box-shadow 90ms ease;
+}
+
+.dark .neo-card {
+  border: 1.5px solid #F5F2E8;
+  box-shadow: 3px 3px 0px #000000;
+}
+
+.neo-card-interactive:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px #111111;
+}
+
+/* Neo-Brutalist Tactile Button */
+.neo-btn {
+  border: 2px solid #111111;
+  border-radius: 12px;
+  box-shadow: 2px 2px 0px #111111;
+  transition: transform 90ms ease, box-shadow 90ms ease;
+}
+
+.dark .neo-btn {
+  border: 1.5px solid #F5F2E8;
+  box-shadow: 2px 2px 0px #000000;
+}
+
+.neo-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px #111111;
+}
+
+/* Sticker Badge */
+.neo-badge {
+  border: 1.5px solid #111111;
+  border-radius: 999px;
+}
+
+.dark .neo-badge {
+  border-color: #F5F2E8;
+}
+
+/* Crisp 1.5px list row (no heavy shadow) */
+.neo-row {
+  border: 1.5px solid #111111;
+  border-radius: 14px;
+}
+
+.dark .neo-row {
+  border-color: #F5F2E8;
 }
 
 /* Subtle custom scrollbars */
@@ -32,9 +90,9 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(107, 114, 128, 0.3);
+  background: rgba(17, 17, 17, 0.25);
   border-radius: 9999px;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(107, 114, 128, 0.5);
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(245, 242, 232, 0.25);
 }

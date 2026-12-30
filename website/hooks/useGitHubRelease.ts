@@ -27,7 +27,7 @@ export interface GitHubReleaseInfo {
 
 const DEFAULT_RELEASE: GitHubReleaseInfo = {
   tagName: SITE_CONFIG.appVersion,
-  releaseName: "Wallet Manager v1.4.4 — Precision Editorial UI Polish",
+  releaseName: "Wallet Manager v1.5.0 — Pastel-Bento / Neo-Brutalist Redesign",
   publishedAt: "Latest Stable",
   apkUrl: SITE_CONFIG.github.latestApkDownloadUrl,
   apkName: "app-release.apk",

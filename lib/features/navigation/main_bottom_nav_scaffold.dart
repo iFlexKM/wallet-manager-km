@@ -1,10 +1,10 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/theme/neo_widgets.dart';
 import '../settings/screens/more_tab_screen.dart';
 import '../stats/screens/stats_tab_screen.dart';
 import '../transactions/models/transaction_model.dart';
@@ -66,6 +66,7 @@ class _MainBottomNavScaffoldState extends ConsumerState<MainBottomNavScaffold> {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final ink = NeoColors.inkFor(context);
 
     return Scaffold(
       backgroundColor: p.bg,
@@ -74,72 +75,76 @@ class _MainBottomNavScaffoldState extends ConsumerState<MainBottomNavScaffold> {
         index: _currentIndex,
         children: _screens,
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          HapticFeedback.lightImpact();
-          ScaffoldMessenger.maybeOf(context)?.clearSnackBars();
-          TransactionFormModal.show(
-            context,
-            initialType: TransactionType.expense,
-          );
-        },
-        backgroundColor: p.accent,
-        foregroundColor: p.onAccent,
-        elevation: 4,
-        shape: const CircleBorder(),
-        tooltip: 'Add transaction',
-        child: const Icon(Icons.add_rounded, size: 28),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      bottomNavigationBar: ClipRect(
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-          child: BottomAppBar(
-            color: p.card.withValues(alpha: p.isDark ? 0.88 : 0.92),
-            surfaceTintColor: Colors.transparent,
-            elevation: 0,
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: p.card,
+          border: Border(top: BorderSide(color: ink, width: 2)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
             height: 64,
-            notchMargin: AppSpacing.sm,
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-            shape: const CircularNotchedRectangle(),
-            child: Container(
-              decoration: BoxDecoration(
-                border: Border(top: BorderSide(color: p.border, width: 1)),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  _NavItem(
-                    icon: Icons.home_rounded,
-                    outlinedIcon: Icons.home_outlined,
-                    label: 'Home',
-                    selected: _currentIndex == 0,
-                    onTap: () => _selectTab(0),
+            child: Row(
+              children: [
+                _NavItem(
+                  icon: Icons.home_rounded,
+                  outlinedIcon: Icons.home_outlined,
+                  label: 'Home',
+                  selected: _currentIndex == 0,
+                  onTap: () => _selectTab(0),
+                ),
+                _NavItem(
+                  icon: Icons.receipt_long_rounded,
+                  outlinedIcon: Icons.receipt_long_outlined,
+                  label: 'Activity',
+                  selected: _currentIndex == 1,
+                  onTap: () => _selectTab(1),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                  child: NeoButton(
+                    onPressed: () {
+                      TransactionFormModal.show(
+                        context,
+                        initialType: TransactionType.expense,
+                      );
+                    },
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: AppSpacing.sm,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.add_rounded, size: 18, color: p.onAccent),
+                        const SizedBox(width: AppSpacing.xs),
+                        Text(
+                          'ADD',
+                          style: AppTypography.caption(
+                            p.onAccent,
+                            weight: FontWeight.w800,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  _NavItem(
-                    icon: Icons.receipt_long_rounded,
-                    outlinedIcon: Icons.receipt_long_outlined,
-                    label: 'Activity',
-                    selected: _currentIndex == 1,
-                    onTap: () => _selectTab(1),
-                  ),
-                  const SizedBox(width: 64), // Clear space for center amber + FAB
-                  _NavItem(
-                    icon: Icons.pie_chart_rounded,
-                    outlinedIcon: Icons.pie_chart_outline_rounded,
-                    label: 'Insights',
-                    selected: _currentIndex == 2,
-                    onTap: () => _selectTab(2),
-                  ),
-                  _NavItem(
-                    icon: Icons.grid_view_rounded,
-                    outlinedIcon: Icons.grid_view_outlined,
-                    label: 'More',
-                    selected: _currentIndex == 3,
-                    onTap: () => _selectTab(3),
-                  ),
-                ],
-              ),
+                ),
+                _NavItem(
+                  icon: Icons.pie_chart_rounded,
+                  outlinedIcon: Icons.pie_chart_outline_rounded,
+                  label: 'Insights',
+                  selected: _currentIndex == 2,
+                  onTap: () => _selectTab(2),
+                ),
+                _NavItem(
+                  icon: Icons.grid_view_rounded,
+                  outlinedIcon: Icons.grid_view_outlined,
+                  label: 'More',
+                  selected: _currentIndex == 3,
+                  onTap: () => _selectTab(3),
+                ),
+              ],
             ),
           ),
         ),
@@ -166,19 +171,38 @@ class _NavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final color = selected ? p.accent : p.textSecondary;
+    final color = selected ? p.textPrimary : p.textSecondary;
 
     return Expanded(
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              selected ? icon : outlinedIcon,
-              size: 22,
-              color: color,
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.sm,
+                vertical: 2,
+              ),
+              decoration: selected
+                  ? BoxDecoration(
+                      color: NeoColors.cardFor(
+                        context,
+                        NeoColors.mustard,
+                        NeoColors.darkMustard,
+                      ),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: NeoColors.inkFor(context),
+                        width: 1.5,
+                      ),
+                    )
+                  : null,
+              child: Icon(
+                selected ? icon : outlinedIcon,
+                size: 20,
+                color: selected ? Colors.black : color,
+              ),
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
