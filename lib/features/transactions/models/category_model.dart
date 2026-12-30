@@ -188,4 +188,77 @@ class CategoryModel {
       sortOrder: 5,
     ),
   ];
+
+  static List<String> subcategoriesFor(CategoryModel category) {
+    const map = <String, List<String>>{
+      'cat_food': [
+        'Breakfast',
+        'Lunch',
+        'Dinner',
+        'Snacks',
+        'Beverages',
+        'Restaurant',
+        'Groceries',
+      ],
+      'cat_shopping': [
+        'Clothing',
+        'Electronics',
+        'Home & Decor',
+        'Gifts',
+        'Personal Care',
+        'Online',
+      ],
+      'cat_transport': [
+        'Fuel',
+        'Metro / Bus',
+        'Cab / Auto',
+        'Train / Flight',
+        'Parking',
+        'Service',
+      ],
+      'cat_bills': [
+        'Electricity',
+        'Internet / Wi-Fi',
+        'Mobile Recharge',
+        'Water',
+        'Gas',
+        'Subscriptions',
+      ],
+      'cat_entertainment': [
+        'Movies',
+        'Streaming',
+        'Games',
+        'Events',
+        'Travel',
+      ],
+      'cat_health': [
+        'Doctor',
+        'Pharmacy',
+        'Lab Tests',
+        'Fitness / Gym',
+        'Insurance',
+      ],
+      'cat_education': [
+        'Tuition',
+        'Books',
+        'Courses',
+        'Stationery',
+        'Exams',
+      ],
+      'cat_housing': [
+        'Rent',
+        'Maintenance',
+        'Furniture',
+        'Repairs',
+      ],
+      'cat_other_exp': ['General', 'Misc'],
+      'cat_salary': ['Monthly Pay', 'Overtime', 'Reimbursement'],
+      'cat_allowance': ['Pocket Money', 'Meal Allowance', 'Travel Allowance'],
+      'cat_bonus': ['Performance', 'Festival', 'Cashback', 'Referral'],
+      'cat_investment_inc': ['Dividends', 'Interest', 'Mutual Funds', 'Stocks'],
+      'cat_other_inc': ['Freelance', 'Refund', 'Gift', 'Misc'],
+    };
+
+    return map[category.id] ?? const ['General'];
+  }
 }
