@@ -71,10 +71,7 @@ class _CalcBoxScreenState extends State<CalcBoxScreen> {
       final sanitized = _input
           .replaceAll('×', '*')
           .replaceAll('÷', '/')
-          .replaceAllMapped(
-            RegExp(r'(\d+(\.\d+)?)%'),
-            (m) => '(${m[1]}/100)',
-          );
+          .replaceAllMapped(RegExp(r'(\d+(\.\d+)?)%'), (m) => '(${m[1]}/100)');
       final value = _evaluateExpression(sanitized);
       if (value.isNaN || value.isInfinite) {
         _result = 'Error';
@@ -91,22 +88,18 @@ class _CalcBoxScreenState extends State<CalcBoxScreen> {
 
   double _evaluateExpression(String raw) {
     final exp = raw.replaceAll(' ', '');
-    // Expand simple (number/100) percent tokens first
     final expanded = exp.replaceAllMapped(
       RegExp(r'\((\d+(?:\.\d+)?)/100\)'),
       (m) => (double.parse(m[1]!) / 100).toString(),
     );
-
     final tokens = RegExp(r'(\d+(?:\.\d+)?|[\+\-\*/])')
         .allMatches(expanded)
         .map((m) => m.group(0)!)
         .toList();
     if (tokens.isEmpty) return 0;
 
-    // Shunting / precedence pass: handle * and / first
     final List<double> values = [];
     final List<String> ops = [];
-
     double current = double.parse(tokens[0]);
     for (int i = 1; i + 1 < tokens.length; i += 2) {
       final op = tokens[i];
@@ -139,6 +132,7 @@ class _CalcBoxScreenState extends State<CalcBoxScreen> {
   }
 
   void _showHistory() {
+    final p = context.palette;
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
@@ -146,9 +140,9 @@ class _CalcBoxScreenState extends State<CalcBoxScreen> {
         margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: AppColors.darkCard,
-          borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+          color: p.card,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: p.border),
         ),
         child: SafeArea(
           top: false,
@@ -159,10 +153,10 @@ class _CalcBoxScreenState extends State<CalcBoxScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
+                  Text(
                     'Calculation History',
                     style: TextStyle(
-                      color: AppColors.textPrimaryDark,
+                      color: p.textPrimary,
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                     ),
@@ -173,18 +167,18 @@ class _CalcBoxScreenState extends State<CalcBoxScreen> {
                         setState(() => _history.clear());
                         Navigator.pop(context);
                       },
-                      child: const Text('Clear', style: TextStyle(color: AppColors.expense)),
+                      child: Text('Clear', style: TextStyle(color: p.expense)),
                     ),
                 ],
               ),
               const SizedBox(height: 8),
               if (_history.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 28),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 28),
                   child: Center(
                     child: Text(
                       'No calculations yet',
-                      style: TextStyle(color: AppColors.textSecondaryDark),
+                      style: TextStyle(color: p.textSecondary),
                     ),
                   ),
                 )
@@ -194,16 +188,16 @@ class _CalcBoxScreenState extends State<CalcBoxScreen> {
                   child: ListView.separated(
                     shrinkWrap: true,
                     itemCount: _history.length,
-                    separatorBuilder: (_, __) => const Divider(color: AppColors.darkDivider, height: 1),
+                    separatorBuilder: (_, __) => Divider(color: p.divider, height: 1),
                     itemBuilder: (_, index) => Padding(
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       child: Text(
                         _history[index],
-                        style: const TextStyle(
-                          color: AppColors.textPrimaryDark,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
-                          fontFeatures: [FontFeature.tabularFigures()],
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                     ),
@@ -218,8 +212,9 @@ class _CalcBoxScreenState extends State<CalcBoxScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return Scaffold(
-      backgroundColor: AppColors.darkBackground,
+      backgroundColor: p.bg,
       appBar: AppBar(
         title: const Text('CalcBox'),
         actions: [
@@ -247,11 +242,11 @@ class _CalcBoxScreenState extends State<CalcBoxScreen> {
                         reverse: true,
                         child: Text(
                           _input.isEmpty ? ' ' : _input,
-                          style: const TextStyle(
-                            color: AppColors.textSecondaryDark,
+                          style: TextStyle(
+                            color: p.textSecondary,
                             fontSize: 22,
                             fontWeight: FontWeight.w500,
-                            fontFeatures: [FontFeature.tabularFigures()],
+                            fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
                       ),
@@ -261,12 +256,12 @@ class _CalcBoxScreenState extends State<CalcBoxScreen> {
                         reverse: true,
                         child: Text(
                           _result,
-                          style: const TextStyle(
-                            color: AppColors.textPrimaryDark,
+                          style: TextStyle(
+                            color: p.textPrimary,
                             fontSize: 48,
                             fontWeight: FontWeight.w800,
                             letterSpacing: -1.2,
-                            fontFeatures: [FontFeature.tabularFigures()],
+                            fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
                       ),
@@ -287,17 +282,17 @@ class _CalcBoxScreenState extends State<CalcBoxScreen> {
                         final isOp = ['÷', '×', '-', '+', '%'].contains(k);
                         final isClear = k == 'AC' || k == 'DEL';
 
-                        Color bg = Colors.white.withValues(alpha: 0.06);
-                        Color fg = AppColors.textPrimaryDark;
+                        Color bg = p.card;
+                        Color fg = p.textPrimary;
                         if (isEquals) {
-                          bg = AppColors.accentSky;
-                          fg = const Color(0xFF060911);
+                          bg = p.accent;
+                          fg = p.onAccent;
                         } else if (isOp) {
-                          bg = AppColors.accentIndigo.withValues(alpha: 0.18);
-                          fg = AppColors.accentIndigo;
+                          bg = p.transferSoft;
+                          fg = p.transfer;
                         } else if (isClear) {
-                          bg = AppColors.expense.withValues(alpha: 0.15);
-                          fg = AppColors.expense;
+                          bg = p.expenseSoft;
+                          fg = p.expense;
                         }
 
                         return Expanded(
@@ -305,19 +300,17 @@ class _CalcBoxScreenState extends State<CalcBoxScreen> {
                             padding: const EdgeInsets.symmetric(horizontal: 5),
                             child: Material(
                               color: bg,
-                              borderRadius: BorderRadius.circular(20),
+                              borderRadius: BorderRadius.circular(18),
                               child: InkWell(
-                                borderRadius: BorderRadius.circular(20),
+                                borderRadius: BorderRadius.circular(18),
                                 onTap: () => _onKey(k),
                                 child: Container(
                                   height: 62,
                                   alignment: Alignment.center,
                                   decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(20),
+                                    borderRadius: BorderRadius.circular(18),
                                     border: Border.all(
-                                      color: isEquals
-                                          ? AppColors.accentSky
-                                          : Colors.white.withValues(alpha: 0.08),
+                                      color: isEquals ? p.accent : p.border,
                                     ),
                                   ),
                                   child: k == 'DEL'

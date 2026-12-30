@@ -7,6 +7,7 @@ import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../constants/app_constants.dart';
+import '../../features/recurring/models/recurring_model.dart';
 
 class NotificationService {
   static final NotificationService instance = NotificationService._internal();
@@ -20,6 +21,11 @@ class NotificationService {
   static const String _channelName = 'Daily Transaction Reminders';
   static const String _channelDescription =
       'Gentle daily reminders in the evening to log your transactions.';
+
+  static const String _recurringChannelId = 'wallet_manager_recurring_reminders';
+  static const String _recurringChannelName = 'Recurring Bills & EMI Reminders';
+  static const String _recurringChannelDescription =
+      'Reminders for upcoming recurring payments, subscriptions, and EMIs.';
 
   bool _initialized = false;
 
@@ -232,5 +238,80 @@ class NotificationService {
       scheduledDate = scheduledDate.add(const Duration(days: 1));
     }
     return scheduledDate;
+  }
+
+  /// Maps a recurring transaction UUID to a deterministic positive notification ID outside 8001.
+  int _recurringNotificationId(String recurringId) {
+    final hash = recurringId.codeUnits.fold<int>(0, (h, c) => (h * 31 + c) & 0x7FFFFFFF);
+    return 10000 + (hash % 900000);
+  }
+
+  /// Schedules a local notification at 9:00 AM on the recurring item's next due date.
+  Future<void> scheduleRecurringReminder(RecurringModel item) async {
+    try {
+      await cancelRecurringReminder(item.id);
+      if (!item.isActive) return;
+
+      final tz.TZDateTime now = tz.TZDateTime.now(tz.local);
+      final dueDate = tz.TZDateTime(
+        tz.local,
+        item.nextDueDate.year,
+        item.nextDueDate.month,
+        item.nextDueDate.day,
+        9,
+        0,
+      );
+
+      // Only schedule future notifications
+      if (!dueDate.isAfter(now)) return;
+
+      const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
+        _recurringChannelId,
+        _recurringChannelName,
+        channelDescription: _recurringChannelDescription,
+        importance: Importance.high,
+        priority: Priority.high,
+        icon: '@mipmap/ic_launcher',
+        showWhen: true,
+      );
+
+      const DarwinNotificationDetails iosDetails = DarwinNotificationDetails(
+        presentAlert: true,
+        presentBadge: true,
+        presentSound: true,
+      );
+
+      const NotificationDetails platformDetails = NotificationDetails(
+        android: androidDetails,
+        iOS: iosDetails,
+      );
+
+      final amountLabel = item.amount.toStringAsFixed(item.amount.truncateToDouble() == item.amount ? 0 : 2);
+      final body = item.autoLog
+          ? 'Auto-log scheduled: ${item.title} ($amountLabel)'
+          : 'Due today: ${item.title} ($amountLabel) — tap to review';
+
+      await _notificationsPlugin.zonedSchedule(
+        _recurringNotificationId(item.id),
+        'Upcoming Bill Reminder',
+        body,
+        dueDate,
+        platformDetails,
+        androidScheduleMode: AndroidScheduleMode.inexact,
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
+        payload: 'recurring:${item.id}',
+      );
+    } catch (e) {
+      debugPrint('Failed to schedule recurring reminder: $e');
+    }
+  }
+
+  Future<void> cancelRecurringReminder(String recurringId) async {
+    try {
+      await _notificationsPlugin.cancel(_recurringNotificationId(recurringId));
+    } catch (e) {
+      debugPrint('Failed to cancel recurring reminder: $e');
+    }
   }
 }

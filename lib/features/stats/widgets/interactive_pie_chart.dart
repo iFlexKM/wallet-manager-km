@@ -10,6 +10,7 @@ class InteractivePieChart extends StatelessWidget {
   final int touchedIndex;
   final ValueChanged<int> onTouch;
   final String centerTitle;
+  final String currencySymbol;
 
   const InteractivePieChart({
     super.key,
@@ -18,23 +19,25 @@ class InteractivePieChart extends StatelessWidget {
     required this.touchedIndex,
     required this.onTouch,
     required this.centerTitle,
+    this.currencySymbol = '₹',
   });
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     if (items.isEmpty || totalAmount <= 0) {
       return Container(
-        height: 220,
+        height: 200,
         alignment: Alignment.center,
-        child: const Text(
+        child: Text(
           'No data available for this period',
-          style: TextStyle(color: AppColors.textSecondaryDark, fontSize: 13),
+          style: TextStyle(color: p.textSecondary, fontSize: 13),
         ),
       );
     }
 
     return SizedBox(
-      height: 240,
+      height: 230,
       child: Stack(
         alignment: Alignment.center,
         children: [
@@ -53,11 +56,11 @@ class InteractivePieChart extends StatelessWidget {
               ),
               borderData: FlBorderData(show: false),
               sectionsSpace: 3,
-              centerSpaceRadius: 65,
+              centerSpaceRadius: 62,
               sections: List.generate(items.length, (i) {
                 final isTouched = i == touchedIndex;
                 final item = items[i];
-                final radius = isTouched ? 42.0 : 34.0;
+                final radius = isTouched ? 40.0 : 32.0;
                 final fontSize = isTouched ? 12.0 : 10.0;
 
                 return PieChartSectionData(
@@ -77,7 +80,6 @@ class InteractivePieChart extends StatelessWidget {
               }),
             ),
           ),
-          // Center Summary Info
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -85,8 +87,8 @@ class InteractivePieChart extends StatelessWidget {
                 touchedIndex >= 0 && touchedIndex < items.length
                     ? items[touchedIndex].categoryName
                     : centerTitle,
-                style: const TextStyle(
-                  color: AppColors.textSecondaryDark,
+                style: TextStyle(
+                  color: p.textSecondary,
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                 ),
@@ -99,12 +101,13 @@ class InteractivePieChart extends StatelessWidget {
                   touchedIndex >= 0 && touchedIndex < items.length
                       ? items[touchedIndex].amount
                       : totalAmount,
+                  symbol: currencySymbol,
                 ),
-                style: const TextStyle(
-                  color: AppColors.textPrimaryDark,
-                  fontSize: 16,
+                style: TextStyle(
+                  color: p.textPrimary,
+                  fontSize: 15.5,
                   fontWeight: FontWeight.w800,
-                  fontFamily: 'Sora',
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
               if (touchedIndex >= 0 && touchedIndex < items.length)

@@ -596,8 +596,8 @@ class _TransactionsTabScreenState extends ConsumerState<TransactionsTabScreen> {
                 children: [
                   DateGroupHeader(
                     date: date,
-                    dayIncome: dayIncome,
-                    dayExpense: dayExpense,
+                    dailyIncome: dayIncome,
+                    dailyExpense: dayExpense,
                   ),
                   ...dayList.map((tr) {
                     return Dismissible(

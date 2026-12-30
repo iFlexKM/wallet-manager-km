@@ -46,10 +46,11 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final authState = ref.watch(authControllerProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.darkBackground,
+      backgroundColor: p.bg,
       appBar: AppBar(title: const Text('Reset Password')),
       body: SafeArea(
         child: Center(
@@ -68,7 +69,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   const SizedBox(height: 28),
                   GlassCard(
                     padding: const EdgeInsets.all(22),
-                    borderRadius: 26,
+                    borderRadius: 24,
                     child: Form(
                       key: _formKey,
                       child: Column(
@@ -86,13 +87,13 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                             keyboardType: TextInputType.emailAddress,
                             textInputAction: TextInputAction.done,
                             onFieldSubmitted: (_) => _submit(),
-                            style: const TextStyle(color: AppColors.textPrimaryDark),
-                            decoration: const InputDecoration(
+                            style: TextStyle(color: p.textPrimary),
+                            decoration: InputDecoration(
                               labelText: 'Email Address',
                               hintText: 'you@example.com',
                               prefixIcon: Icon(
                                 Icons.mail_outline_rounded,
-                                color: AppColors.accentSky,
+                                color: p.accent,
                                 size: 20,
                               ),
                             ),
@@ -111,10 +112,10 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   const SizedBox(height: 16),
                   TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text(
+                    child: Text(
                       'Back to Sign In',
                       style: TextStyle(
-                        color: AppColors.accentSky,
+                        color: p.accent,
                         fontSize: 13.5,
                         fontWeight: FontWeight.w600,
                       ),

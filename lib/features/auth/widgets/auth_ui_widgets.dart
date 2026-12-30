@@ -14,6 +14,7 @@ class AuthBrandHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return Column(
       children: [
         AmbientMeshGlow(
@@ -23,15 +24,15 @@ class AuthBrandHeader extends StatelessWidget {
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(22),
-              color: Colors.white.withValues(alpha: 0.08),
+              color: p.card,
               border: Border.all(
-                color: AppColors.accentSky.withValues(alpha: 0.42),
+                color: p.accent.withValues(alpha: 0.45),
                 width: 1.5,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.accentSky.withValues(alpha: 0.25),
-                  blurRadius: 24,
+                  color: p.accent.withValues(alpha: p.isDark ? 0.22 : 0.14),
+                  blurRadius: 22,
                   offset: const Offset(0, 8),
                 ),
               ],
@@ -41,9 +42,9 @@ class AuthBrandHeader extends StatelessWidget {
               child: Image.asset(
                 'icon-192.png',
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => const Icon(
+                errorBuilder: (_, __, ___) => Icon(
                   Icons.account_balance_wallet_rounded,
-                  color: AppColors.accentSky,
+                  color: p.accent,
                   size: 34,
                 ),
               ),
@@ -54,8 +55,8 @@ class AuthBrandHeader extends StatelessWidget {
         Text(
           title,
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: AppColors.textPrimaryDark,
+          style: TextStyle(
+            color: p.textPrimary,
             fontSize: 26,
             fontWeight: FontWeight.w800,
             letterSpacing: -0.6,
@@ -65,8 +66,8 @@ class AuthBrandHeader extends StatelessWidget {
         Text(
           subtitle,
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: AppColors.textSecondaryDark,
+          style: TextStyle(
+            color: p.textSecondary,
             fontSize: 13.5,
             height: 1.45,
           ),
@@ -90,50 +91,35 @@ class AuthPrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return SizedBox(
       width: double.infinity,
       height: 52,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [AppColors.accentSky, AppColors.accentIndigo],
+      child: FilledButton(
+        style: FilledButton.styleFrom(
+          backgroundColor: p.accent,
+          foregroundColor: p.onAccent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(26),
           ),
-          borderRadius: BorderRadius.circular(26),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.accentSky.withValues(alpha: 0.26),
-              blurRadius: 16,
-              offset: const Offset(0, 6),
-            ),
-          ],
         ),
-        child: ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.transparent,
-            shadowColor: Colors.transparent,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(26),
-            ),
-          ),
-          onPressed: isLoading ? null : onPressed,
-          child: isLoading
-              ? const SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.2,
-                    valueColor: AlwaysStoppedAnimation(Color(0xFF060911)),
-                  ),
-                )
-              : Text(
-                  label,
-                  style: const TextStyle(
-                    color: Color(0xFF060911),
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
-                  ),
+        onPressed: isLoading ? null : onPressed,
+        child: isLoading
+            ? SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.2,
+                  valueColor: AlwaysStoppedAnimation(p.onAccent),
                 ),
-        ),
+              )
+            : Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
       ),
     );
   }
@@ -151,13 +137,14 @@ class AuthGoogleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return SizedBox(
       width: double.infinity,
       height: 50,
       child: OutlinedButton(
         style: OutlinedButton.styleFrom(
-          backgroundColor: Colors.white.withValues(alpha: 0.05),
-          side: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+          backgroundColor: p.card,
+          side: BorderSide(color: p.border),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(25),
           ),
@@ -170,8 +157,8 @@ class AuthGoogleButton extends StatelessWidget {
               width: 22,
               height: 22,
               alignment: Alignment.center,
-              decoration: const BoxDecoration(
-                color: Colors.white,
+              decoration: BoxDecoration(
+                color: p.isDark ? Colors.white : p.surfaceSubtle,
                 shape: BoxShape.circle,
               ),
               child: const Text(
@@ -184,10 +171,10 @@ class AuthGoogleButton extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 10),
-            const Text(
+            Text(
               'Continue with Google',
               style: TextStyle(
-                color: AppColors.textPrimaryDark,
+                color: p.textPrimary,
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
               ),
@@ -211,13 +198,14 @@ class AuthMessageBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isError ? AppColors.expenseLight : AppColors.income;
+    final p = context.palette;
+    final color = isError ? p.expense : p.income;
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.13),
+        color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: color.withValues(alpha: 0.35)),
       ),
@@ -234,7 +222,7 @@ class AuthMessageBanner extends StatelessWidget {
             child: Text(
               message,
               style: TextStyle(
-                color: AppColors.textPrimaryDark,
+                color: p.textPrimary,
                 fontSize: 12.5,
                 height: 1.35,
               ),
@@ -251,22 +239,23 @@ class AuthOrDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return Row(
       children: [
-        Expanded(child: Divider(color: Colors.white.withValues(alpha: 0.10))),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 12),
+        Expanded(child: Divider(color: p.divider)),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Text(
             'OR',
             style: TextStyle(
-              color: AppColors.textMutedDark,
+              color: p.textMuted,
               fontSize: 11,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.8,
             ),
           ),
         ),
-        Expanded(child: Divider(color: Colors.white.withValues(alpha: 0.10))),
+        Expanded(child: Divider(color: p.divider)),
       ],
     );
   }

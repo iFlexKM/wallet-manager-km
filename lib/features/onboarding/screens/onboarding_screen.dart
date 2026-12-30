@@ -89,11 +89,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final isLast = _currentPage == _slides.length - 1;
     final activeSlide = _slides[_currentPage];
 
     return Scaffold(
-      backgroundColor: AppColors.darkBackground,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -112,18 +113,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           width: 30,
                           height: 30,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => const Icon(
+                          errorBuilder: (_, __, ___) => Icon(
                             Icons.account_balance_wallet_rounded,
-                            color: AppColors.accentSky,
+                            color: p.accent,
                             size: 26,
                           ),
                         ),
                       ),
                       const SizedBox(width: 10),
-                      const Text(
+                      Text(
                         'Wallet Manager',
                         style: TextStyle(
-                          color: AppColors.textPrimaryDark,
+                          color: p.textPrimary,
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
                           letterSpacing: -0.3,
@@ -134,10 +135,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   if (!isLast)
                     TextButton(
                       onPressed: _completeOnboarding,
-                      child: const Text(
+                      child: Text(
                         'Skip',
                         style: TextStyle(
-                          color: AppColors.textSecondaryDark,
+                          color: p.textSecondary,
                           fontSize: 13.5,
                           fontWeight: FontWeight.w600,
                         ),
@@ -166,23 +167,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             height: 132,
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(38),
-                              gradient: LinearGradient(
-                                colors: [
-                                  slide.accent.withValues(alpha: 0.24),
-                                  slide.secondaryAccent.withValues(alpha: 0.14),
-                                ],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
+                              color: p.card,
                               border: Border.all(
-                                color: slide.accent.withValues(alpha: 0.45),
+                                color: slide.accent.withValues(alpha: 0.42),
                                 width: 1.5,
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: slide.accent.withValues(alpha: 0.25),
-                                  blurRadius: 36,
-                                  offset: const Offset(0, 14),
+                                  color: slide.accent.withValues(
+                                    alpha: p.isDark ? 0.22 : 0.14,
+                                  ),
+                                  blurRadius: 32,
+                                  offset: const Offset(0, 12),
                                 ),
                               ],
                             ),
@@ -220,8 +216,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         Text(
                           slide.title,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: AppColors.textPrimaryDark,
+                          style: TextStyle(
+                            color: p.textPrimary,
                             fontSize: 28,
                             height: 1.18,
                             fontWeight: FontWeight.w800,
@@ -232,8 +228,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         Text(
                           slide.description,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: AppColors.textSecondaryDark,
+                          style: TextStyle(
+                            color: p.textSecondary,
                             fontSize: 14.5,
                             height: 1.55,
                           ),
@@ -261,9 +257,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         height: 7,
                         width: active ? 28 : 7,
                         decoration: BoxDecoration(
-                          color: active
-                              ? activeSlide.accent
-                              : Colors.white.withValues(alpha: 0.18),
+                          color: active ? activeSlide.accent : p.border,
                           borderRadius: BorderRadius.circular(8),
                         ),
                       );
@@ -273,50 +267,33 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   SizedBox(
                     width: double.infinity,
                     height: 54,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [AppColors.accentSky, AppColors.accentIndigo],
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: p.accent,
+                        foregroundColor: p.onAccent,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(28),
                         ),
-                        borderRadius: BorderRadius.circular(28),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.accentSky.withValues(alpha: 0.30),
-                            blurRadius: 18,
-                            offset: const Offset(0, 6),
+                      ),
+                      onPressed: _nextPage,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            isLast ? 'Get Started' : 'Continue',
+                            style: const TextStyle(
+                              fontSize: 15.5,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Icon(
+                            isLast
+                                ? Icons.check_rounded
+                                : Icons.arrow_forward_rounded,
+                            size: 20,
                           ),
                         ],
-                      ),
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.transparent,
-                          shadowColor: Colors.transparent,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(28),
-                          ),
-                        ),
-                        onPressed: _nextPage,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              isLast ? 'Get Started' : 'Continue',
-                              style: const TextStyle(
-                                color: Color(0xFF060911),
-                                fontSize: 15.5,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Icon(
-                              isLast
-                                  ? Icons.check_rounded
-                                  : Icons.arrow_forward_rounded,
-                              color: const Color(0xFF060911),
-                              size: 20,
-                            ),
-                          ],
-                        ),
                       ),
                     ),
                   ),

@@ -19,11 +19,11 @@ enum TransactionType {
   Color get color {
     switch (this) {
       case TransactionType.expense:
-        return const Color(0xFFF472B6); // AppColors.expense
+        return const Color(0xFFEF4444); // Coral / Red
       case TransactionType.income:
-        return const Color(0xFF34D399); // Emerald for income
+        return const Color(0xFF10B981); // Emerald
       case TransactionType.transfer:
-        return const Color(0xFF818CF8); // AppColors.transfer
+        return const Color(0xFF6366F1); // Indigo
     }
   }
 }
@@ -39,6 +39,8 @@ class TransactionModel {
   final String? subCategory;
   final String? note;
   final String? photoPath;
+  final String? receiptPath;
+  final String? recurringId;
   final bool isModifiedBalanceAdjustment;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -61,6 +63,8 @@ class TransactionModel {
     this.subCategory,
     this.note,
     this.photoPath,
+    this.receiptPath,
+    this.recurringId,
     this.isModifiedBalanceAdjustment = false,
     required this.createdAt,
     required this.updatedAt,
@@ -70,6 +74,22 @@ class TransactionModel {
     this.categoryIconCodePoint,
     this.categoryColorValue,
   });
+
+  /// Returns whichever receipt path is populated, preferring the newer relative `receiptPath`
+  /// while staying compatible with legacy `photoPath`.
+  String? get effectiveReceiptPath {
+    if (receiptPath != null && receiptPath!.trim().isNotEmpty) {
+      return receiptPath;
+    }
+    if (photoPath != null && photoPath!.trim().isNotEmpty) {
+      return photoPath;
+    }
+    return null;
+  }
+
+  bool get hasReceipt => effectiveReceiptPath != null;
+
+  bool get isRecurring => recurringId != null && recurringId!.trim().isNotEmpty;
 
   TransactionModel copyWith({
     String? id,
@@ -82,6 +102,9 @@ class TransactionModel {
     String? subCategory,
     String? note,
     String? photoPath,
+    String? receiptPath,
+    bool clearReceipt = false,
+    String? recurringId,
     bool? isModifiedBalanceAdjustment,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -101,7 +124,9 @@ class TransactionModel {
       categoryId: categoryId ?? this.categoryId,
       subCategory: subCategory ?? this.subCategory,
       note: note ?? this.note,
-      photoPath: photoPath ?? this.photoPath,
+      photoPath: clearReceipt ? null : (photoPath ?? this.photoPath),
+      receiptPath: clearReceipt ? null : (receiptPath ?? this.receiptPath),
+      recurringId: recurringId ?? this.recurringId,
       isModifiedBalanceAdjustment:
           isModifiedBalanceAdjustment ?? this.isModifiedBalanceAdjustment,
       createdAt: createdAt ?? this.createdAt,
@@ -127,6 +152,8 @@ class TransactionModel {
       'sub_category': subCategory,
       'note': note,
       'photo_path': photoPath,
+      'receipt_path': receiptPath,
+      'recurring_id': recurringId,
       'is_modified_adjustment': isModifiedBalanceAdjustment ? 1 : 0,
       'created_at': createdAt.toIso8601String(),
       'updated_at': updatedAt.toIso8601String(),
@@ -148,6 +175,8 @@ class TransactionModel {
       subCategory: map['sub_category'] as String?,
       note: map['note'] as String?,
       photoPath: map['photo_path'] as String?,
+      receiptPath: map['receipt_path'] as String?,
+      recurringId: map['recurring_id'] as String?,
       isModifiedBalanceAdjustment:
           (map['is_modified_adjustment'] as int? ?? 0) == 1,
       createdAt: DateTime.parse(map['created_at'] as String),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/glass_widgets.dart';
@@ -36,9 +37,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
           _installedBuildNumber = info.buildNumber;
         });
       }
-    } catch (_) {
-      // Fallback to AppConstants
-    }
+    } catch (_) {}
   }
 
   String get _displayVersion => _installedVersion ?? AppConstants.currentVersion;
@@ -49,33 +48,25 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
       _isChecking = true;
       _statusMessage = null;
     });
-
     try {
       final release = await GithubUpdateService.instance.fetchLatestRelease();
       if (release != null) {
         final needsUpdate = await GithubUpdateService.instance.isUpdateAvailable(release);
-        if (needsUpdate && release.apkDownloadUrl != null) {
-          if (mounted) {
-            ForceUpdateDialog.show(context, release);
-          }
+        if (needsUpdate && release.apkDownloadUrl != null && mounted) {
+          ForceUpdateDialog.show(context, release);
           return;
         }
       }
       if (mounted) {
-        setState(() {
-          _statusMessage = 'You are on the latest version (v$_displayVersion)!';
-        });
+        setState(() => _statusMessage = 'You are on the latest version (v$_displayVersion)!');
       }
     } catch (_) {
       if (mounted) {
-        setState(() {
-          _statusMessage = 'Could not check for updates. Please verify your connection.';
-        });
+        setState(() =>
+            _statusMessage = 'Could not check for updates. Please verify your connection.');
       }
     } finally {
-      if (mounted) {
-        setState(() => _isChecking = false);
-      }
+      if (mounted) setState(() => _isChecking = false);
     }
   }
 
@@ -88,8 +79,9 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return Scaffold(
-      backgroundColor: AppColors.darkBackground,
+      backgroundColor: p.bg,
       appBar: AppBar(title: const Text('About & Updates')),
       body: ListView(
         padding: const EdgeInsets.all(20),
@@ -102,27 +94,20 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                 padding: const EdgeInsets.all(5),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(26),
-                  color: Colors.white.withValues(alpha: 0.08),
+                  color: p.card,
                   border: Border.all(
-                    color: AppColors.accentSky.withValues(alpha: 0.42),
+                    color: p.accent.withValues(alpha: 0.45),
                     width: 1.5,
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.accentSky.withValues(alpha: 0.28),
-                      blurRadius: 24,
-                      offset: const Offset(0, 10),
-                    ),
-                  ],
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(20),
                   child: Image.asset(
                     'icon-192.png',
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => const Icon(
+                    errorBuilder: (_, __, ___) => Icon(
                       Icons.account_balance_wallet_rounded,
-                      color: AppColors.accentSky,
+                      color: p.accent,
                       size: 42,
                     ),
                   ),
@@ -131,11 +116,11 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
             ),
           ),
           const SizedBox(height: 18),
-          const Center(
+          Center(
             child: Text(
               'Wallet Manager',
               style: TextStyle(
-                color: AppColors.textPrimaryDark,
+                color: p.textPrimary,
                 fontSize: 23,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.5,
@@ -146,15 +131,12 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
           Center(
             child: Text(
               'Version $_displayVersion (Build $_displayBuild)',
-              style: const TextStyle(color: AppColors.textSecondaryDark, fontSize: 13),
+              style: TextStyle(color: p.textSecondary, fontSize: 13),
             ),
           ),
-          const SizedBox(height: 28),
-
-          // GitHub OTA In-App Updater Card
+          const SizedBox(height: 26),
           GlassCard(
             padding: const EdgeInsets.all(18),
-            borderRadius: 22,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -164,24 +146,17 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                       width: 38,
                       height: 38,
                       decoration: BoxDecoration(
-                        color: AppColors.accentSky.withValues(alpha: 0.16),
+                        color: p.accentSoft,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: AppColors.accentSky.withValues(alpha: 0.30),
-                        ),
                       ),
-                      child: const Icon(
-                        Icons.system_update_rounded,
-                        color: AppColors.accentSky,
-                        size: 20,
-                      ),
+                      child: Icon(Icons.system_update_rounded, color: p.accent, size: 20),
                     ),
                     const SizedBox(width: 12),
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'GitHub Releases OTA Updates',
                         style: TextStyle(
-                          color: AppColors.textPrimaryDark,
+                          color: p.textPrimary,
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
                         ),
@@ -190,90 +165,65 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                   ],
                 ),
                 const SizedBox(height: 10),
-                const Text(
+                Text(
                   'Checks ${AppConstants.githubOwner}/${AppConstants.githubRepo} directly for signed APK releases.',
-                  style: TextStyle(
-                    color: AppColors.textSecondaryDark,
-                    fontSize: 12.5,
-                    height: 1.4,
-                  ),
+                  style: TextStyle(color: p.textSecondary, fontSize: 12.5, height: 1.4),
                 ),
-                const SizedBox(height: 16),
-                if (_statusMessage != null) ...[
+                const SizedBox(height: 14),
+                if (_statusMessage != null)
                   Container(
                     padding: const EdgeInsets.all(10),
                     margin: const EdgeInsets.only(bottom: 12),
                     decoration: BoxDecoration(
-                      color: AppColors.netWorth.withValues(alpha: 0.12),
+                      color: p.incomeSoft,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: AppColors.netWorth.withValues(alpha: 0.30),
-                      ),
+                      border: Border.all(color: p.income.withValues(alpha: 0.3)),
                     ),
                     child: Text(
                       _statusMessage!,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: AppColors.netWorth,
+                      style: TextStyle(
+                        color: p.income,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
-                ],
-                SizedBox(
-                  height: 46,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [AppColors.accentSky, AppColors.accentIndigo],
-                      ),
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.transparent,
-                        shadowColor: Colors.transparent,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(24),
-                        ),
-                      ),
-                      onPressed: _isChecking ? null : _checkForUpdates,
-                      child: _isChecking
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                valueColor: AlwaysStoppedAnimation(Color(0xFF060911)),
-                              ),
-                            )
-                          : const Text(
-                              'Check for Updates Now',
-                              style: TextStyle(
-                                color: Color(0xFF060911),
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                    ),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: p.accent,
+                    foregroundColor: p.onAccent,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                   ),
+                  onPressed: _isChecking ? null : _checkForUpdates,
+                  child: _isChecking
+                      ? SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation(p.onAccent),
+                          ),
+                        )
+                      : const Text(
+                          'Check for Updates Now',
+                          style: TextStyle(fontWeight: FontWeight.w800),
+                        ),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 16),
-
-          // Developer & Architecture Info
           GlassCard(
             padding: const EdgeInsets.all(18),
-            borderRadius: 22,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Developer & Architecture',
                   style: TextStyle(
-                    color: AppColors.textPrimaryDark,
+                    color: p.textPrimary,
                     fontSize: 14.5,
                     fontWeight: FontWeight.w700,
                   ),
@@ -290,13 +240,14 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                     Expanded(
                       child: OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(
-                          side: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
-                          foregroundColor: AppColors.accentSky,
+                          side: BorderSide(color: p.border),
+                          foregroundColor: p.accent,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(18),
                           ),
                         ),
-                        onPressed: () => _openUrl('https://github.com/iFlexKM/wallet-manager-km'),
+                        onPressed: () =>
+                            _openUrl('https://github.com/iFlexKM/wallet-manager-km'),
                         icon: const Icon(Icons.code_rounded, size: 16),
                         label: const Text('GitHub', style: TextStyle(fontSize: 12.5)),
                       ),
@@ -305,8 +256,8 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                     Expanded(
                       child: OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(
-                          side: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
-                          foregroundColor: AppColors.accentIndigo,
+                          side: BorderSide(color: p.border),
+                          foregroundColor: p.textPrimary,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(18),
                           ),
@@ -335,6 +286,7 @@ class _InfoLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Row(
@@ -342,16 +294,13 @@ class _InfoLine extends StatelessWidget {
         children: [
           SizedBox(
             width: 96,
-            child: Text(
-              label,
-              style: const TextStyle(color: AppColors.textMutedDark, fontSize: 12.5),
-            ),
+            child: Text(label, style: TextStyle(color: p.textMuted, fontSize: 12.5)),
           ),
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(
-                color: AppColors.textSecondaryDark,
+              style: TextStyle(
+                color: p.textSecondary,
                 fontSize: 12.5,
                 fontWeight: FontWeight.w500,
               ),

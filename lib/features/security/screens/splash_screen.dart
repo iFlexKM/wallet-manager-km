@@ -111,8 +111,9 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return Scaffold(
-      backgroundColor: AppColors.darkBackground,
+      backgroundColor: p.bg,
       body: Center(
         child: FadeTransition(
           opacity: _fadeAnimation,
@@ -128,28 +129,16 @@ class _SplashScreenState extends State<SplashScreen>
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(30),
-                      gradient: LinearGradient(
-                        colors: [
-                          Colors.white.withValues(alpha: 0.14),
-                          Colors.white.withValues(alpha: 0.04),
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
+                      color: p.card,
                       border: Border.all(
-                        color: AppColors.accentSky.withValues(alpha: 0.45),
+                        color: p.accent.withValues(alpha: 0.45),
                         width: 1.5,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.accentSky.withValues(alpha: 0.28),
-                          blurRadius: 30,
+                          color: p.accent.withValues(alpha: p.isDark ? 0.24 : 0.14),
+                          blurRadius: 28,
                           offset: const Offset(0, 8),
-                        ),
-                        BoxShadow(
-                          color: AppColors.accentIndigo.withValues(alpha: 0.22),
-                          blurRadius: 38,
-                          offset: const Offset(0, 12),
                         ),
                       ],
                     ),
@@ -158,9 +147,9 @@ class _SplashScreenState extends State<SplashScreen>
                       child: Image.asset(
                         'icon-192.png',
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => const Icon(
+                        errorBuilder: (_, __, ___) => Icon(
                           Icons.account_balance_wallet_rounded,
-                          color: AppColors.accentSky,
+                          color: p.accent,
                           size: 48,
                         ),
                       ),
@@ -168,20 +157,20 @@ class _SplashScreenState extends State<SplashScreen>
                   ),
                 ),
                 const SizedBox(height: 26),
-                const Text(
+                Text(
                   'Wallet Manager',
                   style: TextStyle(
-                    color: AppColors.textPrimaryDark,
+                    color: p.textPrimary,
                     fontSize: 26,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.6,
                   ),
                 ),
                 const SizedBox(height: 6),
-                const Text(
+                Text(
                   'Offline-First • Private Ledger',
                   style: TextStyle(
-                    color: AppColors.textSecondaryDark,
+                    color: p.textSecondary,
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
                     letterSpacing: 0.3,

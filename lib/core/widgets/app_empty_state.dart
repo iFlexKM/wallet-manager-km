@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/glass_widgets.dart';
+import '../theme/app_colors.dart';
+import '../theme/glass_widgets.dart';
 
 class AppEmptyState extends StatelessWidget {
   final IconData icon;
   final String title;
-  final String message;
-  final Color accentColor;
+  final String? message;
+  final String? subtitle;
+  final Color? accentColor;
   final String? actionLabel;
   final IconData? actionIcon;
   final VoidCallback? onAction;
@@ -15,8 +16,9 @@ class AppEmptyState extends StatelessWidget {
     super.key,
     required this.icon,
     required this.title,
-    required this.message,
-    this.accentColor = AppColors.accentSky,
+    this.message,
+    this.subtitle,
+    this.accentColor,
     this.actionLabel,
     this.actionIcon,
     this.onAction,
@@ -24,54 +26,60 @@ class AppEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
+    final accent = accentColor ?? p.accent;
+    final bodyText = message ?? subtitle ?? '';
+
     return Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
         child: GlassCard(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 26),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 68,
-                height: 68,
+                width: 64,
+                height: 64,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: accentColor.withValues(alpha: 0.14),
+                  color: accent.withValues(alpha: 0.14),
                   border: Border.all(
-                    color: accentColor.withValues(alpha: 0.30),
-                    width: 1.5,
+                    color: accent.withValues(alpha: 0.28),
+                    width: 1.4,
                   ),
                 ),
-                child: Icon(icon, size: 32, color: accentColor),
+                child: Icon(icon, size: 30, color: accent),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: AppColors.textPrimaryDark,
-                  fontSize: 17,
+                style: TextStyle(
+                  color: p.textPrimary,
+                  fontSize: 16.5,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.3,
                 ),
               ),
-              const SizedBox(height: 8),
-              Text(
-                message,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: AppColors.textSecondaryDark,
-                  fontSize: 13,
-                  height: 1.45,
+              if (bodyText.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(
+                  bodyText,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: p.textSecondary,
+                    fontSize: 13,
+                    height: 1.45,
+                  ),
                 ),
-              ),
+              ],
               if (actionLabel != null && onAction != null) ...[
-                const SizedBox(height: 20),
-                ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: accentColor,
-                    foregroundColor: const Color(0xFF060911),
+                const SizedBox(height: 18),
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: accent,
+                    foregroundColor: p.onAccent,
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                     shape: RoundedRectangleBorder(

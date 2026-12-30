@@ -1,7 +1,7 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../core/providers/currency_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/glass_widgets.dart';
@@ -38,9 +38,7 @@ class BudgetsScreen extends ConsumerWidget {
     String selectedCategoryId = existing?.categoryId ?? categories.first.id;
     final limitController = TextEditingController(
       text: existing != null
-          ? existing.monthlyLimit.toStringAsFixed(
-              existing.monthlyLimit % 1 == 0 ? 0 : 2,
-            )
+          ? existing.monthlyLimit.toStringAsFixed(existing.monthlyLimit % 1 == 0 ? 0 : 2)
           : '',
     );
 
@@ -49,151 +47,142 @@ class BudgetsScreen extends ConsumerWidget {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (sheetCtx) => StatefulBuilder(
-        builder: (sheetCtx, setModalState) => Padding(
-          padding: EdgeInsets.only(bottom: MediaQuery.of(sheetCtx).viewInsets.bottom),
-          child: ClipRRect(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-                decoration: BoxDecoration(
-                  color: const Color(0xEB0F172A),
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-                  border: Border(
-                    top: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
-                  ),
-                ),
-                child: SafeArea(
-                  top: false,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Center(
-                        child: Container(
-                          width: 40,
-                          height: 4,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.22),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
+        builder: (sheetCtx, setModalState) {
+          final p = sheetCtx.palette;
+          return Padding(
+            padding: EdgeInsets.only(bottom: MediaQuery.of(sheetCtx).viewInsets.bottom),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+              decoration: BoxDecoration(
+                color: p.card,
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+                border: Border.all(color: p.border),
+              ),
+              child: SafeArea(
+                top: false,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: p.border,
+                          borderRadius: BorderRadius.circular(4),
                         ),
                       ),
-                      const SizedBox(height: 18),
-                      Text(
-                        existing == null ? 'Set Category Budget' : 'Edit Monthly Budget',
-                        style: const TextStyle(
-                          color: AppColors.textPrimaryDark,
+                    ),
+                    const SizedBox(height: 18),
+                    Text(
+                      existing == null ? 'Set Category Budget' : 'Edit Monthly Budget',
+                      style: TextStyle(
+                        color: p.textPrimary,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Category',
+                      style: TextStyle(
+                        color: p.textSecondary,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: categories.map((cat) {
+                        final selected = cat.id == selectedCategoryId;
+                        final color = Color(cat.colorValue);
+                        return ChoiceChip(
+                          avatar: Icon(
+                            IconResolver.resolve(cat.iconCodePoint),
+                            size: 16,
+                            color: selected ? p.onAccent : color,
+                          ),
+                          label: Text(
+                            cat.name,
+                            style: TextStyle(
+                              color: selected ? p.onAccent : p.textPrimary,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          selected: selected,
+                          selectedColor: p.accent,
+                          backgroundColor: p.surfaceSubtle,
+                          side: BorderSide(color: selected ? p.accent : p.border),
+                          showCheckmark: false,
+                          onSelected: existing != null
+                              ? null
+                              : (_) {
+                                  HapticFeedback.selectionClick();
+                                  setModalState(() => selectedCategoryId = cat.id);
+                                },
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 18),
+                    TextField(
+                      controller: limitController,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      autofocus: existing != null,
+                      style: TextStyle(
+                        color: p.textPrimary,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                      decoration: InputDecoration(
+                        labelText: 'Monthly Spending Limit',
+                        prefixText: '${ref.read(currencySymbolProvider)} ',
+                        prefixStyle: TextStyle(
+                          color: p.accent,
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
                         ),
+                        hintText: 'e.g. 5000',
                       ),
-                      const SizedBox(height: 16),
-                      const Text(
-                        'Category',
-                        style: TextStyle(
-                          color: AppColors.textSecondaryDark,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
+                    ),
+                    const SizedBox(height: 20),
+                    FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: p.accent,
+                        foregroundColor: p.onAccent,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(24),
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: categories.map((cat) {
-                          final selected = cat.id == selectedCategoryId;
-                          final color = Color(cat.colorValue);
-                          return ChoiceChip(
-                            avatar: Icon(
-                              IconResolver.resolve(cat.iconCodePoint),
-                              size: 16,
-                              color: selected ? const Color(0xFF060911) : color,
+                      onPressed: () {
+                        final amount = double.tryParse(limitController.text.trim());
+                        if (amount == null || amount <= 0) {
+                          ScaffoldMessenger.of(sheetCtx).showSnackBar(
+                            const SnackBar(
+                              content: Text('Please enter a valid positive amount.'),
                             ),
-                            label: Text(
-                              cat.name,
-                              style: TextStyle(
-                                color: selected
-                                    ? const Color(0xFF060911)
-                                    : AppColors.textPrimaryDark,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            selected: selected,
-                            selectedColor: AppColors.accentSky,
-                            backgroundColor: Colors.white.withValues(alpha: 0.06),
-                            side: BorderSide(
-                              color: selected
-                                  ? AppColors.accentSky
-                                  : Colors.white.withValues(alpha: 0.12),
-                            ),
-                            showCheckmark: false,
-                            onSelected: existing != null
-                                ? null
-                                : (_) {
-                                    HapticFeedback.selectionClick();
-                                    setModalState(() => selectedCategoryId = cat.id);
-                                  },
                           );
-                        }).toList(),
+                          return;
+                        }
+                        HapticFeedback.mediumImpact();
+                        Navigator.pop(sheetCtx, true);
+                      },
+                      child: Text(
+                        existing == null ? 'Save Budget' : 'Update Limit',
+                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
                       ),
-                      const SizedBox(height: 18),
-                      TextField(
-                        controller: limitController,
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        autofocus: existing != null,
-                        style: const TextStyle(
-                          color: AppColors.textPrimaryDark,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          fontFeatures: [FontFeature.tabularFigures()],
-                        ),
-                        decoration: InputDecoration(
-                          labelText: 'Monthly Spending Limit',
-                          prefixText: '${ref.read(currencySymbolProvider)} ',
-                          prefixStyle: const TextStyle(
-                            color: AppColors.accentSky,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
-                          ),
-                          hintText: 'e.g. 5000',
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.accentSky,
-                          foregroundColor: const Color(0xFF060911),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(24),
-                          ),
-                        ),
-                        onPressed: () {
-                          final amount = double.tryParse(limitController.text.trim());
-                          if (amount == null || amount <= 0) {
-                            ScaffoldMessenger.of(sheetCtx).showSnackBar(
-                              const SnackBar(content: Text('Please enter a valid positive amount.')),
-                            );
-                            return;
-                          }
-                          HapticFeedback.mediumImpact();
-                          Navigator.pop(sheetCtx, true);
-                        },
-                        child: Text(
-                          existing == null ? 'Save Budget' : 'Update Limit',
-                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
 
@@ -211,6 +200,7 @@ class BudgetsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.palette;
     final symbol = ref.watch(currencySymbolProvider);
     final state = ref.watch(budgetsProvider);
     final notifier = ref.read(budgetsProvider.notifier);
@@ -219,33 +209,30 @@ class BudgetsScreen extends ConsumerWidget {
     );
 
     return Scaffold(
-      backgroundColor: AppColors.darkBackground,
+      backgroundColor: p.bg,
       appBar: AppBar(
         title: const Text('Monthly Budgets'),
         actions: [
           IconButton(
             tooltip: 'Add Budget',
-            icon: const Icon(Icons.add_circle_outline_rounded, color: AppColors.accentSky),
+            icon: Icon(Icons.add_circle_outline_rounded, color: p.accent),
             onPressed: () => _showBudgetDialog(context, ref),
           ),
         ],
       ),
       body: RefreshIndicator(
-        color: AppColors.accentSky,
-        backgroundColor: AppColors.darkCard,
+        color: p.accent,
         onRefresh: () => notifier.loadBudgets(),
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
           children: [
-            // Month switcher
             GlassCard(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              borderRadius: 20,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.chevron_left_rounded, color: AppColors.textPrimaryDark),
+                    icon: Icon(Icons.chevron_left_rounded, color: p.textPrimary),
                     onPressed: () {
                       HapticFeedback.selectionClick();
                       notifier.prevMonth();
@@ -253,14 +240,14 @@ class BudgetsScreen extends ConsumerWidget {
                   ),
                   Text(
                     monthLabel,
-                    style: const TextStyle(
-                      color: AppColors.textPrimaryDark,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.chevron_right_rounded, color: AppColors.textPrimaryDark),
+                    icon: Icon(Icons.chevron_right_rounded, color: p.textPrimary),
                     onPressed: () {
                       HapticFeedback.selectionClick();
                       notifier.nextMonth();
@@ -270,12 +257,9 @@ class BudgetsScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 14),
-
-            // Summary card
             if (state.items.isNotEmpty) ...[
               AmbientMeshGlow(
                 child: GlassCard(
-                  enableBlur: true,
                   padding: const EdgeInsets.all(20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -283,28 +267,26 @@ class BudgetsScreen extends ConsumerWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
-                            'Total Budget Used',
+                          Text(
+                            'TOTAL BUDGET USED',
                             style: TextStyle(
-                              color: AppColors.textSecondaryDark,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w600,
+                              color: p.textSecondary,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.7,
                             ),
                           ),
                           if (state.warningCount > 0)
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                               decoration: BoxDecoration(
-                                color: AppColors.warning.withValues(alpha: 0.16),
+                                color: p.warningSoft,
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: AppColors.warning.withValues(alpha: 0.35),
-                                ),
                               ),
                               child: Text(
                                 '${state.warningCount} alert${state.warningCount == 1 ? '' : 's'}',
-                                style: const TextStyle(
-                                  color: AppColors.warning,
+                                style: TextStyle(
+                                  color: p.warning,
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -315,11 +297,11 @@ class BudgetsScreen extends ConsumerWidget {
                       const SizedBox(height: 6),
                       Text(
                         '${CurrencyFormatter.format(state.totalSpent, symbol: symbol)} / ${CurrencyFormatter.format(state.totalLimit, symbol: symbol)}',
-                        style: const TextStyle(
-                          color: AppColors.textPrimaryDark,
+                        style: TextStyle(
+                          color: p.textPrimary,
                           fontSize: 22,
                           fontWeight: FontWeight.w800,
-                          fontFeatures: [FontFeature.tabularFigures()],
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -328,13 +310,11 @@ class BudgetsScreen extends ConsumerWidget {
                         child: LinearProgressIndicator(
                           value: state.overallRatio,
                           minHeight: 8,
-                          backgroundColor: Colors.white.withValues(alpha: 0.08),
+                          backgroundColor: p.surfaceSubtle,
                           valueColor: AlwaysStoppedAnimation<Color>(
                             state.totalSpent > state.totalLimit
-                                ? AppColors.expenseLight
-                                : state.overallRatio >= 0.8
-                                    ? AppColors.warning
-                                    : AppColors.income,
+                                ? p.expense
+                                : (state.overallRatio >= 0.8 ? p.accent : p.income),
                           ),
                         ),
                       ),
@@ -344,9 +324,7 @@ class BudgetsScreen extends ConsumerWidget {
                             ? '${CurrencyFormatter.format(state.totalRemaining, symbol: symbol)} remaining this month'
                             : '${CurrencyFormatter.format(state.totalRemaining.abs(), symbol: symbol)} over overall limit',
                         style: TextStyle(
-                          color: state.totalRemaining >= 0
-                              ? AppColors.income
-                              : AppColors.expenseLight,
+                          color: state.totalRemaining >= 0 ? p.income : p.expense,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
@@ -357,30 +335,30 @@ class BudgetsScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 16),
             ],
-
             if (state.isLoading)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 48),
-                child: Center(child: CircularProgressIndicator(color: AppColors.accentSky)),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 48),
+                child: Center(child: CircularProgressIndicator(color: p.accent)),
               )
             else if (state.items.isEmpty)
               AppEmptyState(
                 icon: Icons.pie_chart_outline_rounded,
                 title: 'No budgets set for $monthLabel',
-                message:
+                subtitle:
                     'Set monthly spending limits per category to stay on track with visual progress bars and near-limit alerts.',
-                accentColor: AppColors.accentSky,
                 actionLabel: 'Create First Budget',
                 actionIcon: Icons.add_rounded,
                 onAction: () => _showBudgetDialog(context, ref),
               )
             else
-              ...state.items.map((item) => _BudgetItemCard(
-                    item: item,
-                    symbol: symbol,
-                    onEdit: () => _showBudgetDialog(context, ref, existing: item.budget),
-                    onDelete: () => notifier.deleteBudget(item.budget.id),
-                  )),
+              ...state.items.map(
+                (item) => _BudgetItemCard(
+                  item: item,
+                  symbol: symbol,
+                  onEdit: () => _showBudgetDialog(context, ref, existing: item.budget),
+                  onDelete: () => notifier.deleteBudget(item.budget.id),
+                ),
+              ),
           ],
         ),
       ),
@@ -403,12 +381,11 @@ class _BudgetItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final color = item.isOverBudget
-        ? AppColors.expenseLight
-        : item.isNearLimit
-            ? AppColors.warning
-            : AppColors.income;
-    final catColor = Color(item.budget.categoryColorValue ?? AppColors.accentSky.toARGB32());
+        ? p.expense
+        : (item.isNearLimit ? p.accent : p.income);
+    final catColor = Color(item.budget.categoryColorValue ?? p.accent.toARGB32());
     final pct = (item.ratio * 100).toStringAsFixed(0);
 
     return Dismissible(
@@ -419,18 +396,16 @@ class _BudgetItemCard extends StatelessWidget {
         padding: const EdgeInsets.only(right: 20),
         alignment: Alignment.centerRight,
         decoration: BoxDecoration(
-          color: AppColors.expenseLight.withValues(alpha: 0.2),
+          color: p.expenseSoft,
           borderRadius: BorderRadius.circular(20),
         ),
-        child: const Icon(Icons.delete_outline_rounded, color: AppColors.expenseLight),
+        child: Icon(Icons.delete_outline_rounded, color: p.expense),
       ),
       onDismissed: (_) => onDelete(),
       child: GestureDetector(
         onTap: onEdit,
         child: GlassCard(
           margin: const EdgeInsets.only(bottom: 12),
-          padding: const EdgeInsets.all(16),
-          borderRadius: 20,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -440,9 +415,8 @@ class _BudgetItemCard extends StatelessWidget {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: catColor.withValues(alpha: 0.16),
+                      color: catColor.withValues(alpha: p.isDark ? 0.2 : 0.14),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: catColor.withValues(alpha: 0.30)),
                     ),
                     child: Icon(
                       IconResolver.resolve(item.budget.categoryIconCodePoint),
@@ -457,8 +431,8 @@ class _BudgetItemCard extends StatelessWidget {
                       children: [
                         Text(
                           item.budget.categoryName ?? 'Category',
-                          style: const TextStyle(
-                            color: AppColors.textPrimaryDark,
+                          style: TextStyle(
+                            color: p.textPrimary,
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
                           ),
@@ -466,10 +440,10 @@ class _BudgetItemCard extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           '${CurrencyFormatter.format(item.spent, symbol: symbol)} of ${CurrencyFormatter.format(item.budget.monthlyLimit, symbol: symbol)}',
-                          style: const TextStyle(
-                            color: AppColors.textSecondaryDark,
+                          style: TextStyle(
+                            color: p.textSecondary,
                             fontSize: 12,
-                            fontFeatures: [FontFeature.tabularFigures()],
+                            fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
                       ],
@@ -478,9 +452,8 @@ class _BudgetItemCard extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
-                      color: color.withValues(alpha: 0.15),
+                      color: color.withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: color.withValues(alpha: 0.32)),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -501,7 +474,7 @@ class _BudgetItemCard extends StatelessWidget {
                             color: color,
                             fontSize: 12,
                             fontWeight: FontWeight.w800,
-                            fontFeatures: [FontFeature.tabularFigures()],
+                            fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
                       ],
@@ -515,7 +488,7 @@ class _BudgetItemCard extends StatelessWidget {
                 child: LinearProgressIndicator(
                   value: item.clampedRatio,
                   minHeight: 7,
-                  backgroundColor: Colors.white.withValues(alpha: 0.08),
+                  backgroundColor: p.surfaceSubtle,
                   valueColor: AlwaysStoppedAnimation<Color>(color),
                 ),
               ),
@@ -532,14 +505,14 @@ class _BudgetItemCard extends StatelessWidget {
                     style: TextStyle(
                       color: item.isOverBudget || item.isNearLimit
                           ? color
-                          : AppColors.textSecondaryDark,
+                          : p.textSecondary,
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const Text(
+                  Text(
                     'Tap to edit',
-                    style: TextStyle(color: AppColors.textMutedDark, fontSize: 11),
+                    style: TextStyle(color: p.textMuted, fontSize: 11),
                   ),
                 ],
               ),

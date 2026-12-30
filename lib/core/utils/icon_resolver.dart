@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 class IconResolver {
   static const IconData defaultCategoryIcon = Icons.category_rounded;
   static const IconData defaultAccountIcon = Icons.account_balance_wallet_rounded;
+  static const IconData defaultGoalIcon = Icons.flag_rounded;
 
   static const List<IconData> accountIcons = [
     Icons.account_balance_wallet_rounded,
@@ -49,9 +50,25 @@ class IconResolver {
     Icons.account_balance_wallet,
   ];
 
+  static const List<IconData> goalIcons = [
+    Icons.flag_rounded,
+    Icons.savings_rounded,
+    Icons.flight_rounded,
+    Icons.home_rounded,
+    Icons.directions_car_rounded,
+    Icons.laptop_mac_rounded,
+    Icons.smartphone_rounded,
+    Icons.school_rounded,
+    Icons.medical_services_rounded,
+    Icons.shield_rounded,
+    Icons.favorite_rounded,
+    Icons.diamond_rounded,
+  ];
+
   static final Map<int, IconData> _iconMap = {
     for (final icon in accountIcons) icon.codePoint: icon,
     for (final icon in categoryIcons) icon.codePoint: icon,
+    for (final icon in goalIcons) icon.codePoint: icon,
     0xe040: Icons.account_balance_rounded,
   };
 

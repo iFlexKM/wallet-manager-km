@@ -146,10 +146,11 @@ class _PasscodeLockScreenState extends State<PasscodeLockScreen>
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final hasError = _errorMessage != null;
 
     return Scaffold(
-      backgroundColor: AppColors.darkBackground,
+      backgroundColor: p.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -161,16 +162,16 @@ class _PasscodeLockScreenState extends State<PasscodeLockScreen>
                 borderRadius: 40,
                 child: Icon(
                   hasError ? Icons.lock_outline_rounded : Icons.lock_rounded,
-                  color: hasError ? AppColors.expense : AppColors.accentSky,
+                  color: hasError ? p.expense : p.accent,
                   size: 32,
                 ),
               ),
             ),
             const SizedBox(height: 22),
-            const Text(
+            Text(
               'Enter Passcode',
               style: TextStyle(
-                color: AppColors.textPrimaryDark,
+                color: p.textPrimary,
                 fontSize: 22,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.4,
@@ -183,7 +184,7 @@ class _PasscodeLockScreenState extends State<PasscodeLockScreen>
                 _errorMessage ?? 'Wallet Manager is locked',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: hasError ? AppColors.expense : AppColors.textSecondaryDark,
+                  color: hasError ? p.expense : p.textSecondary,
                   fontSize: 13,
                   fontWeight: hasError ? FontWeight.w600 : FontWeight.w400,
                 ),
@@ -191,7 +192,6 @@ class _PasscodeLockScreenState extends State<PasscodeLockScreen>
             ),
             const SizedBox(height: 28),
 
-            // Glowing Frosted Glass Dot Indicators with Shake Animation
             AnimatedBuilder(
               animation: _shakeController,
               builder: (context, child) {
@@ -208,7 +208,7 @@ class _PasscodeLockScreenState extends State<PasscodeLockScreen>
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: List.generate(4, (index) {
                   final isFilled = index < _enteredPin.length;
-                  final dotColor = hasError ? AppColors.expense : AppColors.accentSky;
+                  final dotColor = hasError ? p.expense : p.accent;
                   return AnimatedContainer(
                     duration: const Duration(milliseconds: 140),
                     width: 16,
@@ -216,23 +216,15 @@ class _PasscodeLockScreenState extends State<PasscodeLockScreen>
                     margin: const EdgeInsets.symmetric(horizontal: 10),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: isFilled ? dotColor : Colors.white.withValues(alpha: 0.06),
+                      color: isFilled ? dotColor : p.surfaceSubtle,
                       border: Border.all(
                         color: isFilled
                             ? dotColor
                             : (hasError
-                                ? AppColors.expense.withValues(alpha: 0.5)
-                                : Colors.white.withValues(alpha: 0.18)),
+                                ? p.expense.withValues(alpha: 0.5)
+                                : p.border),
                         width: 1.5,
                       ),
-                      boxShadow: isFilled
-                          ? [
-                              BoxShadow(
-                                color: dotColor.withValues(alpha: 0.45),
-                                blurRadius: 10,
-                              ),
-                            ]
-                          : null,
                     ),
                   );
                 }),
@@ -240,23 +232,22 @@ class _PasscodeLockScreenState extends State<PasscodeLockScreen>
             ),
             const Spacer(),
 
-            // Circular Translucent Glass Number Keys
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
               child: Column(
                 children: [
-                  _buildKeypadRow(['1', '2', '3']),
+                  _buildKeypadRow(context, ['1', '2', '3']),
                   const SizedBox(height: 16),
-                  _buildKeypadRow(['4', '5', '6']),
+                  _buildKeypadRow(context, ['4', '5', '6']),
                   const SizedBox(height: 16),
-                  _buildKeypadRow(['7', '8', '9']),
+                  _buildKeypadRow(context, ['7', '8', '9']),
                   const SizedBox(height: 16),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       _canUseBiometrics
                           ? Material(
-                              color: AppColors.netWorth.withValues(alpha: 0.14),
+                              color: p.incomeSoft,
                               shape: const CircleBorder(),
                               child: InkWell(
                                 customBorder: const CircleBorder(),
@@ -266,31 +257,33 @@ class _PasscodeLockScreenState extends State<PasscodeLockScreen>
                                   height: 72,
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
-                                    border: Border.all(color: AppColors.netWorth.withValues(alpha: 0.35)),
+                                    border: Border.all(
+                                      color: p.income.withValues(alpha: 0.35),
+                                    ),
                                   ),
-                                  child: const Icon(
+                                  child: Icon(
                                     Icons.fingerprint_rounded,
                                     size: 32,
-                                    color: AppColors.netWorth,
+                                    color: p.income,
                                   ),
                                 ),
                               ),
                             )
                           : const SizedBox(width: 72, height: 72),
-                      _buildKeyButton('0'),
+                      _buildKeyButton(context, '0'),
                       Material(
                         color: Colors.transparent,
                         shape: const CircleBorder(),
                         child: InkWell(
                           customBorder: const CircleBorder(),
                           onTap: _onDelete,
-                          child: const SizedBox(
+                          child: SizedBox(
                             width: 72,
                             height: 72,
                             child: Icon(
                               Icons.backspace_outlined,
                               size: 26,
-                              color: AppColors.textSecondaryDark,
+                              color: p.textSecondary,
                             ),
                           ),
                         ),
@@ -307,36 +300,37 @@ class _PasscodeLockScreenState extends State<PasscodeLockScreen>
     );
   }
 
-  Widget _buildKeypadRow(List<String> keys) {
+  Widget _buildKeypadRow(BuildContext context, List<String> keys) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: keys.map((k) => _buildKeyButton(k)).toList(),
+      children: keys.map((k) => _buildKeyButton(context, k)).toList(),
     );
   }
 
-  Widget _buildKeyButton(String key) {
+  Widget _buildKeyButton(BuildContext context, String key) {
+    final p = context.palette;
     return Material(
-      color: Colors.white.withValues(alpha: 0.06),
+      color: p.card,
       shape: const CircleBorder(),
       child: InkWell(
         onTap: () => _onKeyPress(key),
         customBorder: const CircleBorder(),
-        splashColor: AppColors.accentSky.withValues(alpha: 0.20),
+        splashColor: p.accentSoft,
         child: Container(
           width: 72,
           height: 72,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            border: Border.all(color: Colors.white.withValues(alpha: 0.12), width: 1),
+            border: Border.all(color: p.border, width: 1),
           ),
           alignment: Alignment.center,
           child: Text(
             key,
-            style: const TextStyle(
-              color: AppColors.textPrimaryDark,
+            style: TextStyle(
+              color: p.textPrimary,
               fontSize: 26,
               fontWeight: FontWeight.w700,
-              fontFeatures: [FontFeature.tabularFigures()],
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
         ),

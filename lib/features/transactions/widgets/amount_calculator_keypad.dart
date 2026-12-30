@@ -77,60 +77,62 @@ class _AmountCalculatorKeypadState extends State<AmountCalculatorKeypad> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _buildRow(['7', '8', '9', '⌫']),
+        _buildRow(context, ['7', '8', '9', '⌫']),
         const SizedBox(height: 6),
-        _buildRow(['4', '5', '6', 'C']),
+        _buildRow(context, ['4', '5', '6', 'C']),
         const SizedBox(height: 6),
-        _buildRow(['1', '2', '3', '.']),
+        _buildRow(context, ['1', '2', '3', '.']),
         const SizedBox(height: 6),
-        _buildRow(['00', '0', '=']),
+        _buildRow(context, ['00', '0', '=']),
       ],
     );
   }
 
-  Widget _buildRow(List<String> keys) {
+  Widget _buildRow(BuildContext context, List<String> keys) {
+    final p = context.palette;
     return Row(
       children: keys.map((key) {
-        final isAction = key == '⌫' || key == 'C' || key == '=';
+        final isDone = key == '=';
+        final isClear = key == 'C';
+        final isBackspace = key == '⌫';
+        final isAction = isDone || isClear || isBackspace;
+
         return Expanded(
           flex: (keys.length == 3 && key == '0') ? 2 : 1,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 3),
             child: Material(
-              color: key == '='
-                  ? AppColors.accentSky.withValues(alpha: 0.18)
-                  : Colors.white.withValues(alpha: isAction ? 0.08 : 0.05),
-              borderRadius: BorderRadius.circular(16),
+              color: isDone
+                  ? p.accent
+                  : (isAction ? p.surfaceSubtle : p.card),
+              borderRadius: BorderRadius.circular(14),
               child: InkWell(
                 onTap: () => _onKeyPress(key),
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(14),
                 child: Container(
                   height: 46,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: key == '='
-                          ? AppColors.accentSky.withValues(alpha: 0.45)
-                          : Colors.white.withValues(alpha: 0.10),
+                      color: isDone ? p.accent : p.border,
                     ),
                   ),
                   alignment: Alignment.center,
-                  child: key == '⌫'
-                      ? const Icon(
+                  child: isBackspace
+                      ? Icon(
                           Icons.backspace_outlined,
                           size: 18,
-                          color: AppColors.textSecondaryDark,
+                          color: p.textSecondary,
                         )
                       : Text(
-                          key == '=' ? 'Done' : key,
+                          isDone ? 'Done' : key,
                           style: TextStyle(
-                            color: key == 'C'
-                                ? AppColors.expense
-                                : (key == '='
-                                    ? AppColors.accentSky
-                                    : AppColors.textPrimaryDark),
-                            fontSize: key == '=' ? 14 : 18,
-                            fontWeight: isAction ? FontWeight.w700 : FontWeight.w600,
+                            color: isClear
+                                ? p.expense
+                                : (isDone ? p.onAccent : p.textPrimary),
+                            fontSize: isDone ? 14 : 18,
+                            fontWeight:
+                                isAction ? FontWeight.w700 : FontWeight.w600,
                             fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),

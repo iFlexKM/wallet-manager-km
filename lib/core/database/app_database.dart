@@ -6,10 +6,14 @@ import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 
 import '../constants/app_constants.dart';
+import '../services/receipt_service.dart';
 import '../../features/accounts/models/account_model.dart';
 import '../../features/budgets/models/budget_model.dart';
+import '../../features/goals/models/savings_goal_model.dart';
+import '../../features/recurring/models/recurring_model.dart';
 import '../../features/transactions/models/category_model.dart';
 import '../../features/transactions/models/transaction_model.dart';
+import '../../features/udhaar/models/udhaar_model.dart';
 
 class AppDatabase {
   static final AppDatabase instance = AppDatabase._internal();
@@ -75,6 +79,29 @@ class AppDatabase {
       // Version 3 adds monthly category budgets table safely without modifying existing tables
       await _createBudgetsTable(db);
     }
+    if (oldVersion < 4) {
+      // Version 4 adds offline receipt_path, recurring_id link, recurring transactions,
+      // savings goals, and udhaar tracker tables safely without touching existing user data.
+      await _ensureColumnExists(db, 'transactions', 'receipt_path', 'TEXT');
+      await _ensureColumnExists(db, 'transactions', 'recurring_id', 'TEXT');
+      await db.execute(
+        'CREATE INDEX IF NOT EXISTS idx_trans_recurring ON transactions (recurring_id)',
+      );
+      await _createV4Tables(db);
+    }
+  }
+
+  Future<void> _ensureColumnExists(
+    DatabaseExecutor db,
+    String table,
+    String column,
+    String definition,
+  ) async {
+    final cols = await db.rawQuery('PRAGMA table_info($table)');
+    final exists = cols.any((c) => c['name'] == column);
+    if (!exists) {
+      await db.execute('ALTER TABLE $table ADD COLUMN $column $definition');
+    }
   }
 
   Future<void> _createBudgetsTable(DatabaseExecutor db) async {
@@ -93,6 +120,69 @@ class AppDatabase {
     await db.execute('''
       CREATE UNIQUE INDEX IF NOT EXISTS idx_budget_cat_month
       ON budgets (category_id, year, month)
+    ''');
+  }
+
+  Future<void> _createV4Tables(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS recurring_transactions (
+        id TEXT PRIMARY KEY,
+        title TEXT NOT NULL,
+        type TEXT NOT NULL,
+        amount REAL NOT NULL,
+        account_id TEXT NOT NULL,
+        category_id TEXT,
+        frequency TEXT NOT NULL,
+        start_date TEXT NOT NULL,
+        next_due_date TEXT NOT NULL,
+        is_active INTEGER NOT NULL DEFAULT 1,
+        auto_log INTEGER NOT NULL DEFAULT 0,
+        note TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        FOREIGN KEY (account_id) REFERENCES accounts (id) ON DELETE CASCADE,
+        FOREIGN KEY (category_id) REFERENCES categories (id) ON DELETE SET NULL
+      )
+    ''');
+    await db.execute('''
+      CREATE INDEX IF NOT EXISTS idx_recurring_next_due
+      ON recurring_transactions (next_due_date)
+    ''');
+
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS savings_goals (
+        id TEXT PRIMARY KEY,
+        title TEXT NOT NULL,
+        target_amount REAL NOT NULL,
+        current_amount REAL NOT NULL DEFAULT 0.0,
+        target_date TEXT,
+        icon_code_point INTEGER NOT NULL,
+        color_value INTEGER NOT NULL,
+        note TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS udhaar_entries (
+        id TEXT PRIMARY KEY,
+        type TEXT NOT NULL,
+        person_name TEXT NOT NULL,
+        amount REAL NOT NULL,
+        date TEXT NOT NULL,
+        due_date TEXT,
+        note TEXT,
+        status TEXT NOT NULL DEFAULT 'pending',
+        settled_at TEXT,
+        linked_transaction_id TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+    ''');
+    await db.execute('''
+      CREATE INDEX IF NOT EXISTS idx_udhaar_status
+      ON udhaar_entries (status, type)
     ''');
   }
 
@@ -137,6 +227,8 @@ class AppDatabase {
         sub_category TEXT,
         note TEXT,
         photo_path TEXT,
+        receipt_path TEXT,
+        recurring_id TEXT,
         is_modified_adjustment INTEGER NOT NULL DEFAULT 0,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,
@@ -150,8 +242,10 @@ class AppDatabase {
     await db.execute('CREATE INDEX idx_trans_datetime ON transactions (date_time)');
     await db.execute('CREATE INDEX idx_trans_account ON transactions (account_id)');
     await db.execute('CREATE INDEX idx_trans_category ON transactions (category_id)');
+    await db.execute('CREATE INDEX idx_trans_recurring ON transactions (recurring_id)');
 
     await _createBudgetsTable(db);
+    await _createV4Tables(db);
 
     // Seed default categories for expense and income
     for (final cat in CategoryModel.defaultExpenseCategories) {
@@ -194,16 +288,20 @@ class AppDatabase {
     });
   }
 
-  // Safely delete a photo file if no other transaction references it
-  Future<void> _safeDeleteReceiptFile(DatabaseExecutor db, String? photoPath, {String? excludeTransactionId}) async {
-    if (photoPath == null || photoPath.trim().isEmpty) return;
+  // Safely delete a receipt file if no other transaction references it
+  Future<void> _safeDeleteReceiptFile(
+    DatabaseExecutor db,
+    String? storedPath, {
+    String? excludeTransactionId,
+  }) async {
+    if (storedPath == null || storedPath.trim().isEmpty) return;
     try {
       final whereClause = excludeTransactionId != null
-          ? 'photo_path = ? AND id != ?'
-          : 'photo_path = ?';
+          ? '(photo_path = ? OR receipt_path = ?) AND id != ?'
+          : '(photo_path = ? OR receipt_path = ?)';
       final whereArgs = excludeTransactionId != null
-          ? [photoPath, excludeTransactionId]
-          : [photoPath];
+          ? [storedPath, storedPath, excludeTransactionId]
+          : [storedPath, storedPath];
 
       final countResult = Sqflite.firstIntValue(await db.rawQuery(
         'SELECT COUNT(*) FROM transactions WHERE $whereClause',
@@ -211,10 +309,7 @@ class AppDatabase {
       ));
 
       if ((countResult ?? 0) == 0) {
-        final file = File(photoPath);
-        if (await file.exists()) {
-          await file.delete();
-        }
+        await ReceiptService.instance.deleteReceiptFile(storedPath);
       }
     } catch (e) {
       debugPrint('Error safely deleting receipt file: $e');
@@ -278,9 +373,11 @@ class AppDatabase {
         whereArgs: [newTr.id],
       );
 
-      // 4. Clean up old receipt if photo changed or was removed
-      if (oldTr.photoPath != null && oldTr.photoPath != newTr.photoPath) {
-        await _safeDeleteReceiptFile(txn, oldTr.photoPath, excludeTransactionId: newTr.id);
+      // 4. Clean up old receipt if photo/receipt changed or was removed
+      final oldReceipt = oldTr.effectiveReceiptPath;
+      final newReceipt = newTr.effectiveReceiptPath;
+      if (oldReceipt != null && oldReceipt != newReceipt) {
+        await _safeDeleteReceiptFile(txn, oldReceipt, excludeTransactionId: newTr.id);
       }
     });
   }
@@ -318,7 +415,7 @@ class AppDatabase {
       await txn.delete('transactions', where: 'id = ?', whereArgs: [id]);
 
       // Safe receipt cleanup
-      await _safeDeleteReceiptFile(txn, tr.photoPath, excludeTransactionId: id);
+      await _safeDeleteReceiptFile(txn, tr.effectiveReceiptPath, excludeTransactionId: id);
     });
   }
 
@@ -397,6 +494,9 @@ class AppDatabase {
     TransactionType? type,
     DateTime? startDate,
     DateTime? endDate,
+    bool recurringOnly = false,
+    double? minAmount,
+    double? maxAmount,
   }) async {
     final db = await database;
     final StringBuffer where = StringBuffer('1=1');
@@ -416,6 +516,20 @@ class AppDatabase {
     if (type != null) {
       where.write(' AND t.type = ?');
       args.add(type.name);
+    }
+
+    if (recurringOnly) {
+      where.write(" AND t.recurring_id IS NOT NULL AND t.recurring_id != ''");
+    }
+
+    if (minAmount != null) {
+      where.write(' AND t.amount >= ?');
+      args.add(minAmount);
+    }
+
+    if (maxAmount != null) {
+      where.write(' AND t.amount <= ?');
+      args.add(maxAmount);
     }
 
     if (startDate != null) {
@@ -557,6 +671,172 @@ class AppDatabase {
   Future<void> deleteBudget(String id) async {
     final db = await database;
     await db.delete('budgets', where: 'id = ?', whereArgs: [id]);
+  }
+
+  // Recurring Transactions & EMI Reminders
+  Future<List<RecurringModel>> getRecurringTransactions() async {
+    final db = await database;
+    final results = await db.rawQuery('''
+      SELECT r.*,
+             a.name AS account_name,
+             c.name AS category_name,
+             c.icon_code_point AS category_icon_code_point,
+             c.color_value AS category_color_value
+      FROM recurring_transactions r
+      LEFT JOIN accounts a ON r.account_id = a.id
+      LEFT JOIN categories c ON r.category_id = c.id
+      ORDER BY r.is_active DESC, r.next_due_date ASC
+    ''');
+    return results.map((row) => RecurringModel.fromMap(row)).toList();
+  }
+
+  Future<void> insertRecurringTransaction(RecurringModel item) async {
+    final db = await database;
+    await db.insert(
+      'recurring_transactions',
+      item.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<void> updateRecurringTransaction(RecurringModel item) async {
+    final db = await database;
+    await db.update(
+      'recurring_transactions',
+      item.toMap(),
+      where: 'id = ?',
+      whereArgs: [item.id],
+    );
+  }
+
+  Future<void> deleteRecurringTransaction(String id) async {
+    final db = await database;
+    await db.delete('recurring_transactions', where: 'id = ?', whereArgs: [id]);
+  }
+
+  // Savings Goals
+  Future<List<SavingsGoalModel>> getSavingsGoals() async {
+    final db = await database;
+    final results = await db.query(
+      'savings_goals',
+      orderBy: 'created_at DESC',
+    );
+    return results.map((row) => SavingsGoalModel.fromMap(row)).toList();
+  }
+
+  Future<void> insertSavingsGoal(SavingsGoalModel goal) async {
+    final db = await database;
+    await db.insert(
+      'savings_goals',
+      goal.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<void> updateSavingsGoal(SavingsGoalModel goal) async {
+    final db = await database;
+    await db.update(
+      'savings_goals',
+      goal.toMap(),
+      where: 'id = ?',
+      whereArgs: [goal.id],
+    );
+  }
+
+  Future<void> addGoalContribution(String goalId, double amount) async {
+    final db = await database;
+    await db.rawUpdate(
+      'UPDATE savings_goals SET current_amount = current_amount + ?, updated_at = ? WHERE id = ?',
+      [amount, DateTime.now().toIso8601String(), goalId],
+    );
+  }
+
+  Future<void> deleteSavingsGoal(String goalId) async {
+    final db = await database;
+    await db.delete('savings_goals', where: 'id = ?', whereArgs: [goalId]);
+  }
+
+  // Udhaar (Lent & Borrowed) Tracker
+  Future<List<UdhaarModel>> getUdhaarEntries() async {
+    final db = await database;
+    final results = await db.query(
+      'udhaar_entries',
+      orderBy: "CASE status WHEN 'pending' THEN 0 ELSE 1 END, date DESC, created_at DESC",
+    );
+    return results.map((row) => UdhaarModel.fromMap(row)).toList();
+  }
+
+  Future<void> insertUdhaarEntry(UdhaarModel entry) async {
+    final db = await database;
+    await db.insert(
+      'udhaar_entries',
+      entry.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<void> updateUdhaarEntry(UdhaarModel entry) async {
+    final db = await database;
+    await db.update(
+      'udhaar_entries',
+      entry.toMap(),
+      where: 'id = ?',
+      whereArgs: [entry.id],
+    );
+  }
+
+  Future<void> deleteUdhaarEntry(String id) async {
+    final db = await database;
+    await db.delete('udhaar_entries', where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<void> markUdhaarSettled({
+    required UdhaarModel entry,
+    required bool recordInLedger,
+    String? accountId,
+  }) async {
+    final db = await database;
+    final now = DateTime.now();
+    await db.transaction((txn) async {
+      String? linkedTxId = entry.linkedTransactionId;
+      if (recordInLedger && accountId != null && accountId.isNotEmpty) {
+        final txId = const Uuid().v4();
+        final isReceiving = entry.type == UdhaarType.lent;
+        final txType = isReceiving ? TransactionType.income : TransactionType.expense;
+        final tr = TransactionModel(
+          id: txId,
+          type: txType,
+          amount: entry.amount,
+          dateTime: now,
+          accountId: accountId,
+          note: isReceiving
+              ? 'Udhaar received from ${entry.personName}'
+              : 'Udhaar repaid to ${entry.personName}',
+          createdAt: now,
+          updatedAt: now,
+        );
+        await txn.insert('transactions', tr.toMap());
+        await txn.rawUpdate(
+          isReceiving
+              ? 'UPDATE accounts SET balance = balance + ?, updated_at = ? WHERE id = ?'
+              : 'UPDATE accounts SET balance = balance - ?, updated_at = ? WHERE id = ?',
+          [entry.amount, now.toIso8601String(), accountId],
+        );
+        linkedTxId = txId;
+      }
+
+      await txn.update(
+        'udhaar_entries',
+        {
+          'status': UdhaarStatus.settled.name,
+          'settled_at': now.toIso8601String(),
+          'linked_transaction_id': linkedTxId,
+          'updated_at': now.toIso8601String(),
+        },
+        where: 'id = ?',
+        whereArgs: [entry.id],
+      );
+    });
   }
 
   /// Safely replaces the SQLite database file from a source file (e.g. from local import or cloud download).

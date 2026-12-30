@@ -91,10 +91,11 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final authState = ref.watch(authControllerProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.darkBackground,
+      backgroundColor: p.bg,
       appBar: widget.returnToCaller
           ? AppBar(title: const Text('Create Account'))
           : null,
@@ -115,7 +116,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                   const SizedBox(height: 24),
                   GlassCard(
                     padding: const EdgeInsets.all(22),
-                    borderRadius: 26,
+                    borderRadius: 24,
                     child: Form(
                       key: _formKey,
                       child: Column(
@@ -127,11 +128,11 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                             controller: _nameController,
                             textCapitalization: TextCapitalization.words,
                             textInputAction: TextInputAction.next,
-                            style: const TextStyle(color: AppColors.textPrimaryDark),
-                            decoration: const InputDecoration(
+                            style: TextStyle(color: p.textPrimary),
+                            decoration: InputDecoration(
                               labelText: 'Full Name',
                               hintText: 'Your name',
-                              prefixIcon: Icon(Icons.person_outline_rounded, color: AppColors.accentSky, size: 20),
+                              prefixIcon: Icon(Icons.person_outline_rounded, color: p.accent, size: 20),
                             ),
                             validator: FirebaseAuthService.validateName,
                           ),
@@ -140,11 +141,11 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                             controller: _emailController,
                             keyboardType: TextInputType.emailAddress,
                             textInputAction: TextInputAction.next,
-                            style: const TextStyle(color: AppColors.textPrimaryDark),
-                            decoration: const InputDecoration(
+                            style: TextStyle(color: p.textPrimary),
+                            decoration: InputDecoration(
                               labelText: 'Email Address',
                               hintText: 'you@example.com',
-                              prefixIcon: Icon(Icons.mail_outline_rounded, color: AppColors.accentSky, size: 20),
+                              prefixIcon: Icon(Icons.mail_outline_rounded, color: p.accent, size: 20),
                             ),
                             validator: FirebaseAuthService.validateEmail,
                           ),
@@ -153,17 +154,17 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                             controller: _passwordController,
                             obscureText: _obscurePassword,
                             textInputAction: TextInputAction.next,
-                            style: const TextStyle(color: AppColors.textPrimaryDark),
+                            style: TextStyle(color: p.textPrimary),
                             decoration: InputDecoration(
                               labelText: 'Password',
                               hintText: 'Minimum 6 characters',
-                              prefixIcon: const Icon(Icons.lock_outline_rounded, color: AppColors.accentIndigo, size: 20),
+                              prefixIcon: Icon(Icons.lock_outline_rounded, color: p.accent, size: 20),
                               suffixIcon: IconButton(
                                 icon: Icon(
                                   _obscurePassword
                                       ? Icons.visibility_outlined
                                       : Icons.visibility_off_outlined,
-                                  color: AppColors.textMutedDark,
+                                  color: p.textMuted,
                                   size: 20,
                                 ),
                                 onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
@@ -177,17 +178,17 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                             obscureText: _obscureConfirm,
                             textInputAction: TextInputAction.done,
                             onFieldSubmitted: (_) => _submit(),
-                            style: const TextStyle(color: AppColors.textPrimaryDark),
+                            style: TextStyle(color: p.textPrimary),
                             decoration: InputDecoration(
                               labelText: 'Confirm Password',
                               hintText: 'Re-enter your password',
-                              prefixIcon: const Icon(Icons.verified_user_outlined, color: AppColors.accentIndigo, size: 20),
+                              prefixIcon: Icon(Icons.verified_user_outlined, color: p.accent, size: 20),
                               suffixIcon: IconButton(
                                 icon: Icon(
                                   _obscureConfirm
                                       ? Icons.visibility_outlined
                                       : Icons.visibility_off_outlined,
-                                  color: AppColors.textMutedDark,
+                                  color: p.textMuted,
                                   size: 20,
                                 ),
                                 onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
@@ -221,9 +222,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Text(
+                      Text(
                         'Already have an account?',
-                        style: TextStyle(color: AppColors.textSecondaryDark, fontSize: 13),
+                        style: TextStyle(color: p.textSecondary, fontSize: 13),
                       ),
                       TextButton(
                         onPressed: authState.isLoading
@@ -236,10 +237,10 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                                     ),
                                   ),
                                 ),
-                        child: const Text(
+                        child: Text(
                           'Sign In',
                           style: TextStyle(
-                            color: AppColors.accentSky,
+                            color: p.accent,
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                           ),
@@ -250,15 +251,15 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                   if (!widget.returnToCaller)
                     TextButton.icon(
                       onPressed: authState.isLoading ? null : _continueOffline,
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.offline_bolt_outlined,
                         size: 18,
-                        color: AppColors.textSecondaryDark,
+                        color: p.textSecondary,
                       ),
-                      label: const Text(
+                      label: Text(
                         'Continue Offline (Local Only)',
                         style: TextStyle(
-                          color: AppColors.textSecondaryDark,
+                          color: p.textSecondary,
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                         ),

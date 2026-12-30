@@ -87,10 +87,11 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final authState = ref.watch(authControllerProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.darkBackground,
+      backgroundColor: p.bg,
       appBar: widget.returnToCaller
           ? AppBar(title: const Text('Account Sign In'))
           : null,
@@ -111,7 +112,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   const SizedBox(height: 28),
                   GlassCard(
                     padding: const EdgeInsets.all(22),
-                    borderRadius: 26,
+                    borderRadius: 24,
                     child: Form(
                       key: _formKey,
                       child: Column(
@@ -123,11 +124,11 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                             controller: _emailController,
                             keyboardType: TextInputType.emailAddress,
                             textInputAction: TextInputAction.next,
-                            style: const TextStyle(color: AppColors.textPrimaryDark),
-                            decoration: const InputDecoration(
+                            style: TextStyle(color: p.textPrimary),
+                            decoration: InputDecoration(
                               labelText: 'Email Address',
                               hintText: 'you@example.com',
-                              prefixIcon: Icon(Icons.mail_outline_rounded, color: AppColors.accentSky, size: 20),
+                              prefixIcon: Icon(Icons.mail_outline_rounded, color: p.accent, size: 20),
                             ),
                             validator: FirebaseAuthService.validateEmail,
                           ),
@@ -137,17 +138,17 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                             obscureText: _obscurePassword,
                             textInputAction: TextInputAction.done,
                             onFieldSubmitted: (_) => _submit(),
-                            style: const TextStyle(color: AppColors.textPrimaryDark),
+                            style: TextStyle(color: p.textPrimary),
                             decoration: InputDecoration(
                               labelText: 'Password',
                               hintText: 'Enter your password',
-                              prefixIcon: const Icon(Icons.lock_outline_rounded, color: AppColors.accentIndigo, size: 20),
+                              prefixIcon: Icon(Icons.lock_outline_rounded, color: p.accent, size: 20),
                               suffixIcon: IconButton(
                                 icon: Icon(
                                   _obscurePassword
                                       ? Icons.visibility_outlined
                                       : Icons.visibility_off_outlined,
-                                  color: AppColors.textMutedDark,
+                                  color: p.textMuted,
                                   size: 20,
                                 ),
                                 onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
@@ -168,10 +169,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                                           ),
                                         ),
                                       ),
-                              child: const Text(
+                              child: Text(
                                 'Forgot Password?',
                                 style: TextStyle(
-                                  color: AppColors.accentSky,
+                                  color: p.accent,
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -199,9 +200,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Text(
+                      Text(
                         "Don't have an account?",
-                        style: TextStyle(color: AppColors.textSecondaryDark, fontSize: 13),
+                        style: TextStyle(color: p.textSecondary, fontSize: 13),
                       ),
                       TextButton(
                         onPressed: authState.isLoading
@@ -214,10 +215,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                                     ),
                                   ),
                                 ),
-                        child: const Text(
+                        child: Text(
                           'Sign Up',
                           style: TextStyle(
-                            color: AppColors.accentSky,
+                            color: p.accent,
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                           ),
@@ -229,15 +230,15 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                     const SizedBox(height: 4),
                     TextButton.icon(
                       onPressed: authState.isLoading ? null : _continueOffline,
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.offline_bolt_outlined,
                         size: 18,
-                        color: AppColors.textSecondaryDark,
+                        color: p.textSecondary,
                       ),
-                      label: const Text(
+                      label: Text(
                         'Continue Offline (Local Only)',
                         style: TextStyle(
-                          color: AppColors.textSecondaryDark,
+                          color: p.textSecondary,
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                         ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/glass_widgets.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/icon_resolver.dart';
 import '../models/account_model.dart';
@@ -25,63 +26,45 @@ class AccountGroupCard extends StatefulWidget {
 class _AccountGroupCardState extends State<AccountGroupCard> {
   bool _isExpanded = true;
 
-  List<Color> _groupGradient(AccountGroup group) {
-    switch (group) {
-      case AccountGroup.cash:
-        return [const Color(0x2834D399), const Color(0x1438BDF8)];
-      case AccountGroup.accounts:
-        return [const Color(0x2838BDF8), const Color(0x14818CF8)];
-      case AccountGroup.cards:
-        return [const Color(0x28F472B6), const Color(0x14818CF8)];
-      case AccountGroup.investments:
-        return [const Color(0x28818CF8), const Color(0x14F472B6)];
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    if (widget.accounts.isEmpty) return const SizedBox();
+    if (widget.accounts.isEmpty) return const SizedBox.shrink();
 
+    final p = context.palette;
     double groupTotal = 0.0;
     for (final acc in widget.accounts) {
       groupTotal += acc.balance;
     }
 
     final isLiability = widget.group.isLiability;
-    final totalColor = isLiability ? AppColors.liability : AppColors.asset;
-    final grad = _groupGradient(widget.group);
+    final totalColor = isLiability ? p.expense : p.income;
 
-    return Container(
+    return GlassCard(
       margin: const EdgeInsets.only(bottom: 14),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.12), width: 1),
-      ),
+      padding: EdgeInsets.zero,
       child: Column(
         children: [
-          // Section Header
           InkWell(
             onTap: () => setState(() => _isExpanded = !_isExpanded),
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(20),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               child: Row(
                 children: [
                   Container(
-                    width: 32,
-                    height: 32,
+                    width: 34,
+                    height: 34,
                     decoration: BoxDecoration(
-                      color: totalColor.withValues(alpha: 0.16),
+                      color: totalColor.withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Icon(widget.group.iconData, color: totalColor, size: 17),
+                    child: Icon(widget.group.iconData, color: totalColor, size: 18),
                   ),
                   const SizedBox(width: 10),
                   Text(
                     widget.group.displayName,
-                    style: const TextStyle(
-                      color: AppColors.textPrimaryDark,
+                    style: TextStyle(
+                      color: p.textPrimary,
                       fontSize: 14.5,
                       fontWeight: FontWeight.w700,
                     ),
@@ -96,18 +79,18 @@ class _AccountGroupCardState extends State<AccountGroupCard> {
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 4),
                   Icon(
-                    _isExpanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
-                    color: AppColors.textSecondaryDark,
+                    _isExpanded
+                        ? Icons.keyboard_arrow_up_rounded
+                        : Icons.keyboard_arrow_down_rounded,
+                    color: p.textSecondary,
                     size: 20,
                   ),
                 ],
               ),
             ),
           ),
-
-          // Layered Frosted Glass Wallet Cards
           if (_isExpanded)
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
@@ -117,47 +100,45 @@ class _AccountGroupCardState extends State<AccountGroupCard> {
                   return Padding(
                     padding: const EdgeInsets.only(top: 8),
                     child: Material(
-                      color: Colors.transparent,
+                      color: p.surfaceSubtle,
+                      borderRadius: BorderRadius.circular(16),
                       child: InkWell(
                         onTap: () => widget.onAdjustBalance(acc),
                         onLongPress: () => widget.onEditAccount(acc),
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(16),
                         child: Container(
-                          padding: const EdgeInsets.all(16),
+                          padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: grad,
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: Colors.white.withValues(alpha: 0.14), width: 1),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: p.border, width: 1),
                           ),
                           child: Row(
                             children: [
                               Container(
-                                width: 42,
-                                height: 42,
+                                width: 40,
+                                height: 40,
                                 decoration: BoxDecoration(
-                                  color: accColor.withValues(alpha: 0.20),
-                                  borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(color: accColor.withValues(alpha: 0.35)),
+                                  color: accColor.withValues(alpha: p.isDark ? 0.2 : 0.14),
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Icon(
-                                  IconResolver.resolve(acc.iconCodePoint, fallback: IconResolver.defaultAccountIcon),
+                                  IconResolver.resolve(
+                                    acc.iconCodePoint,
+                                    fallback: IconResolver.defaultAccountIcon,
+                                  ),
                                   color: accColor,
                                   size: 20,
                                 ),
                               ),
-                              const SizedBox(width: 14),
+                              const SizedBox(width: 12),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
                                       acc.name,
-                                      style: const TextStyle(
-                                        color: AppColors.textPrimaryDark,
+                                      style: TextStyle(
+                                        color: p.textPrimary,
                                         fontSize: 14.5,
                                         fontWeight: FontWeight.w700,
                                       ),
@@ -165,9 +146,9 @@ class _AccountGroupCardState extends State<AccountGroupCard> {
                                     const SizedBox(height: 2),
                                     Text(
                                       '${widget.group.displayName} • Tap to adjust',
-                                      style: const TextStyle(
-                                        color: AppColors.textSecondaryDark,
-                                        fontSize: 11,
+                                      style: TextStyle(
+                                        color: p.textSecondary,
+                                        fontSize: 11.5,
                                       ),
                                     ),
                                   ],
@@ -179,21 +160,21 @@ class _AccountGroupCardState extends State<AccountGroupCard> {
                                   Text(
                                     CurrencyFormatter.format(acc.balance),
                                     style: TextStyle(
-                                      color: acc.balance < 0 ? AppColors.expense : AppColors.textPrimaryDark,
-                                      fontSize: 16,
+                                      color: acc.balance < 0 ? p.expense : p.textPrimary,
+                                      fontSize: 15.5,
                                       fontWeight: FontWeight.w800,
                                       fontFeatures: const [FontFeature.tabularFigures()],
                                     ),
                                   ),
-                                  const SizedBox(height: 4),
+                                  const SizedBox(height: 2),
                                   GestureDetector(
                                     onTap: () => widget.onEditAccount(acc),
                                     child: Text(
                                       'Edit',
                                       style: TextStyle(
-                                        color: AppColors.accentSky.withValues(alpha: 0.9),
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w600,
+                                        color: p.accent,
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w700,
                                       ),
                                     ),
                                   ),

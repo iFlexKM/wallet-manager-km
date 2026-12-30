@@ -6,10 +6,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/constants/app_constants.dart';
 import 'core/database/app_database.dart';
+import 'core/providers/theme_provider.dart';
 import 'core/services/auth_service.dart';
 import 'core/services/google_drive_service.dart';
 import 'core/services/notification_service.dart';
-import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
 import 'core/utils/currency_formatter.dart';
 import 'features/auth/services/firebase_auth_service.dart';
@@ -19,15 +19,15 @@ import 'features/security/screens/splash_screen.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Set dark Fluid Glass system UI overlay style immediately (zero flicker)
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.light,
-      systemNavigationBarColor: AppColors.darkBackground,
-      systemNavigationBarIconBrightness: Brightness.light,
-    ),
-  );
+  // Preload theme mode & currency preference before first frame to avoid flicker
+  await ThemeModeNotifier.loadFromPrefs();
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    final savedCurrency = prefs.getString(AppConstants.prefCurrencySymbol);
+    if (savedCurrency != null && savedCurrency.isNotEmpty) {
+      CurrencyFormatter.defaultSymbol = savedCurrency;
+    }
+  } catch (_) {}
 
   // Initialize Firebase safely (app continues offline if unavailable)
   try {
@@ -38,16 +38,7 @@ void main() async {
     debugPrint('Firebase initialization skipped: $e');
   }
 
-  // Preload currency symbol preference before first frame
-  try {
-    final prefs = await SharedPreferences.getInstance();
-    final savedCurrency = prefs.getString(AppConstants.prefCurrencySymbol);
-    if (savedCurrency != null && savedCurrency.isNotEmpty) {
-      CurrencyFormatter.defaultSymbol = savedCurrency;
-    }
-  } catch (_) {}
-
-  // Initialize SQLite database (runs safe v3 migration for budgets if needed)
+  // Initialize SQLite database (runs safe v4 migration when upgrading)
   await AppDatabase.instance.database;
 
   // Initialize Google Drive silent sign-in
@@ -63,14 +54,15 @@ void main() async {
   );
 }
 
-class WalletManagerApp extends StatefulWidget {
+class WalletManagerApp extends ConsumerStatefulWidget {
   const WalletManagerApp({super.key});
 
   @override
-  State<WalletManagerApp> createState() => _WalletManagerAppState();
+  ConsumerState<WalletManagerApp> createState() => _WalletManagerAppState();
 }
 
-class _WalletManagerAppState extends State<WalletManagerApp> with WidgetsBindingObserver {
+class _WalletManagerAppState extends ConsumerState<WalletManagerApp>
+    with WidgetsBindingObserver {
   final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
   bool _wasPaused = false;
   bool _isLockScreenVisible = false;
@@ -105,7 +97,8 @@ class _WalletManagerAppState extends State<WalletManagerApp> with WidgetsBinding
     final biometricEnabled = await AuthService.instance.isBiometricEnabled();
     final hasBio = await AuthService.instance.isBiometricAvailable();
 
-    final requiresLock = (passcodeEnabled && hasPin) || (biometricEnabled && hasBio);
+    final requiresLock =
+        (passcodeEnabled && hasPin) || (biometricEnabled && hasBio);
     if (!requiresLock) return;
 
     final nav = _navigatorKey.currentState;
@@ -135,14 +128,29 @@ class _WalletManagerAppState extends State<WalletManagerApp> with WidgetsBinding
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      navigatorKey: _navigatorKey,
-      title: 'Wallet Manager',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.darkTheme,
-      darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.dark,
-      home: const SplashScreen(),
+    final themePref = ref.watch(themeModeProvider);
+    final platformBrightness = MediaQuery.platformBrightnessOf(context);
+    final effectiveBrightness = themePref == AppThemePreference.system
+        ? platformBrightness
+        : (themePref == AppThemePreference.dark
+            ? Brightness.dark
+            : Brightness.light);
+
+    SystemChrome.setSystemUIOverlayStyle(
+      AppTheme.overlayStyleFor(effectiveBrightness),
+    );
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: AppTheme.overlayStyleFor(effectiveBrightness),
+      child: MaterialApp(
+        navigatorKey: _navigatorKey,
+        title: 'Wallet Manager',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.lightTheme,
+        darkTheme: AppTheme.darkTheme,
+        themeMode: themePref.themeMode,
+        home: const SplashScreen(),
+      ),
     );
   }
 }

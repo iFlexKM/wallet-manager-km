@@ -4,6 +4,7 @@ import '../../../core/providers/currency_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/glass_widgets.dart';
 import '../../../core/utils/currency_formatter.dart';
+import '../../../core/widgets/app_empty_state.dart';
 import '../../transactions/models/transaction_model.dart';
 import '../../transactions/screens/transaction_form_modal.dart';
 import '../models/account_model.dart';
@@ -16,76 +17,81 @@ class AccountsTabScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.palette;
     final symbol = ref.watch(currencySymbolProvider);
     final state = ref.watch(accountsProvider);
+    final canPop = Navigator.canPop(context);
 
     return Scaffold(
-      backgroundColor: AppColors.darkBackground,
+      backgroundColor: p.bg,
+      appBar: canPop ? AppBar(title: const Text('Accounts')) : null,
       body: SafeArea(
+        top: !canPop,
         bottom: false,
         child: state.isLoading
-            ? const Center(child: CircularProgressIndicator(color: AppColors.accentSky))
+            ? Center(child: CircularProgressIndicator(color: p.accent))
             : ListView(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 112),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
                 children: [
-                  // Minimal Header
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Accounts',
-                        style: TextStyle(
-                          color: AppColors.textPrimaryDark,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.5,
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.06),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-                        ),
-                        child: Text(
-                          '${state.accounts.length} wallets',
-                          style: const TextStyle(
-                            color: AppColors.textSecondaryDark,
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w600,
+                  if (!canPop) ...[
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Accounts',
+                          style: TextStyle(
+                            color: p.textPrimary,
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.5,
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: p.card,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: p.border),
+                          ),
+                          child: Text(
+                            '${state.accounts.length} wallets',
+                            style: TextStyle(
+                              color: p.textSecondary,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                  ],
 
-                  // Total Net Worth Frosted Glass Header Strip
+                  // Total Net Worth Card
                   AmbientMeshGlow(
                     child: GlassCard(
-                      enableBlur: true,
                       padding: const EdgeInsets.all(20),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Total Net Worth',
+                          Text(
+                            'TOTAL NET WORTH',
                             style: TextStyle(
-                              color: AppColors.textSecondaryDark,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
+                              color: p.textSecondary,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.7,
                             ),
                           ),
                           const SizedBox(height: 6),
                           Text(
                             CurrencyFormatter.format(state.netWorth, symbol: symbol),
-                            style: const TextStyle(
-                              color: AppColors.textPrimaryDark,
+                            style: TextStyle(
+                              color: p.textPrimary,
                               fontSize: 30,
                               fontWeight: FontWeight.w800,
                               letterSpacing: -0.7,
-                              fontFeatures: [FontFeature.tabularFigures()],
+                              fontFeatures: const [FontFeature.tabularFigures()],
                             ),
                           ),
                           const SizedBox(height: 16),
@@ -95,35 +101,35 @@ class AccountsTabScreen extends ConsumerWidget {
                                 child: Container(
                                   padding: const EdgeInsets.all(12),
                                   decoration: BoxDecoration(
-                                    color: AppColors.asset.withValues(alpha: 0.10),
-                                    borderRadius: BorderRadius.circular(16),
-                                    border: Border.all(color: AppColors.asset.withValues(alpha: 0.24)),
+                                    color: p.incomeSoft,
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(color: p.income.withValues(alpha: 0.25)),
                                   ),
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      const Row(
+                                      Row(
                                         children: [
-                                          Icon(Icons.arrow_upward_rounded, size: 13, color: AppColors.asset),
-                                          SizedBox(width: 4),
+                                          Icon(Icons.arrow_upward_rounded, size: 13, color: p.income),
+                                          const SizedBox(width: 4),
                                           Text(
                                             'Assets',
                                             style: TextStyle(
-                                              color: AppColors.textSecondaryDark,
+                                              color: p.textSecondary,
                                               fontSize: 11.5,
-                                              fontWeight: FontWeight.w500,
+                                              fontWeight: FontWeight.w600,
                                             ),
                                           ),
                                         ],
                                       ),
                                       const SizedBox(height: 4),
                                       Text(
-                                        CurrencyFormatter.format(state.totalAssets),
-                                        style: const TextStyle(
-                                          color: AppColors.asset,
+                                        CurrencyFormatter.format(state.totalAssets, symbol: symbol),
+                                        style: TextStyle(
+                                          color: p.income,
                                           fontSize: 15,
                                           fontWeight: FontWeight.w700,
-                                          fontFeatures: [FontFeature.tabularFigures()],
+                                          fontFeatures: const [FontFeature.tabularFigures()],
                                         ),
                                       ),
                                     ],
@@ -135,35 +141,35 @@ class AccountsTabScreen extends ConsumerWidget {
                                 child: Container(
                                   padding: const EdgeInsets.all(12),
                                   decoration: BoxDecoration(
-                                    color: AppColors.liability.withValues(alpha: 0.10),
-                                    borderRadius: BorderRadius.circular(16),
-                                    border: Border.all(color: AppColors.liability.withValues(alpha: 0.24)),
+                                    color: p.expenseSoft,
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(color: p.expense.withValues(alpha: 0.25)),
                                   ),
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      const Row(
+                                      Row(
                                         children: [
-                                          Icon(Icons.arrow_downward_rounded, size: 13, color: AppColors.liability),
-                                          SizedBox(width: 4),
+                                          Icon(Icons.arrow_downward_rounded, size: 13, color: p.expense),
+                                          const SizedBox(width: 4),
                                           Text(
                                             'Liabilities',
                                             style: TextStyle(
-                                              color: AppColors.textSecondaryDark,
+                                              color: p.textSecondary,
                                               fontSize: 11.5,
-                                              fontWeight: FontWeight.w500,
+                                              fontWeight: FontWeight.w600,
                                             ),
                                           ),
                                         ],
                                       ),
                                       const SizedBox(height: 4),
                                       Text(
-                                        CurrencyFormatter.format(state.totalLiabilities),
-                                        style: const TextStyle(
-                                          color: AppColors.liability,
+                                        CurrencyFormatter.format(state.totalLiabilities, symbol: symbol),
+                                        style: TextStyle(
+                                          color: p.expense,
                                           fontSize: 15,
                                           fontWeight: FontWeight.w700,
-                                          fontFeatures: [FontFeature.tabularFigures()],
+                                          fontFeatures: const [FontFeature.tabularFigures()],
                                         ),
                                       ),
                                     ],
@@ -178,67 +184,42 @@ class AccountsTabScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 14),
 
-                  // Floating Action Pills: Add Account & Transfer
                   Row(
                     children: [
                       Expanded(
-                        child: GestureDetector(
-                          onTap: () => AddEditAccountDialog.show(context),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [AppColors.accentSky, AppColors.accentIndigo],
-                              ),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: const Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(Icons.add_rounded, size: 18, color: Color(0xFF060911)),
-                                SizedBox(width: 6),
-                                Text(
-                                  'Add Account',
-                                  style: TextStyle(
-                                    color: Color(0xFF060911),
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ],
-                            ),
+                        child: FilledButton.icon(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: p.accent,
+                            foregroundColor: p.onAccent,
+                            padding: const EdgeInsets.symmetric(vertical: 13),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                          ),
+                          onPressed: () => AddEditAccountDialog.show(context),
+                          icon: const Icon(Icons.add_rounded, size: 18),
+                          label: const Text(
+                            'Add Account',
+                            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
                           ),
                         ),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
-                        child: GestureDetector(
-                          onTap: () => TransactionFormModal.show(
+                        child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            backgroundColor: p.card,
+                            foregroundColor: p.textPrimary,
+                            side: BorderSide(color: p.border),
+                            padding: const EdgeInsets.symmetric(vertical: 13),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                          ),
+                          onPressed: () => TransactionFormModal.show(
                             context,
                             initialType: TransactionType.transfer,
                           ),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.06),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-                            ),
-                            child: const Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(Icons.swap_horiz_rounded, size: 18, color: AppColors.textPrimaryDark),
-                                SizedBox(width: 6),
-                                Text(
-                                  'Transfer',
-                                  style: TextStyle(
-                                    color: AppColors.textPrimaryDark,
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ],
-                            ),
+                          icon: const Icon(Icons.swap_horiz_rounded, size: 18),
+                          label: const Text(
+                            'Transfer',
+                            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
                           ),
                         ),
                       ),
@@ -247,38 +228,14 @@ class AccountsTabScreen extends ConsumerWidget {
                   const SizedBox(height: 18),
 
                   if (state.accounts.isEmpty)
-                    GlassCard(
-                      padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 20),
-                      child: Column(
-                        children: [
-                          Icon(
-                            Icons.account_balance_wallet_outlined,
-                            size: 46,
-                            color: AppColors.textMutedDark.withValues(alpha: 0.7),
-                          ),
-                          const SizedBox(height: 12),
-                          const Text(
-                            'No wallets added yet',
-                            style: TextStyle(
-                              color: AppColors.textPrimaryDark,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          const Text(
-                            'Tap Add Account above to create your Cash, Bank, or UPI wallet.',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: AppColors.textSecondaryDark,
-                              fontSize: 12.5,
-                            ),
-                          ),
-                        ],
-                      ),
+                    AppEmptyState(
+                      icon: Icons.account_balance_wallet_outlined,
+                      title: 'No wallets added yet',
+                      subtitle: 'Tap Add Account above to create your Cash, Bank, or UPI wallet.',
+                      actionLabel: 'Add Account',
+                      onAction: () => AddEditAccountDialog.show(context),
                     ),
 
-                  // Layered Frosted Glass Wallet Cards by Group
                   AccountGroupCard(
                     group: AccountGroup.cash,
                     accounts: state.cashAccounts,
