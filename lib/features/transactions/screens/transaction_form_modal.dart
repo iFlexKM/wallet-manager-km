@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +12,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/providers/currency_provider.dart';
 import '../../../core/services/receipt_service.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/icon_resolver.dart';
 import '../../accounts/models/account_model.dart';
@@ -517,12 +519,7 @@ class _TransactionFormModalState extends ConsumerState<TransactionFormModal> {
         ),
         title: Text(
           _selectedType.displayName,
-          style: TextStyle(
-            color: p.textPrimary,
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.3,
-          ),
+          style: AppTypography.title(p.textPrimary),
         ),
         actions: [
           IconButton(
@@ -535,7 +532,7 @@ class _TransactionFormModalState extends ConsumerState<TransactionFormModal> {
             ),
             onPressed: () => _toggleBookmark(),
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: AppSpacing.xs),
         ],
       ),
       body: SafeArea(
@@ -1154,38 +1151,52 @@ class _TransactionFormModalState extends ConsumerState<TransactionFormModal> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Header Bar (Title + Close)
-          Container(
-            padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-            decoration: BoxDecoration(
-              color: p.surfaceSubtle,
-              border: Border(bottom: BorderSide(color: p.border)),
-            ),
-            child: Row(
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    color: p.textPrimary,
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w700,
-                  ),
+          // Layered Glass Header Bar (Title + Close)
+          ClipRect(
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.sm,
+                  AppSpacing.sm,
+                  AppSpacing.sm,
                 ),
-                const Spacer(),
-                IconButton(
-                  visualDensity: VisualDensity.compact,
-                  icon: Icon(Icons.close_rounded,
-                      size: 19, color: p.textSecondary),
-                  onPressed: () =>
-                      setState(() => _activePanel = _DockedPanel.none),
+                decoration: BoxDecoration(
+                  color: p.surfaceSubtle.withValues(alpha: p.isDark ? 0.86 : 0.90),
+                  border: Border(bottom: BorderSide(color: p.border, width: 1)),
                 ),
-              ],
+                child: Row(
+                  children: [
+                    Text(
+                      title,
+                      style: AppTypography.body(
+                        p.textPrimary,
+                        weight: FontWeight.w700,
+                      ),
+                    ),
+                    const Spacer(),
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      icon: Icon(Icons.close_rounded,
+                          size: 20, color: p.textSecondary),
+                      onPressed: () =>
+                          setState(() => _activePanel = _DockedPanel.none),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
 
           if (_activePanel == _DockedPanel.amount)
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.sm,
+                AppSpacing.sm,
+                AppSpacing.sm,
+                AppSpacing.sm,
+              ),
               child: AmountCalculatorKeypad(
                 key: ValueKey(_keypadSeed),
                 initialValue: _amountString,
@@ -1511,17 +1522,19 @@ class _FormRow extends StatelessWidget {
               ? Border(bottom: BorderSide(color: accentTone, width: 1.5))
               : null,
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: 12,
+        ),
         child: Row(
           children: [
             SizedBox(
               width: 88,
               child: Text(
                 label,
-                style: TextStyle(
-                  color: isActive ? accentTone : p.textSecondary,
-                  fontSize: 13,
-                  fontWeight: isActive ? FontWeight.w700 : FontWeight.w600,
+                style: AppTypography.caption(
+                  isActive ? accentTone : p.textSecondary,
+                  weight: isActive ? FontWeight.w700 : FontWeight.w500,
                 ),
               ),
             ),
@@ -1531,16 +1544,15 @@ class _FormRow extends StatelessWidget {
                 textAlign: TextAlign.right,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: valueColor ?? p.textPrimary,
-                  fontSize: 14,
-                  fontWeight: valueFontWeight,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+                style: AppTypography.body(
+                  valueColor ?? p.textPrimary,
+                  weight: valueFontWeight,
+                  tabular: true,
                 ),
               ),
             ),
             if (trailing != null) ...[
-              const SizedBox(width: 6),
+              const SizedBox(width: AppSpacing.sm),
               trailing!,
             ],
           ],

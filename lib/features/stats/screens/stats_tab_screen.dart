@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers/currency_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/glass_widgets.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/icon_resolver.dart';
@@ -78,18 +79,18 @@ class StatsTabScreen extends ConsumerWidget {
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 112),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.sm,
+            AppSpacing.md,
+            112,
+          ),
           children: [
             Row(
               children: [
                 Text(
                   'Insights & Budgets',
-                  style: TextStyle(
-                    color: p.textPrimary,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.5,
-                  ),
+                  style: AppTypography.title(p.textPrimary),
                 ),
                 const Spacer(),
                 TextButton.icon(
@@ -103,21 +104,27 @@ class StatsTabScreen extends ConsumerWidget {
                   style: TextButton.styleFrom(
                     foregroundColor: p.accent,
                     backgroundColor: p.accentSoft,
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: AppSpacing.xs,
+                    ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
+                      borderRadius: BorderRadius.circular(16),
                     ),
                     visualDensity: VisualDensity.compact,
                   ),
-                  icon: const Icon(Icons.edit_outlined, size: 15),
-                  label: const Text(
+                  icon: const Icon(Icons.edit_outlined, size: 16),
+                  label: Text(
                     'Manage',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                    style: AppTypography.caption(
+                      p.accent,
+                      weight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpacing.md),
 
             // Monthly Category Budgets Card
             GlassCard(
@@ -128,10 +135,9 @@ class StatsTabScreen extends ConsumerWidget {
                     children: [
                       Text(
                         'MONTHLY BUDGETS',
-                        style: TextStyle(
-                          color: p.textSecondary,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
+                        style: AppTypography.caption(
+                          p.textSecondary.withValues(alpha: 0.85),
+                          weight: FontWeight.w700,
                           letterSpacing: 0.7,
                         ),
                       ),
@@ -143,20 +149,22 @@ class StatsTabScreen extends ConsumerWidget {
                         ),
                         child: Text(
                           budgetState.items.isEmpty ? 'Set Limits →' : 'See All →',
-                          style: TextStyle(
-                            color: p.accent,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
+                          style: AppTypography.caption(
+                            p.accent,
+                            weight: FontWeight.w700,
                           ),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpacing.sm),
                   if (budgetState.items.isEmpty)
                     Text(
                       'No category budgets set for this month yet. Tap Manage to add spending limits.',
-                      style: TextStyle(color: p.textMuted, fontSize: 12.5),
+                      style: AppTypography.caption(
+                        p.textMuted,
+                        weight: FontWeight.w400,
+                      ),
                     )
                   else
                     ...budgetState.items.take(4).map((bp) {

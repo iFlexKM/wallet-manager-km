@@ -15,6 +15,7 @@ import '../../../core/services/csv_service.dart';
 import '../../../core/services/google_drive_service.dart';
 import '../../../core/services/pdf_export_service.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/glass_widgets.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../accounts/providers/account_provider.dart';
@@ -524,22 +525,22 @@ class _MoreTabScreenState extends ConsumerState<MoreTabScreen> {
         child: Stack(
           children: [
             ListView(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 36),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.sm,
+                AppSpacing.md,
+                AppSpacing.xl,
+              ),
               children: [
                 Text(
                   'More',
-                  style: TextStyle(
-                    color: p.textPrimary,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.5,
-                  ),
+                  style: AppTypography.title(p.textPrimary),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: AppSpacing.md),
 
                 // Firebase Account Card
                 GlassCard(
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(AppSpacing.md),
                   child: Row(
                     children: [
                       CircleAvatar(
@@ -961,15 +962,14 @@ class _SettingsRow extends StatelessWidget {
       leading: _LeadingIconPill(icon: icon, color: color),
       title: Text(
         title,
-        style: TextStyle(
-          color: p.textPrimary,
-          fontSize: 14.5,
-          fontWeight: FontWeight.w600,
-        ),
+        style: AppTypography.body(p.textPrimary, weight: FontWeight.w600),
       ),
       subtitle: Text(
         subtitle,
-        style: TextStyle(color: p.textSecondary, fontSize: 12),
+        style: AppTypography.caption(
+          p.textSecondary.withValues(alpha: 0.85),
+          weight: FontWeight.w400,
+        ),
       ),
       trailing: Icon(Icons.chevron_right_rounded, color: p.textMuted, size: 20),
       onTap: onTap,

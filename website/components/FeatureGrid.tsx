@@ -61,7 +61,7 @@ export default function FeatureGrid() {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-14">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D99B26]/10 text-[#D99B26] border border-[#D99B26]/25 text-xs font-bold uppercase tracking-wider mb-4">
-            What&apos;s New in v1.4.3
+            What&apos;s New in v1.4.4
           </div>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-[#111318] dark:text-[#F9FAFB] tracking-tight mb-4">
             Everything you need, zero clutter

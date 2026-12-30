@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/providers/currency_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/glass_widgets.dart';
 import '../../../core/widgets/app_empty_state.dart';
 import '../../accounts/providers/account_provider.dart';
@@ -311,17 +312,17 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 12, 8),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.sm,
+                AppSpacing.sm,
+                AppSpacing.sm,
+              ),
               child: Row(
                 children: [
                   Text(
                     'Activity',
-                    style: TextStyle(
-                      color: p.textPrimary,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.5,
-                    ),
+                    style: AppTypography.title(p.textPrimary),
                   ),
                   const Spacer(),
                   IconButton(
@@ -347,11 +348,11 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
 
             // Search bar
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               child: TextField(
                 controller: _searchCtrl,
                 onChanged: (_) => _load(),
-                style: TextStyle(color: p.textPrimary, fontSize: 14),
+                style: AppTypography.body(p.textPrimary),
                 decoration: InputDecoration(
                   hintText: 'Search notes, categories, accounts...',
                   prefixIcon: Icon(Icons.search_rounded, color: p.textMuted, size: 20),
@@ -364,18 +365,21 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                           },
                         )
                       : null,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.sm,
+                  ),
                 ),
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpacing.sm),
 
             // Horizontal filter chips
             SizedBox(
               height: 36,
               child: ListView(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                 children: _ActivityFilterChip.values.map((chip) {
                   final selected = _chip == chip;
                   final label = switch (chip) {
@@ -386,31 +390,30 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                     _ActivityFilterChip.recurring => 'Recurring',
                   };
                   return Padding(
-                    padding: const EdgeInsets.only(right: 8),
+                    padding: const EdgeInsets.only(right: AppSpacing.sm),
                     child: InkWell(
                       onTap: () {
                         HapticFeedback.selectionClick();
                         setState(() => _chip = chip);
                         _load();
                       },
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(24),
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 160),
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: selected ? p.accent : p.card,
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(24),
                           border: Border.all(
                             color: selected ? p.accent : p.border,
                           ),
                         ),
                         child: Text(
                           label,
-                          style: TextStyle(
-                            color: selected ? p.onAccent : p.textSecondary,
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
+                          style: AppTypography.caption(
+                            selected ? p.onAccent : p.textSecondary,
+                            weight: FontWeight.w700,
                           ),
                         ),
                       ),
@@ -419,7 +422,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                 }).toList(),
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.sm),
 
             // Date-grouped transactions list
             Expanded(

@@ -1,8 +1,11 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
+import 'app_theme.dart';
 
 /// Clean editorial card surface that adapts automatically to Light and Dark modes.
+/// Set [enableBlur] to true strictly on elevated floating layers (hero cards,
+/// bottom navigation bars, docked headers, dialogs).
 class GlassCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry? padding;
@@ -17,7 +20,7 @@ class GlassCard extends StatelessWidget {
     required this.child,
     this.padding,
     this.margin,
-    this.borderRadius = 20,
+    this.borderRadius = 16,
     this.enableBlur = false,
     this.surfaceColor,
     this.borderColor,
@@ -26,10 +29,15 @@ class GlassCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final resolvedSurface = surfaceColor ??
+        (enableBlur
+            ? p.card.withValues(alpha: p.isDark ? 0.86 : 0.90)
+            : p.card);
+
     final content = Container(
-      padding: padding ?? const EdgeInsets.all(16),
+      padding: padding ?? const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: surfaceColor ?? p.card,
+        color: resolvedSurface,
         borderRadius: BorderRadius.circular(borderRadius),
         border: Border.all(
           color: borderColor ?? p.border,
@@ -40,7 +48,7 @@ class GlassCard extends StatelessWidget {
             : [
                 BoxShadow(
                   color: p.shadow,
-                  blurRadius: 14,
+                  blurRadius: 16,
                   offset: const Offset(0, 4),
                 ),
               ],
@@ -48,7 +56,7 @@ class GlassCard extends StatelessWidget {
       child: child,
     );
 
-    if (!enableBlur || !p.isDark) {
+    if (!enableBlur) {
       return Container(
         margin: margin,
         child: content,
@@ -60,7 +68,7 @@ class GlassCard extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(borderRadius),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
           child: content,
         ),
       ),
@@ -68,34 +76,41 @@ class GlassCard extends StatelessWidget {
   }
 }
 
-/// Subtle warm-amber ambient highlight used sparingly behind hero cards.
+/// Restrained editorial radial ambient glow behind primary hero cards / top canvas.
+/// Uses subtle Amber (#D99B26) or semantic flow tint (~8% dark / ~5% light).
 class AmbientMeshGlow extends StatelessWidget {
   final Widget child;
-  const AmbientMeshGlow({super.key, required this.child});
+  final Color? glowColor;
+
+  const AmbientMeshGlow({
+    super.key,
+    required this.child,
+    this.glowColor,
+  });
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    if (!p.isDark) {
-      return child;
-    }
+    final primaryTint = glowColor ?? p.accent;
+    final primaryAlpha = p.isDark ? 0.09 : 0.05;
+    final secondaryAlpha = p.isDark ? 0.06 : 0.03;
 
     return Stack(
       clipBehavior: Clip.none,
       children: [
         Positioned(
           top: -32,
-          right: -18,
+          right: -16,
           child: IgnorePointer(
             child: Container(
-              width: 170,
-              height: 170,
+              width: 192,
+              height: 192,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
                   colors: [
-                    p.accent.withValues(alpha: 0.14),
-                    p.accent.withValues(alpha: 0.0),
+                    primaryTint.withValues(alpha: primaryAlpha),
+                    primaryTint.withValues(alpha: 0.0),
                   ],
                 ),
               ),
@@ -103,18 +118,18 @@ class AmbientMeshGlow extends StatelessWidget {
           ),
         ),
         Positioned(
-          bottom: -30,
-          left: -20,
+          bottom: -24,
+          left: -16,
           child: IgnorePointer(
             child: Container(
-              width: 150,
-              height: 150,
+              width: 144,
+              height: 144,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
                   colors: [
-                    p.income.withValues(alpha: 0.09),
-                    p.income.withValues(alpha: 0.0),
+                    p.accent.withValues(alpha: secondaryAlpha),
+                    p.accent.withValues(alpha: 0.0),
                   ],
                 ),
               ),

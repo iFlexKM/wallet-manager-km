@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/providers/currency_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/glass_widgets.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/icon_resolver.dart';
@@ -288,7 +289,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             await _loadSnapshot();
           },
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 110),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.sm,
+              AppSpacing.md,
+              112,
+            ),
             children: [
               // Editorial Header
               Row(
@@ -299,22 +305,16 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       children: [
                         Text(
                           _periodTitle(),
-                          style: TextStyle(
-                            color: p.textSecondary,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
+                          style: AppTypography.caption(
+                            p.textSecondary.withValues(alpha: 0.85),
+                            weight: FontWeight.w600,
                             letterSpacing: 0.2,
                           ),
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: AppSpacing.xs),
                         Text(
                           'Wallet Manager',
-                          style: TextStyle(
-                            color: p.textPrimary,
-                            fontSize: 22,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.5,
-                          ),
+                          style: AppTypography.title(p.textPrimary),
                         ),
                       ],
                     ),
@@ -334,14 +334,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.sm),
 
               // Period Switcher
               Container(
-                padding: const EdgeInsets.all(4),
+                padding: const EdgeInsets.all(AppSpacing.xs),
                 decoration: BoxDecoration(
                   color: p.surfaceSubtle,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: p.border),
                 ),
                 child: Row(
@@ -376,12 +376,16 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: AppSpacing.md),
 
-              // Hero Net Cash Flow Card
+              // Hero Net Cash Flow Card (Ambient Glow + Layered Glass)
               AmbientMeshGlow(
+                glowColor: snap == null
+                    ? p.accent
+                    : (snap.net >= 0 ? p.income : p.expense),
                 child: GlassCard(
-                  padding: const EdgeInsets.all(18),
+                  enableBlur: true,
+                  padding: const EdgeInsets.all(AppSpacing.md),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -389,10 +393,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                         children: [
                           Text(
                             'NET CASH FLOW',
-                            style: TextStyle(
-                              color: p.textSecondary,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
+                            style: AppTypography.caption(
+                              p.textSecondary.withValues(alpha: 0.85),
+                              weight: FontWeight.w700,
                               letterSpacing: 0.7,
                             ),
                           ),
@@ -400,12 +403,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           if (snap != null)
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 3,
+                                horizontal: AppSpacing.sm,
+                                vertical: AppSpacing.xs,
                               ),
                               decoration: BoxDecoration(
                                 color: snap.delta >= 0 ? p.incomeSoft : p.expenseSoft,
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(8),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -414,18 +417,18 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                     snap.delta >= 0
                                         ? Icons.trending_up_rounded
                                         : Icons.trending_down_rounded,
-                                    size: 13,
+                                    size: 14,
                                     color: snap.delta >= 0 ? p.income : p.expense,
                                   ),
-                                  const SizedBox(width: 3),
+                                  const SizedBox(width: AppSpacing.xs),
                                   Text(
                                     _hideAmounts
                                         ? '•••'
                                         : '${snap.delta >= 0 ? '+' : '-'}${CurrencyFormatter.formatCompact(snap.delta.abs(), symbol: symbol)}',
-                                    style: TextStyle(
-                                      color: snap.delta >= 0 ? p.income : p.expense,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
+                                    style: AppTypography.caption(
+                                      snap.delta >= 0 ? p.income : p.expense,
+                                      weight: FontWeight.w700,
+                                      tabular: true,
                                     ),
                                   ),
                                 ],
@@ -433,15 +436,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                             ),
                         ],
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: AppSpacing.sm),
                       if (_loading || snap == null)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 18),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
                           child: Center(
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: p.accent,
-                            ),
+                            child: CircularProgressIndicator(strokeWidth: 2),
                           ),
                         )
                       else ...[
@@ -449,24 +449,20 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           _hideAmounts
                               ? '$symbol••••••'
                               : '${snap.net >= 0 ? '+' : '-'}${CurrencyFormatter.format(snap.net.abs(), symbol: symbol)}',
-                          style: TextStyle(
-                            color: snap.net >= 0 ? p.textPrimary : p.expense,
-                            fontSize: 32,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -1.0,
-                            fontFeatures: const [FontFeature.tabularFigures()],
+                          style: AppTypography.display(
+                            snap.net >= 0 ? p.textPrimary : p.expense,
+                            weight: FontWeight.w700,
                           ),
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: AppSpacing.xs),
                         Text(
                           _periodComparisonLabel(),
-                          style: TextStyle(
-                            color: p.textMuted,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
+                          style: AppTypography.caption(
+                            p.textMuted,
+                            weight: FontWeight.w400,
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: AppSpacing.md),
                         SizedBox(
                           height: 120,
                           child: _CashflowLineChart(
@@ -936,19 +932,18 @@ class _PeriodTab extends StatelessWidget {
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
           decoration: BoxDecoration(
             color: selected ? p.card : Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(12),
             border: selected ? Border.all(color: p.border) : null,
           ),
           alignment: Alignment.center,
           child: Text(
             label,
-            style: TextStyle(
-              color: selected ? p.textPrimary : p.textSecondary,
-              fontSize: 12.5,
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            style: AppTypography.caption(
+              selected ? p.textPrimary : p.textSecondary,
+              weight: selected ? FontWeight.w700 : FontWeight.w500,
             ),
           ),
         ),
@@ -972,31 +967,30 @@ class _QuickNavPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     return Padding(
-      padding: const EdgeInsets.only(right: 8),
+      padding: const EdgeInsets.only(right: AppSpacing.sm),
       child: InkWell(
         onTap: () {
           HapticFeedback.selectionClick();
           onTap();
         },
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
           decoration: BoxDecoration(
             color: p.card,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(24),
             border: Border.all(color: p.border),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 15, color: p.accent),
-              const SizedBox(width: 6),
+              Icon(icon, size: 16, color: p.accent),
+              const SizedBox(width: AppSpacing.xs),
               Text(
                 label,
-                style: TextStyle(
-                  color: p.textPrimary,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
+                style: AppTypography.caption(
+                  p.textPrimary,
+                  weight: FontWeight.w600,
                 ),
               ),
             ],

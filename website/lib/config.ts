@@ -4,7 +4,7 @@
  */
 export const SITE_CONFIG = {
   name: "Wallet Manager",
-  appVersion: "v1.4.3",
+  appVersion: "v1.4.4",
   siteUrl: "https://walletmanager.pages.dev",
   author: "Kamlesh Mali",
   portfolioUrl: "https://kamleshmali.pages.dev",

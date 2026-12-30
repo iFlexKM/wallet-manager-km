@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatters.dart';
 import '../../../core/utils/icon_resolver.dart';
@@ -49,7 +50,7 @@ class TransactionItemTile extends StatelessWidget {
     final String title = isTransfer
         ? '${tx.accountName ?? 'Account'} → ${tx.toAccountName ?? 'Account'}'
         : (tx.note != null && tx.note!.trim().isNotEmpty
-            ? tx.note!.trim()
+            ? tx.note!.split('\n').first.trim()
             : (tx.categoryName ??
                 (tx.isModifiedBalanceAdjustment
                     ? 'Balance Adjustment'
@@ -57,7 +58,8 @@ class TransactionItemTile extends StatelessWidget {
 
     final String subtitleCategory = isTransfer
         ? 'Transfer'
-        : (tx.categoryName ?? (tx.isModifiedBalanceAdjustment ? 'Adjustment' : tx.type.displayName));
+        : (tx.categoryName ??
+            (tx.isModifiedBalanceAdjustment ? 'Adjustment' : tx.type.displayName));
     final String accountLabel = tx.accountName ?? 'Account';
     final String timeLabel = DateFormatters.formatTime(tx.dateTime);
     final String amountPrefix = isIncome ? '+' : (isExpense ? '-' : '');
@@ -66,21 +68,24 @@ class TransactionItemTile extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
+          ),
           child: Row(
             children: [
               Container(
-                width: 42,
-                height: 42,
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
                   color: badgeColor.withValues(alpha: p.isDark ? 0.18 : 0.12),
-                  borderRadius: BorderRadius.circular(13),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(iconData, color: badgeColor, size: 20),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -92,16 +97,14 @@ class TransactionItemTile extends StatelessWidget {
                             title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: p.textPrimary,
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: -0.1,
+                            style: AppTypography.body(
+                              p.textPrimary,
+                              weight: FontWeight.w600,
                             ),
                           ),
                         ),
                         if (tx.hasReceipt) ...[
-                          const SizedBox(width: 5),
+                          const SizedBox(width: AppSpacing.xs),
                           GestureDetector(
                             onTap: onReceiptTap,
                             child: Icon(
@@ -112,37 +115,35 @@ class TransactionItemTile extends StatelessWidget {
                           ),
                         ],
                         if (tx.isRecurring) ...[
-                          const SizedBox(width: 4),
+                          const SizedBox(width: AppSpacing.xs),
                           Icon(
                             Icons.repeat_rounded,
-                            size: 13,
+                            size: 14,
                             color: p.textMuted,
                           ),
                         ],
                       ],
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpacing.xs),
                     Text(
                       '$subtitleCategory • $accountLabel • $timeLabel',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: p.textSecondary,
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w500,
+                      style: AppTypography.caption(
+                        p.textSecondary.withValues(alpha: 0.85),
+                        weight: FontWeight.w400,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpacing.sm),
               Text(
                 '$amountPrefix${CurrencyFormatter.format(tx.amount, symbol: currencySymbol)}',
-                style: TextStyle(
-                  color: amountColor,
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w700,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+                style: AppTypography.body(
+                  amountColor,
+                  weight: FontWeight.w700,
+                  tabular: true,
                 ),
               ),
             ],

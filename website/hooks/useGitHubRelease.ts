@@ -27,7 +27,7 @@ export interface GitHubReleaseInfo {
 
 const DEFAULT_RELEASE: GitHubReleaseInfo = {
   tagName: SITE_CONFIG.appVersion,
-  releaseName: "Wallet Manager v1.4.3 — Full-Screen Transaction Form & Subcategories",
+  releaseName: "Wallet Manager v1.4.4 — Precision Editorial UI Polish",
   publishedAt: "Latest Stable",
   apkUrl: SITE_CONFIG.github.latestApkDownloadUrl,
   apkName: "app-release.apk",
