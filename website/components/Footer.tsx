@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Wallet, Download, ShieldCheck, Mail } from "lucide-react";
+import { Download, ShieldCheck, Mail } from "lucide-react";
 import { GithubIcon } from "@/components/icons/GithubIcon";
 import { useGitHubRelease } from "@/hooks/useGitHubRelease";
 import { triggerDownloadConfetti } from "@/lib/confetti";
@@ -20,9 +20,11 @@ export default function Footer() {
           {/* Brand */}
           <div className="md:col-span-5">
             <div className="flex items-center gap-2.5 mb-3">
-              <div className="w-9 h-9 rounded-full bg-[#D99B26] flex items-center justify-center text-white">
-                <Wallet className="w-4 h-4" />
-              </div>
+              <img
+                src="/android-chrome-192x192.png"
+                alt="Wallet Manager"
+                className="w-9 h-9 rounded-xl shadow-editorial-sm"
+              />
               <span className="font-extrabold text-lg text-[#111318] dark:text-[#F9FAFB]">
                 Wallet Manager
               </span>

@@ -109,7 +109,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       ClipRRect(
                         borderRadius: BorderRadius.circular(10),
                         child: Image.asset(
-                          'icon-192.png',
+                          'assets/icons/app_icon.png',
                           width: 30,
                           height: 30,
                           fit: BoxFit.cover,

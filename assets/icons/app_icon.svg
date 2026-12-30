@@ -1,0 +1,21 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Deep Slate Squircle Background -->
+  <rect width="1024" height="1024" rx="224" fill="#090D16"/>
+
+  <!-- Subtle Warm White Back Card Peek -->
+  <rect x="272" y="256" width="380" height="220" rx="44" transform="rotate(-7 272 256)" fill="#F8F7F4"/>
+
+  <!-- Subtle Emerald Green Accent Card Peek -->
+  <rect x="388" y="278" width="376" height="210" rx="42" transform="rotate(5 388 278)" fill="#10B981"/>
+
+  <!-- Main Minimalist Folded Wallet Body (Amber Gold) -->
+  <rect x="232" y="344" width="560" height="412" rx="84" fill="#D99B26"/>
+
+  <!-- Subtle Top Fold Seam Highlight -->
+  <path d="M232 428C232 381.608 269.608 344 316 344H708C754.392 344 792 381.608 792 428V446H232V428Z" fill="#E5AE40" fill-opacity="0.35"/>
+
+  <!-- Minimalist Side Clasp / Flap -->
+  <rect x="580" y="484" width="232" height="132" rx="66" fill="#090D16"/>
+  <rect x="592" y="496" width="208" height="108" rx="54" fill="#F8F7F4"/>
+  <circle cx="648" cy="550" r="24" fill="#D99B26"/>
+</svg>

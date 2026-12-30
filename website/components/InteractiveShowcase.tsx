@@ -38,7 +38,7 @@ export default function InteractiveShowcase() {
           </h2>
           <p className="text-[#6B7280] dark:text-[#9CA3AF] text-base">
             Switch tabs below—and toggle Light or Dark mode in the top bar—to
-            preview every redesigned screen in v1.4.1.
+            preview every redesigned screen in v1.4.2.
           </p>
         </div>
 

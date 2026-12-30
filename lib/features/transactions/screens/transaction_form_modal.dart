@@ -125,15 +125,6 @@ class _TransactionFormModalState extends ConsumerState<TransactionFormModal> {
     super.dispose();
   }
 
-  void _addPreset(int add) {
-    HapticFeedback.lightImpact();
-    final cur = double.tryParse(_amountString) ?? 0;
-    final next = cur + add;
-    setState(() {
-      _amountString = next % 1 == 0 ? next.toInt().toString() : next.toStringAsFixed(2);
-    });
-  }
-
   Future<void> _pickReceipt(ImageSource source) async {
     final savedRelativePath = await ReceiptService.instance.pickAndSaveReceipt(source);
     if (savedRelativePath == null) return;
@@ -438,64 +429,39 @@ class _TransactionFormModalState extends ConsumerState<TransactionFormModal> {
                     GestureDetector(
                       onTap: () => setState(() => _showKeypad = true),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
                         decoration: BoxDecoration(
                           color: p.card,
                           borderRadius: BorderRadius.circular(18),
                           border: Border.all(color: p.border),
                         ),
-                        child: Column(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
                           children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.baseline,
-                              textBaseline: TextBaseline.alphabetic,
-                              children: [
-                                Text(
-                                  symbol,
-                                  style: TextStyle(
-                                    color: accentTone,
-                                    fontSize: 26,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                Flexible(
-                                  child: Text(
-                                    _amountString,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: p.textPrimary,
-                                      fontSize: 40,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: -1.2,
-                                      fontFeatures: const [FontFeature.tabularFigures()],
-                                    ),
-                                  ),
-                                ),
-                              ],
+                            Text(
+                              symbol,
+                              style: TextStyle(
+                                color: accentTone,
+                                fontSize: 26,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
-                            const SizedBox(height: 10),
-                            Wrap(
-                              spacing: 8,
-                              alignment: WrapAlignment.center,
-                              children: [20, 50, 100, 500].map((v) {
-                                return ActionChip(
-                                  label: Text(
-                                    '+$symbol$v',
-                                    style: TextStyle(
-                                      color: p.textPrimary,
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                  backgroundColor: p.surfaceSubtle,
-                                  side: BorderSide(color: p.border),
-                                  visualDensity: VisualDensity.compact,
-                                  onPressed: () => _addPreset(v),
-                                );
-                              }).toList(),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                _amountString,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: p.textPrimary,
+                                  fontSize: 40,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: -1.2,
+                                  fontFeatures: const [FontFeature.tabularFigures()],
+                                ),
+                              ),
                             ),
                           ],
                         ),

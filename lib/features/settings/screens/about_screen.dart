@@ -103,7 +103,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(20),
                   child: Image.asset(
-                    'icon-192.png',
+                    'assets/icons/app_icon.png',
                     fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => Icon(
                       Icons.account_balance_wallet_rounded,

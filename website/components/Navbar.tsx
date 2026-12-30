@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
-  Wallet,
   Download,
   Menu,
   X,
@@ -60,9 +59,11 @@ export default function Navbar() {
           href="/"
           className="flex items-center gap-2.5 group focus:outline-none"
         >
-          <div className="w-9 h-9 rounded-full bg-[#D99B26] flex items-center justify-center shadow-glow-amber group-hover:scale-105 transition-transform duration-200">
-            <Wallet className="w-4 h-4 text-white" />
-          </div>
+          <img
+            src="/android-chrome-192x192.png"
+            alt="Wallet Manager"
+            className="w-9 h-9 rounded-xl shadow-editorial-sm group-hover:scale-105 transition-transform duration-200"
+          />
           <div className="flex items-center gap-2">
             <span className="font-bold text-base tracking-tight text-[#111318] dark:text-[#F9FAFB]">
               Wallet Manager

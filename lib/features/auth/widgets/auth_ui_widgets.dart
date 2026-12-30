@@ -40,7 +40,7 @@ class AuthBrandHeader extends StatelessWidget {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(18),
               child: Image.asset(
-                'icon-192.png',
+                'assets/icons/app_icon.png',
                 fit: BoxFit.cover,
                 errorBuilder: (_, __, ___) => Icon(
                   Icons.account_balance_wallet_rounded,

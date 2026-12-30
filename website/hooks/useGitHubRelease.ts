@@ -27,7 +27,7 @@ export interface GitHubReleaseInfo {
 
 const DEFAULT_RELEASE: GitHubReleaseInfo = {
   tagName: SITE_CONFIG.appVersion,
-  releaseName: "Wallet Manager v1.4.1 — Sikka Editorial Redesign & Offline Finance",
+  releaseName: "Wallet Manager v1.4.2 — Minimalist Folded Wallet & Editorial Finance",
   publishedAt: "Latest Stable",
   apkUrl: SITE_CONFIG.github.latestApkDownloadUrl,
   apkName: "app-release.apk",

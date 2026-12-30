@@ -34,8 +34,12 @@ export default function Hero() {
           {/* Left Column */}
           <div className="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-left">
             {/* Release Pill */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-[#111827] border border-[#E8E6E1] dark:border-[#1F2937] text-xs font-semibold text-[#6B7280] dark:text-[#9CA3AF] mb-6 shadow-editorial-sm">
-              <span className="flex h-2 w-2 rounded-full bg-[#10B981] animate-pulse" />
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white dark:bg-[#111827] border border-[#E8E6E1] dark:border-[#1F2937] text-xs font-semibold text-[#6B7280] dark:text-[#9CA3AF] mb-6 shadow-editorial-sm">
+              <img
+                src="/android-chrome-192x192.png"
+                alt="Wallet Manager"
+                className="w-5 h-5 rounded-md"
+              />
               <span>Latest Android Release:</span>
               <span className="bg-[#D99B26]/15 text-[#D99B26] border border-[#D99B26]/30 font-bold px-2.5 py-0.5 rounded-full text-[11px] tabular-nums">
                 {tagName}
