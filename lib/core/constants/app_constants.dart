@@ -1,13 +1,17 @@
 class AppConstants {
   static const String appName = 'Wallet Manager';
-  static const String currentVersion = '1.4.0';
-  static const int currentVersionCode = 6;
+  static const String currentVersion = '1.4.1';
+  static const int currentVersionCode = 7;
 
-  // GitHub OTA In-App Update Configuration
+  // GitHub OTA In-App Update & Support Configuration
   static const String githubOwner = 'iFlexKM';
   static const String githubRepo = 'wallet-manager-km';
   static const String githubLatestReleaseUrl =
       'https://api.github.com/repos/$githubOwner/$githubRepo/releases/latest';
+  static const String githubIssuesUrl =
+      'https://github.com/$githubOwner/$githubRepo/issues';
+  static const String websiteUrl = 'https://walletmanager.pages.dev';
+  static const String supportEmail = 'aboutkm.in@gmail.com';
 
   // Database (preserves compatibility for existing users' local SQLite files)
   static const String databaseName = 'money_manager_km.db';

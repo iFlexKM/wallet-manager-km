@@ -1180,8 +1180,7 @@ class _CashflowLineChart extends StatelessWidget {
         lineBarsData: [
           LineChartBarData(
             spots: spots,
-            isCurved: true,
-            curveSmoothness: 0.3,
+            isCurved: false,
             color: lineColor,
             barWidth: 2.5,
             isStrokeCapRound: true,

@@ -11,6 +11,7 @@ import '../../../core/providers/currency_provider.dart';
 import '../../../core/services/receipt_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/icon_resolver.dart';
+import '../../accounts/models/account_model.dart';
 import '../../accounts/providers/account_provider.dart';
 import '../models/transaction_model.dart';
 import '../providers/transaction_provider.dart';
@@ -60,6 +61,7 @@ class _TransactionFormModalState extends ConsumerState<TransactionFormModal> {
   File? _receiptPreviewFile;
   bool _showKeypad = true;
   bool _saving = false;
+  String? _inlineError;
 
   bool get _isEditing => widget.transactionToEdit != null;
 
@@ -212,33 +214,52 @@ class _TransactionFormModalState extends ConsumerState<TransactionFormModal> {
     });
   }
 
+  Future<void> _createDefaultCashAccount() async {
+    final now = DateTime.now();
+    final cash = AccountModel(
+      id: const Uuid().v4(),
+      name: 'Cash',
+      group: AccountGroup.cash,
+      balance: 0.0,
+      iconCodePoint: AccountGroup.cash.iconData.codePoint,
+      colorValue: 0xFF10B981,
+      includeInNetWorth: true,
+      sortOrder: 0,
+      createdAt: now,
+      updatedAt: now,
+    );
+    await ref.read(accountsProvider.notifier).addAccount(cash);
+    if (!mounted) return;
+    setState(() {
+      _selectedAccountId = cash.id;
+      _inlineError = null;
+    });
+  }
+
   Future<void> _save() async {
     final amount = double.tryParse(_amountString);
     if (amount == null || amount <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter an amount greater than 0.')),
-      );
+      setState(() => _inlineError = 'Please enter an amount greater than 0.');
       return;
     }
 
     final accounts = ref.read(accountsProvider).accounts;
     if (accounts.isEmpty || _selectedAccountId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Create an account in More → Accounts first.')),
-      );
+      setState(() => _inlineError = 'No account selected. Create a Cash account to save.');
       return;
     }
 
     if (_selectedType == TransactionType.transfer) {
       if (_selectedToAccountId == null || _selectedToAccountId == _selectedAccountId) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Choose two different accounts for transfer.')),
-        );
+        setState(() => _inlineError = 'Choose two different accounts for transfer.');
         return;
       }
     }
 
-    setState(() => _saving = true);
+    setState(() {
+      _inlineError = null;
+      _saving = true;
+    });
     try {
       final now = DateTime.now();
       final edit = widget.transactionToEdit;
@@ -729,8 +750,50 @@ class _TransactionFormModalState extends ConsumerState<TransactionFormModal> {
                 ),
                 child: AmountCalculatorKeypad(
                   initialValue: _amountString,
-                  onChanged: (val) => setState(() => _amountString = val),
-                  onDone: _save,
+                  onChanged: (val) => setState(() {
+                    _amountString = val;
+                    _inlineError = null;
+                  }),
+                ),
+              ),
+
+            if (_inlineError != null)
+              Container(
+                margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: p.expenseSoft,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: p.expense.withValues(alpha: 0.35)),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.error_outline_rounded, color: p.expense, size: 17),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        _inlineError!,
+                        style: TextStyle(
+                          color: p.textPrimary,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    if (accounts.isEmpty)
+                      TextButton(
+                        onPressed: _createDefaultCashAccount,
+                        style: TextButton.styleFrom(
+                          foregroundColor: p.accent,
+                          visualDensity: VisualDensity.compact,
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                        ),
+                        child: const Text(
+                          'Create Cash',
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                  ],
                 ),
               ),
 

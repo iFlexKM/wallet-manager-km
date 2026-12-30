@@ -12,7 +12,7 @@ An offline-first personal finance and expense tracker Android app built with Flu
 - **CSV Export & Import** — Export and share transactions as CSV, or import existing CSV records back into the ledger.
 - **Google Drive Cloud Sync** — Manual backup and restore of the SQLite database using the user's isolated Google Drive `appDataFolder`.
 - **GitHub Releases In-App Updater** — Checks the latest GitHub release, downloads the APK with `dio`, and launches installation via `open_filex`.
-- **Charts, Calendar & Utilities** — Interactive pie and net worth trend charts (`fl_chart`), calendar view, transaction search, receipt photo capture, and built-in CalcBox / calculator keypad.
+- **Charts, Calendar & Utilities** — Interactive pie and net worth trend charts (`fl_chart`), calendar view, transaction search, receipt photo capture, and built-in calculator keypad.
 
 ## Repository Structure
 

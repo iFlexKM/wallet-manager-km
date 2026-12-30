@@ -329,6 +329,7 @@ class StatsTabScreen extends ConsumerWidget {
                     height: 150,
                     child: LineChart(
                       LineChartData(
+                        minY: 0,
                         gridData: FlGridData(
                           show: true,
                           drawVerticalLine: false,
@@ -368,7 +369,7 @@ class StatsTabScreen extends ConsumerWidget {
                         lineBarsData: [
                           LineChartBarData(
                             spots: spots,
-                            isCurved: true,
+                            isCurved: false,
                             color: activeColor,
                             barWidth: 2.5,
                             dotData: const FlDotData(show: true),
@@ -464,10 +465,13 @@ class StatsTabScreen extends ConsumerWidget {
 
             const SizedBox(height: 14),
 
-            // Net Worth Trend
+            // Net Worth Trend (real history only)
             GlassCard(
               child: NetWorthTrendChart(
                 currentNetWorth: accountsState.netWorth,
+                allTransactions:
+                    ref.watch(allTransactionsForHistoryProvider).valueOrNull ??
+                        const [],
               ),
             ),
           ],

@@ -374,7 +374,6 @@ class _RecurringCard extends StatelessWidget {
                     scale: 0.8,
                     child: Switch(
                       value: item.isActive,
-                      activeColor: p.accent,
                       onChanged: onToggle,
                     ),
                   ),
@@ -687,7 +686,6 @@ class _RecurringEditorSheetState extends ConsumerState<_RecurringEditorSheet> {
                 style: TextStyle(color: p.textSecondary, fontSize: 12),
               ),
               value: _autoLog,
-              activeColor: p.accent,
               onChanged: (v) => setState(() => _autoLog = v),
             ),
             const SizedBox(height: 12),

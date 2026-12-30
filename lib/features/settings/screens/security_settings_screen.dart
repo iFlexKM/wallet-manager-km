@@ -206,7 +206,6 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
                     style: TextStyle(color: p.textSecondary, fontSize: 12),
                   ),
                   value: _isPasscodeEnabled,
-                  activeColor: p.accent,
                   onChanged: (val) async {
                     if (val) {
                       _showSetPinDialog();
@@ -265,7 +264,6 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
                     style: TextStyle(color: p.textSecondary, fontSize: 12),
                   ),
                   value: _isBiometricEnabled && _hasBiometrics,
-                  activeColor: p.income,
                   onChanged: _hasBiometrics
                       ? (val) async {
                           if (val) {

@@ -133,16 +133,13 @@ class AppTheme {
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) return Colors.white;
-          return p.textMuted;
+          return p.isDark ? const Color(0xFFD1D5DB) : Colors.white;
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) return p.accent;
-          return p.surfaceSubtle;
+          return p.isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1);
         }),
-        trackOutlineColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) return Colors.transparent;
-          return p.border;
-        }),
+        trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,

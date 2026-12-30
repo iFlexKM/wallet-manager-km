@@ -357,4 +357,75 @@ class FirebaseAuthService {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(AppConstants.prefAuthSkippedOffline, skipped);
   }
+
+  bool get isCurrentUserGoogleProvider {
+    final user = currentUser;
+    if (user == null) return false;
+    return user.providerData.any((info) => info.providerId == 'google.com');
+  }
+
+  /// Deletes the currently signed-in Firebase user.
+  /// Returns `errorCode == 'requires-recent-login'` if Firebase requires re-authentication.
+  Future<AuthResult<void>> deleteCurrentAccount() async {
+    final user = currentUser;
+    if (user == null) {
+      return AuthResult.ok();
+    }
+    try {
+      await user.delete();
+      await signOut();
+      return AuthResult.ok();
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'requires-recent-login') {
+        return AuthResult.failure(
+          code: 'requires-recent-login',
+          message: 'For security, please re-authenticate before deleting your account.',
+        );
+      }
+      return mapError<void>(e);
+    } catch (e) {
+      return mapError<void>(e);
+    }
+  }
+
+  Future<AuthResult<void>> reauthenticateWithGoogle() async {
+    final user = currentUser;
+    if (user == null) return AuthResult.ok();
+    try {
+      final googleAccount = await _googleSignIn.signIn();
+      if (googleAccount == null) {
+        return AuthResult.cancelled();
+      }
+      final googleAuth = await googleAccount.authentication;
+      final credential = GoogleAuthProvider.credential(
+        accessToken: googleAuth.accessToken,
+        idToken: googleAuth.idToken,
+      );
+      await user.reauthenticateWithCredential(credential);
+      return AuthResult.ok();
+    } catch (e) {
+      return mapError<void>(e);
+    }
+  }
+
+  Future<AuthResult<void>> reauthenticateWithPassword(String password) async {
+    final user = currentUser;
+    final email = user?.email;
+    if (user == null || email == null || email.isEmpty) {
+      return AuthResult.failure(
+        code: 'NO_EMAIL',
+        message: 'No email found on this account for password verification.',
+      );
+    }
+    try {
+      final credential = EmailAuthProvider.credential(
+        email: email,
+        password: password,
+      );
+      await user.reauthenticateWithCredential(credential);
+      return AuthResult.ok();
+    } catch (e) {
+      return mapError<void>(e);
+    }
+  }
 }

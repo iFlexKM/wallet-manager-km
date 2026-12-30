@@ -267,7 +267,6 @@ class _UdhaarScreenState extends ConsumerState<UdhaarScreen>
                       style: TextStyle(color: p.textSecondary, fontSize: 12),
                     ),
                     value: recordInLedger,
-                    activeColor: p.accent,
                     onChanged: (v) => setDialogState(() => recordInLedger = v),
                   ),
                   if (recordInLedger) ...[

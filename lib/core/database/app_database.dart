@@ -255,8 +255,23 @@ class AppDatabase {
       await db.insert('categories', cat.toMap());
     }
 
-    // Fresh database starts completely empty (₹0 balances, no fake accounts, no demo transactions).
-    // The user creates their own real accounts and records their own ledger activity.
+    // Seed a default Cash account (₹0 balance) on first launch so Quick Add works immediately
+    final now = DateTime.now();
+    await db.insert(
+      'accounts',
+      AccountModel(
+        id: 'default_cash',
+        name: 'Cash',
+        group: AccountGroup.cash,
+        balance: 0.0,
+        iconCodePoint: AccountGroup.cash.iconData.codePoint,
+        colorValue: 0xFF10B981,
+        includeInNetWorth: true,
+        sortOrder: 0,
+        createdAt: now,
+        updatedAt: now,
+      ).toMap(),
+    );
   }
 
   // Double-Entry Ledger Insert
@@ -896,6 +911,27 @@ class AppDatabase {
         } catch (_) {}
       }
       rethrow;
+    }
+  }
+
+  /// Permanently deletes the local SQLite database files and offline receipts folder.
+  Future<void> deleteAllLocalData() async {
+    await close();
+    final dbPath = await getDatabasePath();
+    for (final path in [dbPath, '$dbPath-wal', '$dbPath-shm', '$dbPath.bak']) {
+      final f = File(path);
+      if (await f.exists()) {
+        await f.delete();
+      }
+    }
+    try {
+      final docsDir = await getApplicationDocumentsDirectory();
+      final receiptsDir = Directory(p.join(docsDir.path, ReceiptService.receiptsFolder));
+      if (await receiptsDir.exists()) {
+        await receiptsDir.delete(recursive: true);
+      }
+    } catch (e) {
+      debugPrint('Error deleting receipts directory: $e');
     }
   }
 }

@@ -185,7 +185,6 @@ class _AddEditAccountDialogState extends ConsumerState<AddEditAccountDialog> {
                 style: TextStyle(color: p.textPrimary, fontSize: 13.5),
               ),
               value: _includeInNetWorth,
-              activeColor: p.accent,
               onChanged: (val) => setState(() => _includeInNetWorth = val),
             ),
           ],

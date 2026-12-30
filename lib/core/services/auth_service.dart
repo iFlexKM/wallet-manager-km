@@ -125,4 +125,17 @@ class AuthService {
     final legacyPin = prefs.getString(_legacyPinKey);
     return legacyPin != null && legacyPin.isNotEmpty;
   }
+
+  Future<void> clearAll() async {
+    try {
+      await _secureStorage.delete(key: _keyPinSalt);
+      await _secureStorage.delete(key: _keyPinHash);
+    } catch (_) {}
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_legacyPinKey);
+      await prefs.remove(AppConstants.prefPasscodeEnabled);
+      await prefs.remove(AppConstants.prefBiometricEnabled);
+    } catch (_) {}
+  }
 }

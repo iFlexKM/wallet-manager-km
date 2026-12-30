@@ -175,6 +175,20 @@ final statsProvider = StateNotifierProvider<StatsNotifier, StatsState>((ref) {
   return StatsNotifier();
 });
 
+/// Monthly net worth point computed from real transactions.
+class NetWorthPoint {
+  final DateTime month;
+  final double netWorth;
+  const NetWorthPoint({required this.month, required this.netWorth});
+}
+
+/// Loads all transactions to compute real trailing monthly net worth history.
+final allTransactionsForHistoryProvider =
+    FutureProvider<List<TransactionModel>>((ref) async {
+  ref.watch(transactionsProvider);
+  return AppDatabase.instance.getAllTransactions();
+});
+
 // Computed category statistics provider using periodTransactions
 final categoryStatsProvider = Provider<List<CategoryStatItem>>((ref) {
   final statsState = ref.watch(statsProvider);

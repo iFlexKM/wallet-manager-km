@@ -124,16 +124,23 @@ class NotificationService {
     }
   }
 
+  static const int defaultReminderHour = 20;
+  static const int defaultReminderMinute = 0;
+
   /// Retrieves user configured reminder hour (default: 20 -> 8:00 PM)
   Future<int> getReminderHour() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getInt(AppConstants.prefReminderHour) ?? 20;
+    final hour = prefs.getInt(AppConstants.prefReminderHour);
+    if (hour == null || hour < 0 || hour > 23) return defaultReminderHour;
+    return hour;
   }
 
   /// Retrieves user configured reminder minute (default: 0)
   Future<int> getReminderMinute() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getInt(AppConstants.prefReminderMinute) ?? 0;
+    final minute = prefs.getInt(AppConstants.prefReminderMinute);
+    if (minute == null || minute < 0 || minute > 59) return defaultReminderMinute;
+    return minute;
   }
 
   /// Sets reminder time and reschedules
@@ -197,7 +204,7 @@ class NotificationService {
       await _notificationsPlugin.zonedSchedule(
         _dailyReminderNotificationId,
         'Wallet Manager',
-        'आज का record किया क्या? 💰',
+        "Did you record today's expenses? 💰",
         scheduledTime,
         platformDetails,
         androidScheduleMode: AndroidScheduleMode.inexact,

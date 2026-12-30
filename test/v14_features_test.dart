@@ -4,6 +4,7 @@ import 'package:wallet_manager/core/providers/theme_provider.dart';
 import 'package:wallet_manager/core/services/pdf_export_service.dart';
 import 'package:wallet_manager/features/goals/models/savings_goal_model.dart';
 import 'package:wallet_manager/features/recurring/models/recurring_model.dart';
+import 'package:wallet_manager/features/stats/widgets/net_worth_trend_chart.dart';
 import 'package:wallet_manager/features/transactions/models/transaction_model.dart';
 import 'package:wallet_manager/features/udhaar/models/udhaar_model.dart';
 
@@ -188,6 +189,66 @@ void main() {
       );
       expect(emptyPdf.length, greaterThan(500));
       expect(String.fromCharCodes(emptyPdf.take(5)), '%PDF-');
+    });
+  });
+
+  group('NetWorthTrendChart.buildMonthlyHistory', () {
+    test('returns empty list when transactions are only in current month', () {
+      final now = DateTime(2026, 12, 15);
+      final txs = [
+        TransactionModel(
+          id: 'nw1',
+          type: TransactionType.income,
+          amount: 5000,
+          dateTime: now,
+          accountId: 'a1',
+          createdAt: now,
+          updatedAt: now,
+        ),
+      ];
+
+      final points = NetWorthTrendChart.buildMonthlyHistory(
+        currentNetWorth: 5000,
+        transactions: txs,
+        nowOverride: DateTime(2026, 12, 30),
+      );
+      expect(points, isEmpty);
+    });
+
+    test('computes real monthly net worth points across multiple months', () {
+      final nov = DateTime(2026, 11, 10);
+      final dec = DateTime(2026, 12, 10);
+      final txs = [
+        TransactionModel(
+          id: 'nw2',
+          type: TransactionType.income,
+          amount: 10000,
+          dateTime: nov,
+          accountId: 'a1',
+          createdAt: nov,
+          updatedAt: nov,
+        ),
+        TransactionModel(
+          id: 'nw3',
+          type: TransactionType.expense,
+          amount: 2000,
+          dateTime: dec,
+          accountId: 'a1',
+          createdAt: dec,
+          updatedAt: dec,
+        ),
+      ];
+
+      final points = NetWorthTrendChart.buildMonthlyHistory(
+        currentNetWorth: 8000,
+        transactions: txs,
+        nowOverride: DateTime(2026, 12, 30),
+      );
+      expect(points.length, 2);
+      expect(points[0].label, 'Nov');
+      expect(points[0].value, 10000);
+      expect(points[1].label, 'Dec');
+      expect(points[1].value, 8000);
     });
   });
 }

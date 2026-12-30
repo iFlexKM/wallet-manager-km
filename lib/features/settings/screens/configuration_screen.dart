@@ -295,7 +295,6 @@ class _ConfigurationScreenState extends ConsumerState<ConfigurationScreen> {
                     style: TextStyle(color: p.textSecondary, fontSize: 11.5),
                   ),
                   value: _reminderEnabled,
-                  activeColor: p.accent,
                   onChanged: _toggleReminder,
                 ),
                 if (_reminderEnabled) ...[

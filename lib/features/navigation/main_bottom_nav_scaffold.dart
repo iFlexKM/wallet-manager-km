@@ -26,6 +26,7 @@ class _MainBottomNavScaffoldState extends ConsumerState<MainBottomNavScaffold> {
   void _selectTab(int index) {
     if (_currentIndex == index) return;
     HapticFeedback.selectionClick();
+    ScaffoldMessenger.maybeOf(context)?.clearSnackBars();
     setState(() => _currentIndex = index);
   }
 
@@ -66,7 +67,7 @@ class _MainBottomNavScaffoldState extends ConsumerState<MainBottomNavScaffold> {
 
     return Scaffold(
       backgroundColor: p.bg,
-      extendBody: true,
+      extendBody: false,
       body: IndexedStack(
         index: _currentIndex,
         children: _screens,
@@ -74,6 +75,7 @@ class _MainBottomNavScaffoldState extends ConsumerState<MainBottomNavScaffold> {
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           HapticFeedback.lightImpact();
+          ScaffoldMessenger.maybeOf(context)?.clearSnackBars();
           TransactionFormModal.show(
             context,
             initialType: TransactionType.expense,
@@ -116,7 +118,7 @@ class _MainBottomNavScaffoldState extends ConsumerState<MainBottomNavScaffold> {
                 selected: _currentIndex == 1,
                 onTap: () => _selectTab(1),
               ),
-              const SizedBox(width: 56), // Space for center amber + FAB
+              const SizedBox(width: 68), // Clear space for center amber + FAB
               _NavItem(
                 icon: Icons.pie_chart_rounded,
                 outlinedIcon: Icons.pie_chart_outline_rounded,

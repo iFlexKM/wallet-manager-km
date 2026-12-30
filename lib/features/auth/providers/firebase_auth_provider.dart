@@ -96,6 +96,16 @@ class AuthController extends StateNotifier<AuthActionState> {
     await FirebaseAuthService.instance.signOut();
     state = state.copyWith(isLoading: false);
   }
+
+  Future<AuthResult<void>> deleteFirebaseAccount() async {
+    state = state.copyWith(isLoading: true, clearMessages: true);
+    final res = await FirebaseAuthService.instance.deleteCurrentAccount();
+    state = state.copyWith(
+      isLoading: false,
+      errorMessage: res.success ? null : res.errorMessage,
+    );
+    return res;
+  }
 }
 
 final firebaseUserProvider = StreamProvider<User?>((ref) {
