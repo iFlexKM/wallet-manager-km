@@ -1,11 +1,11 @@
 {
   "name": "Wallet Manager",
   "short_name": "Wallet Manager",
-  "description": "Double-entry bookkeeping, visual charts, receipt storage, and encrypted Google Drive sync. Offline-first, 100% private Android app.",
+  "description": "Sikka-inspired offline-first personal finance app with Net Cash Flow analytics, Recurring reminders, Savings Goals, Udhaar tracker, Receipts, PDF export, and Google Drive AppData sync.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#090D16",
-  "theme_color": "#38BDF8",
+  "theme_color": "#D99B26",
   "icons": [
     {
       "src": "/icon-192.png",

@@ -4,8 +4,11 @@
  */
 export const SITE_CONFIG = {
   name: "Wallet Manager",
+  appVersion: "v1.4.1",
   siteUrl: "https://walletmanager.pages.dev",
   author: "Kamlesh Mali",
+  portfolioUrl: "https://kamleshmali.pages.dev",
+  supportEmail: "aboutkm.in@gmail.com",
   github: {
     owner: "iFlexKM",
     repo: "wallet-manager-km",

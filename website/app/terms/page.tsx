@@ -14,25 +14,25 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen bg-[#090D16] text-slate-100 selection:bg-sky-400 selection:text-slate-950 flex flex-col">
+    <div className="min-h-screen bg-[#F8F7F4] dark:bg-[#090D16] text-[#111318] dark:text-[#F9FAFB] selection:bg-[#D99B26] selection:text-white flex flex-col transition-colors duration-200">
       {/* Header Bar */}
-      <header className="border-b border-white/[0.10] bg-[#090D16]/85 backdrop-blur-xl sticky top-0 z-40">
+      <header className="border-b border-[#E8E6E1] dark:border-[#1F2937] bg-white/85 dark:bg-[#090D16]/85 backdrop-blur-xl sticky top-0 z-40">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
           <Link
             href="/"
             className="flex items-center gap-2.5 group focus:outline-none"
             aria-label="Return to Wallet Manager Home"
           >
-            <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-sky-400 to-indigo-400 flex items-center justify-center text-slate-950 shadow-glow-sky group-hover:scale-105 transition-transform">
+            <div className="w-9 h-9 rounded-full bg-[#D99B26] flex items-center justify-center text-white shadow-glow-amber group-hover:scale-105 transition-transform">
               <Wallet className="w-4 h-4" />
             </div>
-            <span className="font-extrabold text-base tracking-tight text-white">
+            <span className="font-extrabold text-base tracking-tight text-[#111318] dark:text-[#F9FAFB]">
               Wallet Manager
             </span>
           </Link>
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-400 hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#D99B26] hover:underline"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Home</span>
@@ -43,19 +43,19 @@ export default function TermsPage() {
       {/* Main Content */}
       <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
         <div className="mb-10 text-center sm:text-left">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-400/10 text-sky-300 text-xs font-bold uppercase tracking-wider mb-4 border border-sky-400/25">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D99B26]/10 text-[#D99B26] text-xs font-bold uppercase tracking-wider mb-4 border border-[#D99B26]/25">
             <Scale className="w-3.5 h-3.5" />
             Open Source • MIT Licensed
           </div>
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-3">
-            Terms & Conditions
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#111318] dark:text-[#F9FAFB] tracking-tight mb-3">
+            Terms &amp; Conditions
           </h1>
-          <p className="text-sm text-slate-400 font-medium">
-            Effective Date: October 18, 2026 • Version 1.0
+          <p className="text-sm text-[#6B7280] dark:text-[#9CA3AF] font-medium">
+            Effective Date: December 30, 2026 • Version 1.4.1
           </p>
         </div>
 
-        <div className="space-y-10 text-slate-300 text-base leading-relaxed">
+        <div className="space-y-10 text-[#6B7280] dark:text-[#9CA3AF] text-base leading-relaxed">
           {/* 1. Agreement to Terms */}
           <section className="space-y-3">
             <h2 className="text-xl font-bold text-slate-900 dark:text-white">

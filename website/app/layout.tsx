@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import { GitHubReleaseProvider } from "@/hooks/useGitHubRelease";
+import { ThemeProvider } from "@/hooks/useTheme";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -16,7 +17,10 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#090D16",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F8F7F4" },
+    { media: "(prefers-color-scheme: dark)", color: "#090D16" },
+  ],
   width: "device-width",
   initialScale: 1,
 };
@@ -25,14 +29,14 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://walletmanager.pages.dev"),
   title: "Wallet Manager — Offline-First Personal Finance & Expense Tracker",
   description:
-    "Dark-Mode Fluid Glass personal finance app with double-entry SQLite ledger, curved cashflow analytics, layered wallet cards, and Google Drive AppData sync. 100% private Android app.",
+    "Sikka-inspired editorial personal finance app for Android. Offline SQLite ledger, Net Cash Flow analytics, Recurring reminders, Savings Goals, Udhaar tracker, Receipts, Monthly PDF export, and Google Drive AppData sync.",
   keywords: [
     "Wallet Manager",
     "Money Manager",
     "Expense Tracker",
     "Personal Finance",
     "Offline Budget App",
-    "Double Entry Bookkeeping",
+    "Udhaar Tracker",
     "Android APK Download",
     "Google Drive Sync Expense",
   ],
@@ -41,9 +45,9 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   openGraph: {
-    title: "Wallet Manager — Fluid Glass Personal Finance for Android",
+    title: "Wallet Manager — Editorial Personal Finance for Android",
     description:
-      "Offline-first, 100% private expense tracker with double-entry ledger, layered wallet cards, and Google Drive AppData sync.",
+      "Offline-first, 100% private expense tracker with Net Cash Flow analytics, Recurring reminders, Savings Goals, Udhaar tracker, PDF export, and Google Drive AppData sync.",
     type: "website",
     url: "https://walletmanager.pages.dev",
     siteName: "Wallet Manager",
@@ -60,7 +64,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Wallet Manager — Offline-First Expense Tracker",
     description:
-      "Manage transactions, cashflow analytics, and Google Drive AppData sync with zero tracking.",
+      "Manage cashflow, goals, udhaar, receipts, and Google Drive AppData sync with zero telemetry.",
     images: ["/og-image.png"],
   },
   icons: {
@@ -76,6 +80,17 @@ export const metadata: Metadata = {
   manifest: "/site.webmanifest",
 };
 
+const themeInitScript = `
+(function(){
+  try {
+    var t = localStorage.getItem('wallet_manager_theme_v1') || 'system';
+    var d = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    if (d) { document.documentElement.classList.add('dark'); document.documentElement.style.colorScheme = 'dark'; }
+    else { document.documentElement.classList.remove('dark'); document.documentElement.style.colorScheme = 'light'; }
+  } catch (e) {}
+})();
+`;
+
 export default function RootLayout({
   children,
 }: {
@@ -84,11 +99,16 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark scroll-smooth ${plusJakartaSans.variable} ${jetbrainsMono.variable}`}
+      className={`scroll-smooth ${plusJakartaSans.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
-      <body className="min-h-screen bg-[#090D16] text-slate-100 font-sans antialiased selection:bg-sky-400 selection:text-slate-950">
-        <GitHubReleaseProvider>{children}</GitHubReleaseProvider>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className="min-h-screen bg-[#F8F7F4] dark:bg-[#090D16] text-[#111318] dark:text-[#F9FAFB] font-sans antialiased selection:bg-[#D99B26] selection:text-white transition-colors duration-200">
+        <ThemeProvider>
+          <GitHubReleaseProvider>{children}</GitHubReleaseProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

@@ -26,15 +26,15 @@ export interface GitHubReleaseInfo {
 }
 
 const DEFAULT_RELEASE: GitHubReleaseInfo = {
-  tagName: "Latest",
-  releaseName: "Wallet Manager — Double-Entry Ledger & Cloud Sync",
+  tagName: SITE_CONFIG.appVersion,
+  releaseName: "Wallet Manager v1.4.1 — Sikka Editorial Redesign & Offline Finance",
   publishedAt: "Latest Stable",
   apkUrl: SITE_CONFIG.github.latestApkDownloadUrl,
   apkName: "app-release.apk",
   apkSizeMb: "~30 MB",
   totalDownloads: 0,
   releaseNotes:
-    "• Encrypted Google Drive AppData sync\n• SQLite local database export & import\n• Reinforced multi-account balance sheets\n• High-performance interactive donut statistics",
+    "• Sikka-inspired Net Cash Flow dashboard (Week / Month / Year)\n• System / Light / Dark editorial theme modes\n• Recurring transactions, Savings Goals & Udhaar tracker\n• Offline receipt attachment, Monthly PDF export & 3-column keypad",
   htmlUrl: SITE_CONFIG.github.latestReleaseUrl,
   isLoading: false,
   isError: false,

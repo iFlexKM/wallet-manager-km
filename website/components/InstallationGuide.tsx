@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, ShieldCheck, Smartphone, HelpCircle } from "lucide-react";
+import { Download, Smartphone, HelpCircle } from "lucide-react";
 import { useGitHubRelease } from "@/hooks/useGitHubRelease";
 import { triggerDownloadConfetti } from "@/lib/confetti";
 
@@ -17,8 +17,8 @@ const steps = [
   },
   {
     num: "03",
-    title: "Launch & Set Up Wallets",
-    desc: "Open Wallet Manager, create your Cash, Bank, or UPI wallets, and optionally enable PIN/Biometric lock.",
+    title: "Start Tracking Offline",
+    desc: "Sign in with Email/Google or tap Continue Offline. Your default Cash account is ready out of the box.",
   },
 ];
 
@@ -26,21 +26,23 @@ export default function InstallationGuide() {
   const { tagName, apkUrl, apkSizeMb } = useGitHubRelease();
 
   return (
-    <section id="install" className="relative py-20 lg:py-28 bg-[#090D16]">
+    <section
+      id="install"
+      className="relative py-20 lg:py-28 bg-[#F8F7F4] dark:bg-[#090D16] border-t border-[#E8E6E1] dark:border-[#1F2937] transition-colors duration-200"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-14">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-400/10 text-indigo-300 border border-indigo-400/25 text-xs font-bold uppercase tracking-wider mb-4">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D99B26]/10 text-[#D99B26] border border-[#D99B26]/25 text-xs font-bold uppercase tracking-wider mb-4">
             <Smartphone className="w-3.5 h-3.5" />
             2-Minute Setup
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight mb-4">
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#111318] dark:text-[#F9FAFB] tracking-tight mb-4">
             Install on Android in{" "}
-            <span className="bg-gradient-to-r from-sky-400 to-indigo-400 bg-clip-text text-transparent">
-              3 simple steps
-            </span>
+            <span className="text-[#D99B26]">3 simple steps</span>
           </h2>
-          <p className="text-slate-400 text-base">
-            Future updates install directly inside the app via the built-in GitHub Releases OTA updater.
+          <p className="text-[#6B7280] dark:text-[#9CA3AF] text-base">
+            Future updates install directly inside the app via the built-in
+            GitHub Releases OTA updater.
           </p>
         </div>
 
@@ -48,15 +50,15 @@ export default function InstallationGuide() {
           {steps.map((s) => (
             <div
               key={s.num}
-              className="p-7 rounded-3xl bg-white/[0.06] backdrop-blur-xl border border-white/[0.12]"
+              className="p-7 rounded-3xl bg-white dark:bg-[#111827] border border-[#E8E6E1] dark:border-[#1F2937] shadow-editorial-sm"
             >
-              <span className="text-3xl font-black bg-gradient-to-r from-sky-400 to-indigo-400 bg-clip-text text-transparent tabular-nums">
+              <span className="text-3xl font-black text-[#D99B26] tabular-nums">
                 {s.num}
               </span>
-              <h3 className="text-lg font-bold text-white mt-3 mb-2">
+              <h3 className="text-lg font-bold text-[#111318] dark:text-[#F9FAFB] mt-3 mb-2">
                 {s.title}
               </h3>
-              <p className="text-sm text-slate-400 leading-relaxed">
+              <p className="text-sm text-[#6B7280] dark:text-[#9CA3AF] leading-relaxed">
                 {s.desc}
               </p>
             </div>
@@ -69,7 +71,7 @@ export default function InstallationGuide() {
             download="app-release.apk"
             rel="noopener noreferrer"
             onClick={() => triggerDownloadConfetti()}
-            className="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-sky-400 to-indigo-400 text-slate-950 font-extrabold text-sm sm:text-base shadow-glow-sky hover:brightness-110 active:scale-95 transition-all duration-200"
+            className="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-[#D99B26] hover:bg-[#C4881B] text-white font-extrabold text-sm sm:text-base shadow-glow-amber active:scale-95 transition-all duration-200"
           >
             <Download className="w-5 h-5" />
             <span className="tabular-nums">
@@ -77,9 +79,12 @@ export default function InstallationGuide() {
             </span>
           </a>
 
-          <div className="flex items-center gap-2 text-xs text-slate-400">
-            <HelpCircle className="w-4 h-4 text-sky-400 flex-shrink-0" />
-            <span>Upgrading from an older version? Your local SQLite data is preserved automatically.</span>
+          <div className="flex items-center gap-2 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+            <HelpCircle className="w-4 h-4 text-[#D99B26] flex-shrink-0" />
+            <span>
+              Upgrading from an older version? Your local SQLite data is
+              preserved automatically.
+            </span>
           </div>
         </div>
       </div>

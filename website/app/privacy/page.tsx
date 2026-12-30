@@ -24,25 +24,25 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-[#090D16] text-slate-100 selection:bg-sky-400 selection:text-slate-950 flex flex-col">
+    <div className="min-h-screen bg-[#F8F7F4] dark:bg-[#090D16] text-[#111318] dark:text-[#F9FAFB] selection:bg-[#D99B26] selection:text-white flex flex-col transition-colors duration-200">
       {/* Header Bar */}
-      <header className="border-b border-white/[0.10] bg-[#090D16]/85 backdrop-blur-xl sticky top-0 z-40">
+      <header className="border-b border-[#E8E6E1] dark:border-[#1F2937] bg-white/85 dark:bg-[#090D16]/85 backdrop-blur-xl sticky top-0 z-40">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
           <Link
             href="/"
             className="flex items-center gap-2.5 group focus:outline-none"
             aria-label="Return to Wallet Manager Home"
           >
-            <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-sky-400 to-indigo-400 flex items-center justify-center text-slate-950 shadow-glow-sky group-hover:scale-105 transition-transform">
+            <div className="w-9 h-9 rounded-full bg-[#D99B26] flex items-center justify-center text-white shadow-glow-amber group-hover:scale-105 transition-transform">
               <Wallet className="w-4 h-4" />
             </div>
-            <span className="font-extrabold text-base tracking-tight text-white">
+            <span className="font-extrabold text-base tracking-tight text-[#111318] dark:text-[#F9FAFB]">
               Wallet Manager
             </span>
           </Link>
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-400 hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#D99B26] hover:underline"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Home</span>
@@ -53,19 +53,19 @@ export default function PrivacyPage() {
       {/* Main Privacy Policy Content */}
       <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
         <div className="mb-10 text-center sm:text-left">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400/10 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-4 border border-emerald-400/25">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#10B981]/10 text-[#10B981] text-xs font-bold uppercase tracking-wider mb-4 border border-[#10B981]/25">
             <ShieldCheck className="w-3.5 h-3.5" />
-            Zero-Knowledge & Offline-First
+            Zero-Knowledge &amp; Offline-First
           </div>
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-3">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#111318] dark:text-[#F9FAFB] tracking-tight mb-3">
             Privacy Policy
           </h1>
-          <p className="text-sm text-slate-400 font-medium">
-            Last Updated: October 18, 2026 • Version 1.2
+          <p className="text-sm text-[#6B7280] dark:text-[#9CA3AF] font-medium">
+            Last Updated: December 30, 2026 • Version 1.4.1
           </p>
         </div>
 
-        <div className="space-y-8 text-slate-300 text-base leading-relaxed">
+        <div className="space-y-8 text-[#6B7280] dark:text-[#9CA3AF] text-base leading-relaxed">
           {/* Summary Callout */}
           <section className="p-6 rounded-3xl bg-white/[0.06] backdrop-blur-xl border border-white/[0.12]">
             <h2 className="text-lg font-bold text-white mb-2 flex items-center gap-2">

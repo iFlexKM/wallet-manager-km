@@ -2,7 +2,7 @@ import {
   ShieldCheck,
   Fingerprint,
   EyeOff,
-  ShieldAlert,
+  Trash2,
 } from "lucide-react";
 
 const securityPillars = [
@@ -11,38 +11,42 @@ const securityPillars = [
     title: "PIN + Biometric Auto-Lock",
     description:
       "Your 4-digit passcode is salted and SHA-256 hashed in Android Keystore, with automatic re-lock whenever the app resumes from background.",
-    accent: "from-sky-400 to-indigo-400",
+    accent: "bg-[#D99B26]/10 text-[#D99B26] border-[#D99B26]/25",
   },
   {
     icon: EyeOff,
-    title: "Zero SMS or Contact Access",
+    title: "Zero SMS or Telemetry",
     description:
-      "We never request SMS or Contact permissions. Your bank alerts, OTPs, and personal communications stay completely private on your device.",
-    accent: "from-indigo-400 to-violet-400",
+      "We never request SMS or Contact permissions, and include zero ad networks or analytics SDKs. Open-source MIT code you can audit anytime.",
+    accent: "bg-[#10B981]/10 text-[#10B981] border-[#10B981]/25",
   },
   {
-    icon: ShieldAlert,
-    title: "Zero Telemetry & Zero Ads",
+    icon: Trash2,
+    title: "Delete Account Permanently",
     description:
-      "No analytics SDKs, no crash trackers, and no ad networks inside the Android app. Open-source MIT code you can audit anytime.",
-    accent: "from-emerald-400 to-sky-400",
+      "Full data ownership in Settings: permanently wipe your Firebase Auth account, local SQLite database, receipt photos, and preferences in one flow.",
+    accent: "bg-[#EF4444]/10 text-[#EF4444] border-[#EF4444]/25",
   },
 ];
 
 export default function SecuritySection() {
   return (
-    <section id="security" className="relative py-20 lg:py-28 bg-[#090D16]">
+    <section
+      id="security"
+      className="relative py-20 lg:py-28 bg-[#F8F7F4] dark:bg-[#090D16] border-t border-[#E8E6E1] dark:border-[#1F2937] transition-colors duration-200"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-14">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400/10 text-emerald-300 border border-emerald-400/25 text-xs font-bold uppercase tracking-wider mb-4">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#10B981]/10 text-[#10B981] border border-[#10B981]/25 text-xs font-bold uppercase tracking-wider mb-4">
             <ShieldCheck className="w-3.5 h-3.5" />
-            Privacy by Architecture
+            Privacy &amp; Compliance
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight mb-4">
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#111318] dark:text-[#F9FAFB] tracking-tight mb-4">
             Your financial ledger stays yours
           </h2>
-          <p className="text-slate-400 text-base">
-            Designed for people who refuse to trade their bank history for a pretty chart.
+          <p className="text-[#6B7280] dark:text-[#9CA3AF] text-base">
+            Offline-first storage with optional Firebase sign-in and full
+            in-app account &amp; data deletion whenever you choose.
           </p>
         </div>
 
@@ -52,17 +56,17 @@ export default function SecuritySection() {
             return (
               <div
                 key={pillar.title}
-                className="p-7 rounded-3xl bg-white/[0.06] backdrop-blur-xl border border-white/[0.12] flex flex-col"
+                className="p-7 rounded-3xl bg-white dark:bg-[#111827] border border-[#E8E6E1] dark:border-[#1F2937] flex flex-col shadow-editorial-sm"
               >
                 <div
-                  className={`w-12 h-12 rounded-2xl bg-gradient-to-tr ${pillar.accent} text-slate-950 flex items-center justify-center mb-5 shadow-glow-sky`}
+                  className={`w-12 h-12 rounded-2xl border flex items-center justify-center mb-5 ${pillar.accent}`}
                 >
                   <Icon className="w-6 h-6" />
                 </div>
-                <h3 className="text-lg font-bold text-white mb-2">
+                <h3 className="text-lg font-bold text-[#111318] dark:text-[#F9FAFB] mb-2">
                   {pillar.title}
                 </h3>
-                <p className="text-sm text-slate-400 leading-relaxed">
+                <p className="text-sm text-[#6B7280] dark:text-[#9CA3AF] leading-relaxed">
                   {pillar.description}
                 </p>
               </div>
