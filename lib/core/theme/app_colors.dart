@@ -1,72 +1,84 @@
 import 'package:flutter/material.dart';
 
+/// Quiet Ledger color tokens (WCAG AA compliant on both light and dark surfaces).
 class AppColors {
-  // Pastel-Bento Light Mode Palette
-  static const Color lightBackground = Color(0xFFFFFDF4); // Warm Cream Paper
+  // Light Mode
+  static const Color lightBackground = Color(0xFFF7F8F7);
   static const Color lightCard = Color(0xFFFFFFFF);
-  static const Color lightCardSubtle = Color(0xFFF7F3E3);
-  static const Color lightBorder = Color(0xFF111111); // Rich Black Ink
-  static const Color lightDivider = Color(0xFF111111);
-  static const Color textPrimaryLight = Color(0xFF111111);
-  static const Color textSecondaryLight = Color(0xFF4B4B4B);
-  static const Color textMutedLight = Color(0xFF757575);
+  static const Color lightCardSubtle = Color(0xFFF0F3F1);
+  static const Color lightBorder = Color(0xFFE4E8E5); // hairline
+  static const Color lightDivider = Color(0xFFE4E8E5);
+  static const Color textPrimaryLight = Color(0xFF16201C);
+  static const Color textSecondaryLight = Color(0xFF5F6B65);
+  static const Color textMutedLight = Color(0xFF5F6B65);
 
-  // Neo-Brutalist Dark Mode Palette
-  static const Color darkBackground = Color(0xFF141414);
-  static const Color darkBackgroundDeep = Color(0xFF0E0E0E);
-  static const Color darkCard = Color(0xFF1F1F1F);
-  static const Color darkCardElevated = Color(0xFF2A2A2A);
-  static const Color darkBorder = Color(0xFFF5F2E8);
-  static const Color darkDivider = Color(0xFF3A3A3A);
-  static const Color textPrimaryDark = Color(0xFFF5F2E8);
-  static const Color textSecondaryDark = Color(0xFFB8B4A8);
-  static const Color textMutedDark = Color(0xFF8E8A7E);
+  // Dark Mode
+  static const Color darkBackground = Color(0xFF0F1311);
+  static const Color darkBackgroundDeep = Color(0xFF0F1311);
+  static const Color darkCard = Color(0xFF171C19);
+  static const Color darkCardElevated = Color(0xFF1F2622);
+  static const Color darkBorder = Color(0xFF27302B); // hairline
+  static const Color darkDivider = Color(0xFF27302B);
+  static const Color textPrimaryDark = Color(0xFFEDF2EF);
+  static const Color textSecondaryDark = Color(0xFF9DABA3);
+  static const Color textMutedDark = Color(0xFF9DABA3);
 
-  // Shared Pastel-Bento Accents
-  static const Color amber = Color(0xFFFFE55C); // Mustard Yellow
-  static const Color amberSoft = Color(0x40FFE55C);
-  static const Color amberDark = Color(0xFFD8BE3D);
+  // Quiet Ledger Accents & Semantic Colors (Light)
+  static const Color accentLight = Color(0xFF175E4C);
+  static const Color onAccentLight = Color(0xFFFFFFFF);
+  static const Color accentDark = Color(0xFF6FC2A8);
+  static const Color onAccentDark = Color(0xFF08231B);
 
-  static const Color income = Color(0xFF0F7A4D); // Deep Mint Text / Semantic
-  static const Color incomeLight = Color(0xFFB8E8D2); // Mint Pastel Surface
-  static const Color incomeDim = Color(0xFFB8E8D2);
+  static const Color income = Color(0xFF1B7F55);
+  static const Color incomeDark = Color(0xFF66C795);
+  static const Color incomeLight = Color(0xFFE9F4EE);
+  static const Color incomeDim = Color(0xFF1B2D24);
 
-  static const Color expense = Color(0xFFC81E1E); // High-Contrast Coral Text
-  static const Color expenseLight = Color(0xFFFFB7B2); // Coral Pastel Surface
-  static const Color expenseDim = Color(0xFFFFB7B2);
+  static const Color expense = Color(0xFFB5423A);
+  static const Color expenseDark = Color(0xFFEF918A);
+  static const Color expenseLight = Color(0xFFFAEDEC);
+  static const Color expenseDim = Color(0xFF2D1F1E);
 
-  static const Color transfer = Color(0xFF4F46E5);
-  static const Color transferDim = Color(0xFFD6C7FF);
+  static const Color transfer = Color(0xFF44609C);
+  static const Color transferDark = Color(0xFF9DB4EA);
+  static const Color transferLight = Color(0xFFEDF1F8);
+  static const Color transferDim = Color(0xFF1E2430);
 
-  static const Color warning = Color(0xFFB45309);
-  static const Color asset = Color(0xFF0F7A4D);
-  static const Color liability = Color(0xFFC81E1E);
-  static const Color netWorth = Color(0xFF0F7A4D);
+  static const Color warning = Color(0xFF95610F);
+  static const Color warningDark = Color(0xFFDDB25C);
+  static const Color warningLight = Color(0xFFF6F0E4);
+  static const Color warningDim = Color(0xFF2C2518);
 
-  // Legacy aliases kept for incremental migration compatibility
-  static const Color glassSurface = Color(0xFFFFFFFF);
-  static const Color glassSurfaceElevated = Color(0xFFF7F3E3);
-  static const Color glassBorder = Color(0xFF111111);
-  static const Color accentSky = amber;
-  static const Color accentIndigo = Color(0xFF4F46E5);
+  // Semantic aliases kept for backwards compatibility across feature files
+  static const Color amber = accentLight;
+  static const Color amberSoft = Color(0x1F175E4C);
+  static const Color amberDark = accentDark;
+  static const Color asset = income;
+  static const Color liability = expense;
+  static const Color netWorth = income;
+
+  static const Color glassSurface = lightCard;
+  static const Color glassSurfaceElevated = lightCardSubtle;
+  static const Color glassBorder = lightBorder;
+  static const Color accentSky = accentLight;
+  static const Color accentIndigo = transfer;
   static const Color accentPink = expense;
 
-  // Badge indicators
-  static const Color sundayBadge = Color(0xFFC81E1E);
-  static const Color saturdayBadge = Color(0xFF2563EB);
+  static const Color sundayBadge = expense;
+  static const Color saturdayBadge = transfer;
 
-  // Category & Goal Colors Palette
+  // Muted, restrained category palette aligned with Quiet Ledger
   static const List<Color> categoryPalette = [
-    Color(0xFFC81E1E),
-    Color(0xFFD97706),
-    Color(0xFF0284C7),
-    Color(0xFF0F7A4D),
-    Color(0xFF7C3AED),
-    Color(0xFFDB2777),
-    Color(0xFF0D9488),
-    Color(0xFF2563EB),
-    Color(0xFFEA580C),
-    Color(0xFF475569),
+    Color(0xFF175E4C),
+    Color(0xFF44609C),
+    Color(0xFFB5423A),
+    Color(0xFF95610F),
+    Color(0xFF1B7F55),
+    Color(0xFF6B5B8E),
+    Color(0xFF3E7075),
+    Color(0xFF8A5A44),
+    Color(0xFF5F6B65),
+    Color(0xFF4F5D75),
   ];
 }
 
@@ -130,23 +142,23 @@ class AppPalette extends ThemeExtension<AppPalette> {
     cardElevated: AppColors.lightCard,
     surfaceSubtle: AppColors.lightCardSubtle,
     border: AppColors.lightBorder,
-    divider: Color(0xFF111111),
+    divider: AppColors.lightDivider,
     textPrimary: AppColors.textPrimaryLight,
     textSecondary: AppColors.textSecondaryLight,
     textMuted: AppColors.textMutedLight,
-    accent: AppColors.amber,
-    accentSoft: Color(0xFFFFEBB2),
-    onAccent: Color(0xFF111111),
+    accent: AppColors.accentLight,
+    accentSoft: Color(0xFFE8F1EE),
+    onAccent: AppColors.onAccentLight,
     income: AppColors.income,
-    incomeSoft: Color(0xFFB8E8D2),
+    incomeSoft: AppColors.incomeLight,
     expense: AppColors.expense,
-    expenseSoft: Color(0xFFFFB7B2),
+    expenseSoft: AppColors.expenseLight,
     transfer: AppColors.transfer,
-    transferSoft: Color(0xFFD6C7FF),
+    transferSoft: AppColors.transferLight,
     warning: AppColors.warning,
-    warningSoft: Color(0xFFFFE55C),
-    chartGrid: Color(0xFFE5DFC9),
-    shadow: Color(0xFF111111),
+    warningSoft: AppColors.warningLight,
+    chartGrid: AppColors.lightBorder,
+    shadow: Colors.transparent,
   );
 
   static const AppPalette dark = AppPalette(
@@ -154,25 +166,25 @@ class AppPalette extends ThemeExtension<AppPalette> {
     bg: AppColors.darkBackground,
     card: AppColors.darkCard,
     cardElevated: AppColors.darkCardElevated,
-    surfaceSubtle: Color(0xFF282828),
+    surfaceSubtle: Color(0xFF1F2622),
     border: AppColors.darkBorder,
-    divider: Color(0xFF3A3A3A),
+    divider: AppColors.darkDivider,
     textPrimary: AppColors.textPrimaryDark,
     textSecondary: AppColors.textSecondaryDark,
     textMuted: AppColors.textMutedDark,
-    accent: AppColors.amberDark,
-    accentSoft: Color(0xFF5C4B21),
-    onAccent: Color(0xFF111111),
-    income: Color(0xFF69C9A0),
-    incomeSoft: Color(0xFF285944),
-    expense: Color(0xFFF28C85),
-    expenseSoft: Color(0xFF6B2D2A),
-    transfer: Color(0xFFA799FF),
-    transferSoft: Color(0xFF3E3166),
-    warning: Color(0xFFE8CE4A),
-    warningSoft: Color(0xFF5C4B21),
-    chartGrid: Color(0xFF2E2E2E),
-    shadow: Color(0xFF000000),
+    accent: AppColors.accentDark,
+    accentSoft: Color(0xFF1B2B25),
+    onAccent: AppColors.onAccentDark,
+    income: AppColors.incomeDark,
+    incomeSoft: AppColors.incomeDim,
+    expense: AppColors.expenseDark,
+    expenseSoft: AppColors.expenseDim,
+    transfer: AppColors.transferDark,
+    transferSoft: AppColors.transferDim,
+    warning: AppColors.warningDark,
+    warningSoft: AppColors.warningDim,
+    chartGrid: AppColors.darkBorder,
+    shadow: Colors.transparent,
   );
 
   @override

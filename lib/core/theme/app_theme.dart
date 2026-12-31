@@ -2,78 +2,93 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'app_colors.dart';
 
-/// Strict 8-point grid spacing tokens (`xs` = 4 only for micro-gaps).
+/// 8pt spacing grid and Quiet Ledger shape/touch constants.
 class AppSpacing {
   static const double xs = 4.0;
   static const double sm = 8.0;
   static const double md = 16.0;
+  static const double side = 20.0; // standard horizontal page padding
   static const double lg = 24.0;
   static const double xl = 32.0;
   static const double xxl = 48.0;
+
+  static const double cardRadius = 16.0;
+  static const double buttonRadius = 12.0;
+  static const double minTouchTarget = 48.0;
+  static const Duration motionDuration = Duration(milliseconds: 180);
 }
 
-/// Strictly 4 font sizes across the entire app (32 / 18 / 14 / 12).
-/// Hierarchy is built with weight (400/500/600/700) and color/opacity.
+/// Strictly 4 font sizes (40 / 20 / 15 / 13) and 3 weights (400 / 500 / 600)
+/// rendered with locally bundled Inter and tabular figures for money values.
 class AppTypography {
-  static const double displaySize = 32.0;
-  static const double titleSize = 18.0;
-  static const double bodySize = 14.0;
-  static const double captionSize = 12.0;
+  static const String fontFamily = 'Inter';
+  static const double displaySize = 40.0;
+  static const double titleSize = 20.0;
+  static const double bodySize = 15.0;
+  static const double captionSize = 13.0;
 
   static TextStyle display(
     Color color, {
-    FontWeight weight = FontWeight.w700,
+    FontWeight weight = FontWeight.w600,
     bool tabular = true,
   }) =>
       TextStyle(
+        fontFamily: fontFamily,
         color: color,
         fontSize: displaySize,
         fontWeight: weight,
-        letterSpacing: -0.8,
+        height: 1.15,
+        letterSpacing: -1.0,
         fontFeatures: tabular ? const [FontFeature.tabularFigures()] : null,
       );
 
   static TextStyle title(
     Color color, {
-    FontWeight weight = FontWeight.w700,
+    FontWeight weight = FontWeight.w600,
     bool tabular = false,
   }) =>
       TextStyle(
+        fontFamily: fontFamily,
         color: color,
         fontSize: titleSize,
         fontWeight: weight,
+        height: 1.25,
         letterSpacing: -0.3,
         fontFeatures: tabular ? const [FontFeature.tabularFigures()] : null,
       );
 
   static TextStyle body(
     Color color, {
-    FontWeight weight = FontWeight.w500,
+    FontWeight weight = FontWeight.w400,
     bool tabular = false,
   }) =>
       TextStyle(
+        fontFamily: fontFamily,
         color: color,
         fontSize: bodySize,
         fontWeight: weight,
+        height: 1.4,
         fontFeatures: tabular ? const [FontFeature.tabularFigures()] : null,
       );
 
   static TextStyle caption(
     Color color, {
-    FontWeight weight = FontWeight.w500,
+    FontWeight weight = FontWeight.w400,
     bool tabular = false,
     double? letterSpacing,
   }) =>
       TextStyle(
+        fontFamily: fontFamily,
         color: color,
         fontSize: captionSize,
         fontWeight: weight,
+        height: 1.35,
         letterSpacing: letterSpacing,
         fontFeatures: tabular ? const [FontFeature.tabularFigures()] : null,
       );
 }
 
-/// Sikka-inspired editorial Light and Dark Material 3 themes.
+/// Calm, minimalist "Quiet Ledger" Material 3 light & dark themes.
 class AppTheme {
   static ThemeData get lightTheme => _buildTheme(AppPalette.light);
   static ThemeData get darkTheme => _buildTheme(AppPalette.dark);
@@ -102,7 +117,7 @@ class AppTheme {
             surfaceContainerHighest: p.cardElevated,
             error: p.expense,
             onPrimary: p.onAccent,
-            onSecondary: Colors.white,
+            onSecondary: p.onAccent,
             onSurface: p.textPrimary,
             outline: p.border,
           )
@@ -118,11 +133,29 @@ class AppTheme {
             outline: p.border,
           );
 
+    final baseText = TextTheme(
+      displayLarge: AppTypography.display(p.textPrimary),
+      displayMedium: AppTypography.display(p.textPrimary),
+      headlineLarge: AppTypography.title(p.textPrimary),
+      headlineMedium: AppTypography.title(p.textPrimary),
+      titleLarge: AppTypography.title(p.textPrimary),
+      titleMedium: AppTypography.body(p.textPrimary, weight: FontWeight.w600),
+      titleSmall: AppTypography.body(p.textPrimary, weight: FontWeight.w500),
+      bodyLarge: AppTypography.body(p.textPrimary),
+      bodyMedium: AppTypography.body(p.textPrimary),
+      bodySmall: AppTypography.caption(p.textSecondary),
+      labelLarge: AppTypography.body(p.textPrimary, weight: FontWeight.w500),
+      labelMedium: AppTypography.caption(p.textSecondary, weight: FontWeight.w500),
+      labelSmall: AppTypography.caption(p.textSecondary),
+    );
+
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
+      fontFamily: AppTypography.fontFamily,
       scaffoldBackgroundColor: p.bg,
       colorScheme: colorScheme,
+      textTheme: baseText,
       extensions: [p],
       appBarTheme: AppBarTheme(
         backgroundColor: p.bg,
@@ -132,60 +165,117 @@ class AppTheme {
         centerTitle: false,
         systemOverlayStyle: overlayStyleFor(brightness),
         titleTextStyle: AppTypography.title(p.textPrimary),
-        iconTheme: IconThemeData(color: p.textPrimary),
+        iconTheme: IconThemeData(color: p.textPrimary, size: 22),
       ),
       cardTheme: CardThemeData(
         color: p.card,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
           side: BorderSide(color: p.border, width: 1),
         ),
-        margin: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
+        margin: EdgeInsets.zero,
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: p.accent,
+          foregroundColor: p.onAccent,
+          elevation: 0,
+          minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.minTouchTarget),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: 12),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+          ),
+          textStyle: AppTypography.body(p.onAccent, weight: FontWeight.w600),
         ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: p.textPrimary,
+          side: BorderSide(color: p.border, width: 1),
+          elevation: 0,
+          minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.minTouchTarget),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 12),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+          ),
+          textStyle: AppTypography.body(p.textPrimary, weight: FontWeight.w500),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: p.accent,
+          minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.minTouchTarget),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+          ),
+          textStyle: AppTypography.body(p.accent, weight: FontWeight.w500),
+        ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.minTouchTarget),
+        ),
+      ),
+      listTileTheme: ListTileThemeData(
+        minVerticalPadding: 12,
+        contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 2),
+        titleTextStyle: AppTypography.body(p.textPrimary, weight: FontWeight.w500),
+        subtitleTextStyle: AppTypography.caption(p.textSecondary),
+        iconColor: p.textSecondary,
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: p.isDark ? p.cardElevated : AppColors.textPrimaryLight,
-        contentTextStyle: AppTypography.body(Colors.white, weight: FontWeight.w500),
-        actionTextColor: p.accent,
+        contentTextStyle: AppTypography.body(Colors.white, weight: FontWeight.w400),
+        actionTextColor: AppColors.accentDark,
         behavior: SnackBarBehavior.floating,
+        elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
         ),
       ),
-      bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: Colors.transparent,
-        modalBackgroundColor: Colors.transparent,
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: p.card,
+        modalBackgroundColor: p.card,
         elevation: 0,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppSpacing.cardRadius),
+          ),
+        ),
       ),
       tabBarTheme: TabBarThemeData(
         indicatorColor: p.accent,
         labelColor: p.textPrimary,
         unselectedLabelColor: p.textSecondary,
-        labelStyle: AppTypography.body(p.textPrimary, weight: FontWeight.w700),
-        unselectedLabelStyle:
-            AppTypography.body(p.textSecondary, weight: FontWeight.w500),
+        labelStyle: AppTypography.body(p.textPrimary, weight: FontWeight.w600),
+        unselectedLabelStyle: AppTypography.body(p.textSecondary, weight: FontWeight.w400),
         indicatorSize: TabBarIndicatorSize.tab,
+        dividerColor: p.border,
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: p.card.withValues(alpha: p.isDark ? 0.94 : 0.96),
+        backgroundColor: p.card,
         surfaceTintColor: Colors.transparent,
+        elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
           side: BorderSide(color: p.border, width: 1),
         ),
         titleTextStyle: AppTypography.title(p.textPrimary),
-        contentTextStyle:
-            AppTypography.body(p.textSecondary, weight: FontWeight.w400),
+        contentTextStyle: AppTypography.body(p.textSecondary),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: p.accent,
         foregroundColor: p.onAccent,
-        elevation: 4,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        elevation: 0,
+        focusElevation: 0,
+        hoverElevation: 0,
+        highlightElevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+        ),
       ),
       dividerTheme: DividerThemeData(
         color: p.divider,
@@ -194,33 +284,37 @@ class AppTheme {
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) return Colors.white;
-          return p.isDark ? const Color(0xFFD1D5DB) : Colors.white;
+          if (states.contains(WidgetState.selected)) return p.onAccent;
+          return p.card;
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) return p.accent;
-          return p.isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1);
+          return p.border;
         }),
         trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: p.surfaceSubtle,
-        contentPadding: const EdgeInsets.all(AppSpacing.md),
+        contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 14),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: p.border),
+          borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+          borderSide: BorderSide(color: p.border, width: 1),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: p.border),
+          borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+          borderSide: BorderSide(color: p.border, width: 1),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
           borderSide: BorderSide(color: p.accent, width: 1.5),
         ),
-        hintStyle: AppTypography.body(p.textMuted, weight: FontWeight.w400),
-        labelStyle: AppTypography.body(p.textSecondary, weight: FontWeight.w500),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+          borderSide: BorderSide(color: p.expense, width: 1),
+        ),
+        hintStyle: AppTypography.body(p.textSecondary),
+        labelStyle: AppTypography.caption(p.textSecondary, weight: FontWeight.w500),
       ),
     );
   }

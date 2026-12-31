@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/currency_formatter.dart';
 
 class DateGroupHeader extends StatelessWidget {
@@ -22,12 +23,12 @@ class DateGroupHeader extends StatelessWidget {
     final today = DateTime(now.year, now.month, now.day);
     final target = DateTime(dt.year, dt.month, dt.day);
     final diff = today.difference(target).inDays;
-    if (diff == 0) return 'TODAY';
-    if (diff == 1) return 'YESTERDAY';
+    if (diff == 0) return 'Today';
+    if (diff == 1) return 'Yesterday';
     if (dt.year == now.year) {
-      return DateFormat('EEE, d MMM').format(dt).toUpperCase();
+      return DateFormat('EEE, d MMM').format(dt);
     }
-    return DateFormat('d MMM y').format(dt).toUpperCase();
+    return DateFormat('d MMM y').format(dt);
   }
 
   @override
@@ -35,29 +36,42 @@ class DateGroupHeader extends StatelessWidget {
     final p = context.palette;
     final net = dailyIncome - dailyExpense;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xs,
+        AppSpacing.md,
+        AppSpacing.xs,
+        AppSpacing.sm,
+      ),
       child: Row(
         children: [
-          Text(
-            _labelForDate(date),
-            style: TextStyle(
-              color: p.textSecondary,
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.7,
-            ),
-          ),
-          const Spacer(),
-          if (dailyIncome > 0 || dailyExpense > 0)
-            Text(
-              '${net >= 0 ? '+' : '-'}${CurrencyFormatter.format(net.abs(), symbol: currencySymbol)}',
-              style: TextStyle(
-                color: p.textMuted,
-                fontSize: 11.5,
-                fontWeight: FontWeight.w600,
-                fontFeatures: const [FontFeature.tabularFigures()],
+          Expanded(
+            child: Text(
+              _labelForDate(date),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.caption(
+                p.textSecondary,
+                weight: FontWeight.w500,
               ),
             ),
+          ),
+          if (dailyIncome > 0 || dailyExpense > 0) ...[
+            const SizedBox(width: AppSpacing.sm),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Text(
+                  '${net > 0 ? '+' : (net < 0 ? '−' : '')}${CurrencyFormatter.format(net.abs(), symbol: currencySymbol)}',
+                  style: AppTypography.caption(
+                    net > 0 ? p.income : (net < 0 ? p.expense : p.textSecondary),
+                    weight: FontWeight.w500,
+                    tabular: true,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

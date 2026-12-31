@@ -242,7 +242,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                           style: TextStyle(
                             color: p.accent,
                             fontSize: 13,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),

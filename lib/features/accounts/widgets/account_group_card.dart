@@ -66,7 +66,7 @@ class _AccountGroupCardState extends State<AccountGroupCard> {
                     style: TextStyle(
                       color: p.textPrimary,
                       fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   const Spacer(),
@@ -75,7 +75,7 @@ class _AccountGroupCardState extends State<AccountGroupCard> {
                     style: TextStyle(
                       color: totalColor,
                       fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
@@ -140,7 +140,7 @@ class _AccountGroupCardState extends State<AccountGroupCard> {
                                       style: TextStyle(
                                         color: p.textPrimary,
                                         fontSize: 14.5,
-                                        fontWeight: FontWeight.w700,
+                                        fontWeight: FontWeight.w600,
                                       ),
                                     ),
                                     const SizedBox(height: 2),
@@ -162,7 +162,7 @@ class _AccountGroupCardState extends State<AccountGroupCard> {
                                     style: TextStyle(
                                       color: acc.balance < 0 ? p.expense : p.textPrimary,
                                       fontSize: 15.5,
-                                      fontWeight: FontWeight.w800,
+                                      fontWeight: FontWeight.w600,
                                       fontFeatures: const [FontFeature.tabularFigures()],
                                     ),
                                   ),
@@ -174,7 +174,7 @@ class _AccountGroupCardState extends State<AccountGroupCard> {
                                       style: TextStyle(
                                         color: p.accent,
                                         fontSize: 11.5,
-                                        fontWeight: FontWeight.w700,
+                                        fontWeight: FontWeight.w600,
                                       ),
                                     ),
                                   ),

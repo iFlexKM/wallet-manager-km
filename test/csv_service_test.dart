@@ -114,7 +114,7 @@ void main() {
       expect(transfer.dateTime.minute, 45);
     });
 
-    test('deduplicates rows by ID and by signature on re-import', () {
+    test('skips duplicate explicit IDs, imports different explicit IDs, and deduplicates blank IDs by signature', () {
       final existing = [
         TransactionModel(
           id: 'tx_existing',
@@ -131,25 +131,26 @@ void main() {
         ),
       ];
 
-      final csvWithSameIdAndSameSig = [
+      final csvRows = [
         CsvService.headers.join(','),
-        // Same ID
+        // Same explicit ID -> MUST be skipped
         'tx_existing,2026-12-10,12:00 PM,Expense,250,Cash Wallet,,Food & Dining,Lunch,No,acc_cash,,cat_food',
-        // Different ID, identical signature
+        // Different explicit ID, identical signature -> MUST be imported
         'tx_new_id,2026-12-10,12:00 PM,Expense,250,Cash Wallet,,Food & Dining,Lunch,No,acc_cash,,cat_food',
-        // Truly new entry
+        // Blank ID, identical signature -> MUST be skipped
+        ',2026-12-10,12:00 PM,Expense,250,Cash Wallet,,Food & Dining,Lunch,No,acc_cash,,cat_food',
+        // Truly new entry -> MUST be imported
         'tx_unique,2026-12-11,08:30 PM,Expense,120,Cash Wallet,,Food & Dining,Coffee,No,acc_cash,,cat_food',
       ].join('\n');
 
       final parsed = CsvService.parseTransactionsForImport(
-        csvContent: csvWithSameIdAndSameSig,
+        csvContent: csvRows,
         accounts: [cashAccount, bankAccount],
         categories: [foodCategory, salaryCategory],
         existingTransactions: existing,
       );
 
-      expect(parsed.toImport.length, 1);
-      expect(parsed.toImport.single.id, 'tx_unique');
+      expect(parsed.toImport.map((t) => t.id).toList(), ['tx_new_id', 'tx_unique']);
       expect(parsed.skipped, 2);
       expect(parsed.failed, 0);
     });

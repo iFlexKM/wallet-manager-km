@@ -126,7 +126,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         style: TextStyle(
                           color: p.textPrimary,
                           fontSize: 15,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           letterSpacing: -0.3,
                         ),
                       ),
@@ -163,29 +163,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       children: [
                         AmbientMeshGlow(
                           child: Container(
-                            width: 132,
-                            height: 132,
+                            width: 112,
+                            height: 112,
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(38),
+                              borderRadius: BorderRadius.circular(16),
                               color: p.card,
-                              border: Border.all(
-                                color: slide.accent.withValues(alpha: 0.42),
-                                width: 1.5,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: slide.accent.withValues(
-                                    alpha: p.isDark ? 0.22 : 0.14,
-                                  ),
-                                  blurRadius: 32,
-                                  offset: const Offset(0, 12),
-                                ),
-                              ],
+                              border: Border.all(color: p.border, width: 1),
                             ),
                             child: Icon(
                               slide.icon,
-                              size: 62,
-                              color: slide.accent,
+                              size: 48,
+                              color: p.accent,
                             ),
                           ),
                         ),
@@ -207,7 +195,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             style: TextStyle(
                               color: slide.accent,
                               fontSize: 10.5,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                               letterSpacing: 1.1,
                             ),
                           ),
@@ -220,7 +208,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             color: p.textPrimary,
                             fontSize: 28,
                             height: 1.18,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w600,
                             letterSpacing: -0.7,
                           ),
                         ),
@@ -283,7 +271,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             isLast ? 'Get Started' : 'Continue',
                             style: const TextStyle(
                               fontSize: 15.5,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                           const SizedBox(width: 8),

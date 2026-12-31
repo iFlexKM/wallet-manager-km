@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
 import 'app_theme.dart';
-import 'neo_widgets.dart';
 
-/// Clean Neo-Brutalist card surface that adapts automatically to Light and Dark modes.
+/// Calm flat Quiet Ledger surface card with 1px hairline border (no blur, no shadow).
 class GlassCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry? padding;
@@ -18,7 +17,7 @@ class GlassCard extends StatelessWidget {
     required this.child,
     this.padding,
     this.margin,
-    this.borderRadius = 16,
+    this.borderRadius = AppSpacing.cardRadius,
     this.enableBlur = false,
     this.surfaceColor,
     this.borderColor,
@@ -27,7 +26,6 @@ class GlassCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final ink = borderColor ?? NeoColors.inkFor(context);
 
     return Container(
       margin: margin,
@@ -36,25 +34,16 @@ class GlassCard extends StatelessWidget {
         color: surfaceColor ?? p.card,
         borderRadius: BorderRadius.circular(borderRadius),
         border: Border.all(
-          color: ink,
-          width: NeoColors.borderWidthFor(context, heavy: enableBlur),
+          color: borderColor ?? p.border,
+          width: 1,
         ),
-        boxShadow: enableBlur
-            ? [
-                BoxShadow(
-                  color: NeoColors.shadowFor(context),
-                  offset: const Offset(3, 3),
-                  blurRadius: 0,
-                ),
-              ]
-            : null,
       ),
       child: child,
     );
   }
 }
 
-/// Kept as a clean pass-through wrapper for Neo-Brutalist zero-blur crispness.
+/// Pass-through wrapper retained so existing call sites stay clean with zero glow/blur.
 class AmbientMeshGlow extends StatelessWidget {
   final Widget child;
   final Color? glowColor;

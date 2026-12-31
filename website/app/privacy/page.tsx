@@ -6,17 +6,18 @@ import {
   Database,
   Cloud,
   FileCheck,
-  EyeOff,
   ArrowLeft,
   Wallet,
   Smartphone,
+  UserCheck,
+  Trash2,
 } from "lucide-react";
 import { SITE_CONFIG } from "@/lib/config";
 
 export const metadata: Metadata = {
   title: "Privacy Policy — Wallet Manager",
   description:
-    "Privacy Policy for Wallet Manager: an offline-first, private personal finance app for Android. No SMS scraping, no ads, encrypted Google Drive sync, and open-source transparency.",
+    "Privacy Policy for Wallet Manager covering local SQLite storage, optional Firebase Auth (email, name), Google Drive AppData backup, Android system backup, and data deletion.",
   alternates: {
     canonical: "/privacy",
   },
@@ -24,201 +25,333 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-[#F8F7F4] dark:bg-[#090D16] text-[#111318] dark:text-[#F9FAFB] selection:bg-[#D99B26] selection:text-white flex flex-col transition-colors duration-200">
+    <div className="min-h-screen bg-[#F7F8F7] dark:bg-[#0F1311] text-[#16201C] dark:text-[#EDF2EF] flex flex-col">
       {/* Header Bar */}
-      <header className="border-b border-[#E8E6E1] dark:border-[#1F2937] bg-white/85 dark:bg-[#090D16]/85 backdrop-blur-xl sticky top-0 z-40">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+      <header className="border-b border-[#E4E8E5] dark:border-[#27302B] bg-white dark:bg-[#171C19] sticky top-0 z-40">
+        <div className="max-w-4xl mx-auto px-5 py-4 flex items-center justify-between">
           <Link
             href="/"
-            className="flex items-center gap-2.5 group focus:outline-none"
+            className="flex items-center gap-2.5 focus:outline-none"
             aria-label="Return to Wallet Manager Home"
           >
-            <div className="w-9 h-9 rounded-full bg-[#D99B26] flex items-center justify-center text-white shadow-glow-amber group-hover:scale-105 transition-transform">
+            <div className="w-8 h-8 rounded-lg bg-[#175E4C] flex items-center justify-center text-white">
               <Wallet className="w-4 h-4" />
             </div>
-            <span className="font-extrabold text-base tracking-tight text-[#111318] dark:text-[#F9FAFB]">
+            <span className="font-semibold text-base tracking-tight">
               Wallet Manager
             </span>
           </Link>
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#D99B26] hover:underline"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#175E4C] dark:text-[#6FC2A8] hover:underline"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to Home</span>
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back to home</span>
           </Link>
         </div>
       </header>
 
       {/* Main Privacy Policy Content */}
-      <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-        <div className="mb-10 text-center sm:text-left">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#10B981]/10 text-[#10B981] text-xs font-bold uppercase tracking-wider mb-4 border border-[#10B981]/25">
+      <main className="flex-1 max-w-4xl mx-auto px-5 py-12 sm:py-16">
+        <div className="mb-10">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#E8F1EE] dark:bg-[#1B2B25] text-[#175E4C] dark:text-[#6FC2A8] text-xs font-medium mb-4 border border-[#E4E8E5] dark:border-[#27302B]">
             <ShieldCheck className="w-3.5 h-3.5" />
-            Zero-Knowledge &amp; Offline-First
+            Offline-first personal finance
           </div>
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#111318] dark:text-[#F9FAFB] tracking-tight mb-3">
-            Privacy Policy
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight mb-3">
+            Privacy policy
           </h1>
-          <p className="text-sm text-[#6B7280] dark:text-[#9CA3AF] font-medium">
-            Last Updated: December 30, 2026 • Version 1.4.1
+          <p className="text-sm text-[#5F6B65] dark:text-[#9DABA3]">
+            Last updated: December 31, 2026 · App version {SITE_CONFIG.appVersion}
           </p>
         </div>
 
-        <div className="space-y-8 text-[#6B7280] dark:text-[#9CA3AF] text-base leading-relaxed">
-          {/* Summary Callout */}
-          <section className="p-6 rounded-3xl bg-white/[0.06] backdrop-blur-xl border border-white/[0.12]">
-            <h2 className="text-lg font-bold text-white mb-2 flex items-center gap-2">
-              <Lock className="w-5 h-5 text-sky-400" />
-              Summary of Our Privacy Commitments
+        <div className="space-y-8 text-[#5F6B65] dark:text-[#9DABA3] text-[15px] leading-relaxed">
+          {/* Summary */}
+          <section className="p-6 rounded-2xl bg-white dark:bg-[#171C19] border border-[#E4E8E5] dark:border-[#27302B]">
+            <h2 className="text-lg font-semibold text-[#16201C] dark:text-[#EDF2EF] mb-2 flex items-center gap-2">
+              <Lock className="w-5 h-5 text-[#175E4C] dark:text-[#6FC2A8]" />
+              Summary
             </h2>
-            <p className="text-sm text-slate-300">
-              The <strong>Wallet Manager Android application</strong> is 100% offline-first with zero telemetry, zero in-app analytics, zero advertising SDKs, and zero bank SMS scraping. Your financial records never leave your device unless you choose to sync them directly to your personal Google Drive. The <strong>showcase website</strong> uses zero cookies and only anonymous, privacy-friendly aggregated page-view analytics.
+            <p className="text-sm">
+              Wallet Manager stores your financial ledger (accounts, transactions,
+              budgets, recurring bills, savings goals, udhaar entries, and receipt
+              photos) locally on your device in SQLite. There are no ads, no SMS
+              reading, and no third-party analytics SDKs in the app. Cloud
+              features—optional <strong>Firebase Authentication</strong> (email
+              and display name) and optional{" "}
+              <strong>Google Drive AppData backup</strong>—are only used if you
+              choose to sign in or back up.
             </p>
           </section>
 
-          {/* 1. On-Device Data Storage */}
+          {/* 1. Local On-Device Storage */}
           <section className="space-y-3">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Database className="w-5 h-5 text-sky-400" />
-              1. 100% Local On-Device Data Storage
+            <h2 className="text-xl font-semibold text-[#16201C] dark:text-[#EDF2EF] flex items-center gap-2">
+              <Database className="w-5 h-5 text-[#175E4C] dark:text-[#6FC2A8]" />
+              1. Local on-device storage
             </h2>
-            <p>
-              When you record transactions, accounts, categories, budgets, and attach receipt photographs, all data is written directly to a private, sandboxed <strong>SQLite database</strong> residing exclusively within your device&apos;s internal storage.
-            </p>
             <ul className="list-disc list-inside space-y-1.5 text-sm pl-2">
-              <li>Your financial records are never uploaded to any proprietary server or third-party database.</li>
-              <li>You own 100% of your data. Uninstalling the app removes local files unless you have exported a database backup or synchronized with Google Drive.</li>
+              <li>
+                Your accounts, categories, transactions, budgets, recurring
+                rules, savings goals, and udhaar entries are saved in a local{" "}
+                <code>sqflite</code> SQLite database inside Android&apos;s private
+                app storage.
+              </li>
+              <li>
+                Receipt photos you attach are copied into the app&apos;s private{" "}
+                <code>receipts/</code> folder and are not placed in your public
+                photo gallery.
+              </li>
+              <li>
+                Note: The local SQLite file and receipt files are protected by
+                Android&apos;s app sandbox rather than a separate app-level
+                database encryption password. If you enable the passcode lock,
+                your 4-digit PIN is stored as a salted SHA-256 hash inside{" "}
+                <code>flutter_secure_storage</code>, and escalating lockout
+                delays survive app restarts.
+              </li>
+              <li>
+                The Android app sets <code>FLAG_SECURE</code> so balances and
+                ledger screens are hidden in the Recent Apps switcher and
+                screenshots are blocked.
+              </li>
             </ul>
           </section>
 
-          {/* 2. Android Device Permissions */}
-          <section className="space-y-4">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Smartphone className="w-5 h-5 text-sky-400" />
-              2. Android Device Permissions
+          {/* 2. Firebase Authentication */}
+          <section className="space-y-3">
+            <h2 className="text-xl font-semibold text-[#16201C] dark:text-[#EDF2EF] flex items-center gap-2">
+              <UserCheck className="w-5 h-5 text-[#175E4C] dark:text-[#6FC2A8]" />
+              2. Firebase Authentication (optional)
             </h2>
-            <p>
-              Wallet Manager adheres to the principle of least privilege. Every permission declared in our <code>AndroidManifest.xml</code> serves an explicit, user-facing function:
+            <p className="text-sm">
+              You can use Wallet Manager completely offline without creating an
+              account. If you choose to sign up or sign in using email/password
+              or Google Sign-In, authentication is processed by{" "}
+              <strong>Google Firebase Authentication</strong>:
             </p>
+            <ul className="list-disc list-inside space-y-1.5 text-sm pl-2">
+              <li>
+                <strong>Data processed:</strong> your email address, display
+                name (if provided by you or your Google profile), authentication
+                provider ID, and account creation/sign-in timestamps managed by
+                Firebase.
+              </li>
+              <li>
+                <strong>What is not sent:</strong> your transactions, account
+                balances, budgets, goals, udhaar entries, and receipt photos are{" "}
+                <em>never</em> uploaded to Firebase or Firestore.
+              </li>
+              <li>
+                Firebase&apos;s handling of authentication data is governed by
+                Google&apos;s Privacy Policy and Firebase Privacy &amp; Security
+                terms.
+              </li>
+            </ul>
+          </section>
+
+          {/* 3. Google Drive AppData Backup */}
+          <section className="space-y-3">
+            <h2 className="text-xl font-semibold text-[#16201C] dark:text-[#EDF2EF] flex items-center gap-2">
+              <Cloud className="w-5 h-5 text-[#175E4C] dark:text-[#6FC2A8]" />
+              3. Google Drive AppData backup (optional)
+            </h2>
+            <p className="text-sm">
+              If you connect a Google account in{" "}
+              <strong>More → Backup and sync</strong>, Wallet Manager can back up
+              and restore your data directly to your personal Google Drive:
+            </p>
+            <ul className="list-disc list-inside space-y-1.5 text-sm pl-2">
+              <li>
+                The app requests only the restricted{" "}
+                <code>https://www.googleapis.com/auth/drive.appdata</code> scope.
+              </li>
+              <li>
+                Backups are stored in your hidden Google Drive{" "}
+                <code>appDataFolder</code> as a{" "}
+                <code>money_manager_backup.wmbak</code> zip archive containing
+                your SQLite database, a schema manifest, and your attached
+                receipt photos. Legacy <code>money_manager_backup.sqlite</code>{" "}
+                backups remain restorable.
+              </li>
+              <li>
+                Data is sent directly from your device to Google Drive over
+                HTTPS and protected at rest by Google Drive&apos;s standard
+                server-side encryption. Backups are not separately encrypted
+                with a user-supplied passphrase inside the archive.
+              </li>
+              <li>
+                Backups are manual on-demand actions. No intermediary developer
+                server receives your Google token or backup files.
+              </li>
+            </ul>
+          </section>
+
+          {/* 4. Android System Backup */}
+          <section className="space-y-3">
+            <h2 className="text-xl font-semibold text-[#16201C] dark:text-[#EDF2EF] flex items-center gap-2">
+              <Smartphone className="w-5 h-5 text-[#175E4C] dark:text-[#6FC2A8]" />
+              4. Android system backup
+            </h2>
+            <p className="text-sm">
+              The Android manifest does not explicitly disable{" "}
+              <code>android:allowBackup</code>. Therefore, depending on your
+              Android version and device settings, Android Auto Backup or
+              device-to-device transfer may back up local app files and
+              preferences to your personal Google device backup according to
+              Android&apos;s system rules. You can disable system backup for
+              your device in Android Settings.
+            </p>
+          </section>
+
+          {/* 5. Android Permissions */}
+          <section className="space-y-3">
+            <h2 className="text-xl font-semibold text-[#16201C] dark:text-[#EDF2EF]">
+              5. Android device permissions
+            </h2>
             <ul className="list-disc list-inside space-y-2 text-sm pl-2">
               <li>
-                <strong>Camera &amp; Photo Storage (<code>CAMERA</code>, <code>READ_MEDIA_IMAGES</code>, <code>READ/WRITE_EXTERNAL_STORAGE</code>):</strong> Used strictly if you choose to attach paper receipt photos to your expense entries. All receipt images remain stored locally on your device.
+                <strong>Camera &amp; photos</strong> (<code>CAMERA</code>,{" "}
+                <code>READ_MEDIA_IMAGES</code>,{" "}
+                <code>READ/WRITE_EXTERNAL_STORAGE</code> on older Android): used
+                only when you attach a receipt photo.
               </li>
               <li>
-                <strong>Daily Reminders &amp; Boot (<code>POST_NOTIFICATIONS</code>, <code>RECEIVE_BOOT_COMPLETED</code>, <code>VIBRATE</code>):</strong> Used exclusively to deliver scheduled daily ledger reminders locally on your device, persisting reminders after device reboots.
+                <strong>Notifications &amp; boot</strong> (
+                <code>POST_NOTIFICATIONS</code>,{" "}
+                <code>RECEIVE_BOOT_COMPLETED</code>, <code>VIBRATE</code>): used
+                for local daily expense reminders and recurring bill/EMI
+                reminders.
               </li>
               <li>
-                <strong>Internet Access (<code>INTERNET</code>):</strong> Used exclusively to communicate directly with Google Drive APIs for encrypted cloud backups (if enabled) and to check the official GitHub Releases API for app updates.
+                <strong>Internet</strong> (<code>INTERNET</code>): used for
+                optional Firebase Auth, optional Google Drive backup/restore,
+                and checking GitHub Releases for app updates.
               </li>
               <li>
-                <strong>In-App Updates (<code>REQUEST_INSTALL_PACKAGES</code>):</strong> Used strictly by the OTA updater to prompt you to install newly downloaded APK releases with your explicit confirmation.
+                <strong>Install packages</strong> (
+                <code>REQUEST_INSTALL_PACKAGES</code>): used only when you tap
+                to install an update downloaded from GitHub Releases.
               </li>
               <li>
-                <strong>Biometric Security (<code>USE_BIOMETRIC</code>, <code>USE_FINGERPRINT</code>):</strong> Used to lock and unlock the app via your device&apos;s native hardware-backed <code>BiometricPrompt</code> (Fingerprint / Face Unlock). Biometric templates never leave secure hardware and are never accessible to the app.
+                <strong>Biometrics</strong> (<code>USE_BIOMETRIC</code>,{" "}
+                <code>USE_FINGERPRINT</code>): handled by Android&apos;s system
+                biometric prompt. Biometric data is never accessible to the app.
               </li>
             </ul>
-            <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-800 dark:text-emerald-300">
-              <strong>Zero Invasive Access:</strong> Wallet Manager <strong>never requests or utilizes</strong> SMS permissions (<code>READ_SMS</code>, <code>RECEIVE_SMS</code>), Contacts permissions (<code>READ_CONTACTS</code>), or Location permissions (<code>ACCESS_FINE_LOCATION</code>). Your private bank SMS alerts, OTPs, and personal communications are completely untouched.
-            </div>
+            <p className="text-sm">
+              Wallet Manager does <strong>not</strong> request SMS (
+              <code>READ_SMS</code>, <code>RECEIVE_SMS</code>), Contacts, or
+              Location permissions.
+            </p>
           </section>
 
-          {/* 3. Google Drive AppData Sync */}
+          {/* 6. Deleting Your Data */}
           <section className="space-y-3">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Cloud className="w-5 h-5 text-sky-600 dark:text-sky-400" />
-              3. Google Drive AppData Synchronization
+            <h2 className="text-xl font-semibold text-[#16201C] dark:text-[#EDF2EF] flex items-center gap-2">
+              <Trash2 className="w-5 h-5 text-[#B5423A] dark:text-[#EF918A]" />
+              6. How to delete your account and data
             </h2>
-            <p>
-              If you optionally enable cloud backup, Wallet Manager communicates directly from your device to your personal Google Drive account via the official Google Drive API:
-            </p>
             <ul className="list-disc list-inside space-y-1.5 text-sm pl-2">
-              <li>The app requests only the restricted <code>https://www.googleapis.com/auth/drive.appdata</code> scope.</li>
-              <li>Backups are stored inside your private Google Drive Application Data folder, which is hidden from standard folder browsing and inaccessible to other applications.</li>
-              <li>Backups are transferred directly over encrypted HTTPS to your private Google Drive <code>appDataFolder</code> and protected at rest by Google Drive&apos;s server-side encryption.</li>
-              <li>No intermediary or relay servers ever handle or inspect your Google OAuth credentials or backup files.</li>
+              <li>
+                Open <strong>More → Delete account permanently</strong>, choose
+                whether to <strong>Also delete Google Drive backup</strong>, and
+                type <code>DELETE</code> to confirm.
+              </li>
+              <li>
+                This cancels all scheduled notifications, deletes your Firebase
+                Auth account (if signed in; re-authentication may be required),
+                attempts to remove saved <code>.wmbak</code> and legacy{" "}
+                <code>.sqlite</code> backups from Google Drive{" "}
+                <code>appDataFolder</code> (and notifies you if removal fails),
+                and wipes your local SQLite database, receipt photos, passcode
+                hash, and app preferences.
+              </li>
+              <li>
+                You can also manage or remove app data directly in your Google
+                Drive settings (<em>Settings → Manage apps → Wallet Manager</em>
+                ), or uninstall the app to remove local files on your device.
+              </li>
             </ul>
           </section>
 
-          {/* 4. GitHub-Hosted APK & Open-Source Code */}
+          {/* 7. Website & Open Source */}
           <section className="space-y-3">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <FileCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-              4. GitHub-Hosted Releases & Open-Source Transparency
+            <h2 className="text-xl font-semibold text-[#16201C] dark:text-[#EDF2EF] flex items-center gap-2">
+              <FileCheck className="w-5 h-5 text-[#175E4C] dark:text-[#6FC2A8]" />
+              7. Showcase website &amp; open-source code
             </h2>
-            <p>
-              Wallet Manager is free and open-source software licensed under the MIT License. The official installation APK packages are built transparently using GitHub Actions and hosted on official GitHub Releases:
-            </p>
             <ul className="list-disc list-inside space-y-1.5 text-sm pl-2">
-              <li>Source repository: <a href={SITE_CONFIG.github.repoUrl} target="_blank" rel="noopener noreferrer" className="text-sky-400 underline font-semibold">github.com/{SITE_CONFIG.github.owner}/{SITE_CONFIG.github.repo}</a></li>
-              <li>The landing page fetches latest release tags and package sizes directly from the public GitHub Releases API.</li>
-              <li>Anyone is free to audit the source code, verify dependencies, or build the APK directly from source.</li>
+              <li>
+                This website sets zero tracking cookies and uses no third-party
+                analytics or advertising scripts. Theme preference is saved only
+                in browser <code>localStorage</code>.
+              </li>
+              <li>
+                The hosting provider (Cloudflare Pages) may process standard
+                server request logs (such as IP address and timestamp) to serve
+                and protect the site.
+              </li>
+              <li>
+                The app checks the public GitHub Releases API for updates.
+                Source code is public under the MIT License at{" "}
+                <a
+                  href={SITE_CONFIG.github.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#175E4C] dark:text-[#6FC2A8] underline"
+                >
+                  github.com/{SITE_CONFIG.github.owner}/{SITE_CONFIG.github.repo}
+                </a>
+                .
+              </li>
             </ul>
           </section>
 
-          {/* 5. Website Telemetry & Cookies */}
+          {/* 8. Contact */}
           <section className="space-y-3">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-              5. Website Analytics & Cookie Policy
+            <h2 className="text-xl font-semibold text-[#16201C] dark:text-[#EDF2EF]">
+              8. Contact
             </h2>
-            <p>
-              This showcase website (<code>walletmanager.pages.dev</code>) is hosted on Cloudflare Pages. In keeping with our strict privacy philosophy:
-            </p>
-            <ul className="list-disc list-inside space-y-1.5 text-sm pl-2">
-              <li><strong>Zero Cookies:</strong> We do not set tracking cookies or cross-site tracking identifiers. You do not need to accept a cookie banner because no tracking cookies exist.</li>
-              <li><strong>No Third-Party Analytics:</strong> This website does not use third-party analytics or advertising trackers. The hosting provider (Cloudflare Pages) may process standard server logs (e.g. IP address, request timestamp) as part of securely serving and operating the site.</li>
-              <li><strong>Local Storage:</strong> Your browser&apos;s local storage is used solely to remember your chosen theme (Light mode vs Dark mode).</li>
-            </ul>
-          </section>
-
-          {/* 6. Children's Privacy */}
-          <section className="space-y-3">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-              6. Children&apos;s Privacy
-            </h2>
-            <p>
-              Because Wallet Manager does not collect any personal data, it does not knowingly collect, store, or solicit information from anyone under the age of 13.
-            </p>
-          </section>
-
-          {/* 7. Changes to This Policy & Contact */}
-          <section className="space-y-3">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-              7. Questions & Contact
-            </h2>
-            <p>
-              If you have any questions or feedback regarding this Privacy Policy or the security of Wallet Manager, please open an issue or start a discussion on our official GitHub repository:
-            </p>
-            <p className="pt-2">
+            <p className="text-sm">
+              Questions or privacy requests can be emailed to{" "}
+              <a
+                href={`mailto:${SITE_CONFIG.supportEmail}`}
+                className="text-[#175E4C] dark:text-[#6FC2A8] underline"
+              >
+                {SITE_CONFIG.supportEmail}
+              </a>{" "}
+              or posted on{" "}
               <a
                 href={SITE_CONFIG.github.issuesUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white font-bold text-xs hover:bg-slate-800 dark:hover:bg-slate-700 transition-colors"
+                className="text-[#175E4C] dark:text-[#6FC2A8] underline"
               >
-                Open an Issue on GitHub
+                GitHub Issues
               </a>
+              .
             </p>
           </section>
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-slate-200 dark:border-slate-800 py-8 text-center text-xs text-slate-600 dark:text-slate-400">
-        <div className="max-w-4xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div>© 2026 Wallet Manager • MIT License</div>
+      <footer className="border-t border-[#E4E8E5] dark:border-[#27302B] py-8 text-center text-xs text-[#5F6B65] dark:text-[#9DABA3]">
+        <div className="max-w-4xl mx-auto px-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div>© 2026 Wallet Manager · MIT License</div>
           <div className="flex items-center gap-6">
-            <Link href="/" className="hover:text-slate-900 dark:hover:text-white transition-colors">
+            <Link href="/" className="hover:underline">
               Home
             </Link>
-            <Link href="/terms" className="hover:text-slate-900 dark:hover:text-white transition-colors">
-              Terms & Conditions
+            <Link href="/terms" className="hover:underline">
+              Terms
             </Link>
             <a
               href={SITE_CONFIG.github.repoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-slate-900 dark:hover:text-white transition-colors"
+              className="hover:underline"
             >
               GitHub
             </a>

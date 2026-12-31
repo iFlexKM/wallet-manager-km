@@ -51,7 +51,7 @@ export default function TermsPage() {
             Terms &amp; Conditions
           </h1>
           <p className="text-sm text-[#6B7280] dark:text-[#9CA3AF] font-medium">
-            Effective Date: December 30, 2026 • Version 1.4.1
+            Effective date: December 31, 2026 · Version {SITE_CONFIG.appVersion}
           </p>
         </div>
 
@@ -104,7 +104,7 @@ export default function TermsPage() {
             </p>
             <ul className="list-disc list-inside space-y-1.5 text-sm pl-2">
               <li>Your usage of Google Drive is subject to Google&apos;s own Terms of Service and Privacy Policy.</li>
-              <li>Wallet Manager only accesses your personal account&apos;s isolated <code>drive.appdata</code> folder to store encrypted backup archives.</li>
+              <li>Wallet Manager only accesses your personal account&apos;s isolated <code>drive.appdata</code> folder to store backup archives (<code>.wmbak</code> including receipts, or legacy <code>.sqlite</code>). Backups are transferred over HTTPS and protected at rest by Google Drive&apos;s server-side encryption.</li>
               <li>We do not control Google&apos;s service availability, rate limits, or network uptime.</li>
             </ul>
           </section>

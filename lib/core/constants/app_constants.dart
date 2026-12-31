@@ -18,8 +18,13 @@ class AppConstants {
   static const int databaseVersion = 4;
 
   // Google Drive AppData
+  static const String googleDriveBackupArchiveFileName = 'money_manager_backup.wmbak';
   static const String googleDriveBackupFileName = 'money_manager_backup.sqlite';
   static const String googleDriveBackupFolder = 'appDataFolder';
+
+  // Backup Archive Format
+  static const int backupFormatVersion = 1;
+  static const String backupExtension = 'wmbak';
 
   // Default Preferences Keys
   static const String prefCurrencySymbol = 'pref_currency_symbol';

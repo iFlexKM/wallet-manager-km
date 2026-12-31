@@ -122,7 +122,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
               style: TextStyle(
                 color: p.textPrimary,
                 fontSize: 23,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
                 letterSpacing: -0.5,
               ),
             ),
@@ -158,7 +158,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                         style: TextStyle(
                           color: p.textPrimary,
                           fontSize: 15,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -208,7 +208,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                         )
                       : const Text(
                           'Check for Updates Now',
-                          style: TextStyle(fontWeight: FontWeight.w800),
+                          style: TextStyle(fontWeight: FontWeight.w600),
                         ),
                 ),
               ],
@@ -225,7 +225,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                   style: TextStyle(
                     color: p.textPrimary,
                     fontSize: 14.5,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: 10),

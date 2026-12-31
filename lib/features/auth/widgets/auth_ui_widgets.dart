@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/glass_widgets.dart';
 
 class AuthBrandHeader extends StatelessWidget {
@@ -23,19 +24,9 @@ class AuthBrandHeader extends StatelessWidget {
             height: 72,
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22),
+              borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
               color: p.card,
-              border: Border.all(
-                color: p.accent.withValues(alpha: 0.45),
-                width: 1.5,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: p.accent.withValues(alpha: p.isDark ? 0.22 : 0.14),
-                  blurRadius: 22,
-                  offset: const Offset(0, 8),
-                ),
-              ],
+              border: Border.all(color: p.border, width: 1),
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(18),
@@ -58,7 +49,7 @@ class AuthBrandHeader extends StatelessWidget {
           style: TextStyle(
             color: p.textPrimary,
             fontSize: 26,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w600,
             letterSpacing: -0.6,
           ),
         ),
@@ -117,7 +108,7 @@ class AuthPrimaryButton extends StatelessWidget {
                 label,
                 style: const TextStyle(
                   fontSize: 15,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
       ),
@@ -153,31 +144,11 @@ class AuthGoogleButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Container(
-              width: 22,
-              height: 22,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: p.isDark ? Colors.white : p.surfaceSubtle,
-                shape: BoxShape.circle,
-              ),
-              child: const Text(
-                'G',
-                style: TextStyle(
-                  color: Color(0xFF1A73E8),
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-            ),
+            Icon(Icons.account_circle_outlined, size: 20, color: p.textPrimary),
             const SizedBox(width: 10),
             Text(
               'Continue with Google',
-              style: TextStyle(
-                color: p.textPrimary,
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-              ),
+              style: AppTypography.body(p.textPrimary, weight: FontWeight.w500),
             ),
           ],
         ),
@@ -250,7 +221,7 @@ class AuthOrDivider extends StatelessWidget {
             style: TextStyle(
               color: p.textMuted,
               fontSize: 11,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               letterSpacing: 0.8,
             ),
           ),

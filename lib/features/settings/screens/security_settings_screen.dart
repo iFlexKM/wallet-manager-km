@@ -80,7 +80,7 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
                     color: p.textPrimary,
                     letterSpacing: 16,
                     fontSize: 24,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                   textAlign: TextAlign.center,
                   decoration: InputDecoration(
@@ -114,7 +114,7 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
                     }
                   }
                 },
-                child: const Text('Verify', style: TextStyle(fontWeight: FontWeight.w700)),
+                child: const Text('Verify', style: TextStyle(fontWeight: FontWeight.w600)),
               ),
             ],
           );
@@ -142,7 +142,7 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
               color: p.textPrimary,
               letterSpacing: 16,
               fontSize: 24,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
             textAlign: TextAlign.center,
             decoration: const InputDecoration(counterText: ''),
@@ -166,7 +166,7 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
                   if (ctx.mounted) Navigator.pop(ctx);
                 }
               },
-              child: const Text('Confirm', style: TextStyle(fontWeight: FontWeight.w700)),
+              child: const Text('Confirm', style: TextStyle(fontWeight: FontWeight.w600)),
             ),
           ],
         );

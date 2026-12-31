@@ -128,19 +128,9 @@ class _SplashScreenState extends State<SplashScreen>
                     height: 104,
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(30),
+                      borderRadius: BorderRadius.circular(20),
                       color: p.card,
-                      border: Border.all(
-                        color: p.accent.withValues(alpha: 0.45),
-                        width: 1.5,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: p.accent.withValues(alpha: p.isDark ? 0.24 : 0.14),
-                          blurRadius: 28,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
+                      border: Border.all(color: p.border, width: 1),
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(24),
@@ -162,7 +152,7 @@ class _SplashScreenState extends State<SplashScreen>
                   style: TextStyle(
                     color: p.textPrimary,
                     fontSize: 26,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: -0.6,
                   ),
                 ),

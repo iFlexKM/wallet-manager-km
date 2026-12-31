@@ -81,12 +81,15 @@ class RecurringModel {
     return due.difference(today).inDays;
   }
 
-  /// Pure helper computing the next occurrence while clamping month-end days
-  /// (e.g., Jan 31 + 1 month -> Feb 28/29).
+  /// Pure helper computing the next occurrence while preserving the original
+  /// anchor day (from [startDate] when provided) and clamping month-end days
+  /// (e.g., anchor Jan 31: Jan 31 -> Feb 28 -> Mar 31 -> Apr 30).
   static DateTime computeNextDueDate(
     DateTime current,
-    RecurringFrequency frequency,
-  ) {
+    RecurringFrequency frequency, {
+    DateTime? startDate,
+  }) {
+    final anchor = startDate ?? current;
     switch (frequency) {
       case RecurringFrequency.weekly:
         return DateTime(
@@ -101,7 +104,7 @@ class RecurringModel {
         final targetYear = current.year + ((targetMonth - 1) ~/ 12);
         final normalizedMonth = ((targetMonth - 1) % 12) + 1;
         final lastDay = DateTime(targetYear, normalizedMonth + 1, 0).day;
-        final day = current.day > lastDay ? lastDay : current.day;
+        final day = anchor.day > lastDay ? lastDay : anchor.day;
         return DateTime(
           targetYear,
           normalizedMonth,
@@ -111,11 +114,12 @@ class RecurringModel {
         );
       case RecurringFrequency.yearly:
         final targetYear = current.year + 1;
-        final lastDay = DateTime(targetYear, current.month + 1, 0).day;
-        final day = current.day > lastDay ? lastDay : current.day;
+        final targetMonth = anchor.month;
+        final lastDay = DateTime(targetYear, targetMonth + 1, 0).day;
+        final day = anchor.day > lastDay ? lastDay : anchor.day;
         return DateTime(
           targetYear,
-          current.month,
+          targetMonth,
           day,
           current.hour,
           current.minute,

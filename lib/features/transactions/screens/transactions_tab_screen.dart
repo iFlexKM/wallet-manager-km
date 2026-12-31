@@ -54,7 +54,7 @@ class _TransactionsTabScreenState extends ConsumerState<TransactionsTabScreen> {
                         style: const TextStyle(
                           color: AppColors.textPrimaryDark,
                           fontSize: 16,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       IconButton(
@@ -106,7 +106,7 @@ class _TransactionsTabScreenState extends ConsumerState<TransactionsTabScreen> {
                     ref.read(transactionsProvider.notifier).setMonthYear(selectedYear, selectedMonth);
                     Navigator.pop(ctx);
                   },
-                  child: const Text('Confirm', style: TextStyle(fontWeight: FontWeight.w700)),
+                  child: const Text('Confirm', style: TextStyle(fontWeight: FontWeight.w600)),
                 ),
               ],
             );
@@ -172,7 +172,7 @@ class _TransactionsTabScreenState extends ConsumerState<TransactionsTabScreen> {
                           style: TextStyle(
                             color: AppColors.textPrimaryDark,
                             fontSize: 20,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w600,
                             letterSpacing: -0.5,
                           ),
                         ),
@@ -293,7 +293,7 @@ class _TransactionsTabScreenState extends ConsumerState<TransactionsTabScreen> {
                         style: TextStyle(
                           color: isSelected ? AppColors.accentSky : AppColors.textSecondaryDark,
                           fontSize: 12,
-                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                          fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                         ),
                       ),
                     ),
@@ -392,7 +392,7 @@ class _TransactionsTabScreenState extends ConsumerState<TransactionsTabScreen> {
                         style: TextStyle(
                           color: deltaPositive ? AppColors.netWorth : AppColors.expense,
                           fontSize: 11,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
@@ -405,7 +405,7 @@ class _TransactionsTabScreenState extends ConsumerState<TransactionsTabScreen> {
                   style: const TextStyle(
                     color: AppColors.textPrimaryDark,
                     fontSize: 32,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: -0.8,
                     fontFeatures: [FontFeature.tabularFigures()],
                   ),
@@ -423,24 +423,22 @@ class _TransactionsTabScreenState extends ConsumerState<TransactionsTabScreen> {
                           );
                         },
                         child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 11),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [AppColors.accentSky, AppColors.accentIndigo],
-                            ),
-                            borderRadius: BorderRadius.circular(18),
+                            color: AppColors.accentLight,
+                            borderRadius: BorderRadius.circular(12),
                           ),
                           child: const Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.add_rounded, size: 18, color: Color(0xFF060911)),
+                              Icon(Icons.add_rounded, size: 18, color: Colors.white),
                               SizedBox(width: 6),
                               Text(
-                                'Add Entry',
+                                'Add entry',
                                 style: TextStyle(
-                                  color: Color(0xFF060911),
+                                  color: Colors.white,
                                   fontSize: 13,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ],
@@ -475,7 +473,7 @@ class _TransactionsTabScreenState extends ConsumerState<TransactionsTabScreen> {
                                 style: TextStyle(
                                   color: AppColors.textPrimaryDark,
                                   fontSize: 13,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ],
@@ -541,7 +539,7 @@ class _TransactionsTabScreenState extends ConsumerState<TransactionsTabScreen> {
               style: TextStyle(
                 color: AppColors.textPrimaryDark,
                 fontSize: 15,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 letterSpacing: -0.2,
               ),
             ),
@@ -688,7 +686,7 @@ class _TransactionsTabScreenState extends ConsumerState<TransactionsTabScreen> {
                           style: const TextStyle(
                             color: AppColors.income,
                             fontSize: 15,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                             fontFeatures: [FontFeature.tabularFigures()],
                           ),
                         ),
@@ -732,7 +730,7 @@ class _TransactionsTabScreenState extends ConsumerState<TransactionsTabScreen> {
                           style: const TextStyle(
                             color: AppColors.expense,
                             fontSize: 15,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                             fontFeatures: [FontFeature.tabularFigures()],
                           ),
                         ),
@@ -800,7 +798,7 @@ class _TransactionsTabScreenState extends ConsumerState<TransactionsTabScreen> {
                     'Week $w',
                     style: const TextStyle(
                       color: AppColors.textPrimaryDark,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       fontSize: 14,
                     ),
                   ),
@@ -820,7 +818,7 @@ class _TransactionsTabScreenState extends ConsumerState<TransactionsTabScreen> {
                     style: const TextStyle(
                       color: AppColors.income,
                       fontSize: 13,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       fontFeatures: [FontFeature.tabularFigures()],
                     ),
                   ),
@@ -830,7 +828,7 @@ class _TransactionsTabScreenState extends ConsumerState<TransactionsTabScreen> {
                     style: const TextStyle(
                       color: AppColors.expense,
                       fontSize: 13,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       fontFeatures: [FontFeature.tabularFigures()],
                     ),
                   ),
@@ -858,7 +856,7 @@ class _TransactionsTabScreenState extends ConsumerState<TransactionsTabScreen> {
                 style: const TextStyle(
                   color: AppColors.textPrimaryDark,
                   fontSize: 18,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(height: 16),
@@ -888,7 +886,7 @@ class _TransactionsTabScreenState extends ConsumerState<TransactionsTabScreen> {
           style: TextStyle(
             color: color,
             fontSize: 15.5,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
@@ -934,7 +932,7 @@ class _OverviewFilterChip extends StatelessWidget {
           style: TextStyle(
             color: selected ? color : AppColors.textSecondaryDark,
             fontSize: 12.5,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
           ),
         ),
       ),

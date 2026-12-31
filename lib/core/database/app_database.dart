@@ -6,6 +6,7 @@ import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 
 import '../constants/app_constants.dart';
+import '../services/backup_service.dart';
 import '../services/receipt_service.dart';
 import '../../features/accounts/models/account_model.dart';
 import '../../features/budgets/models/budget_model.dart';
@@ -729,6 +730,84 @@ class AppDatabase {
     await db.delete('recurring_transactions', where: 'id = ?', whereArgs: [id]);
   }
 
+  /// Atomically logs a recurring occurrence if not already recorded for that
+  /// exact calendar day and recurring rule, and advances `next_due_date`.
+  /// Returns `true` if a new transaction was inserted, `false` if skipped as duplicate.
+  Future<bool> logRecurringOccurrenceAtomic({
+    required RecurringModel item,
+    required DateTime occurrenceDate,
+    required DateTime nextDueDate,
+    required DateTime loggedAt,
+  }) async {
+    final db = await database;
+    return await db.transaction((txn) async {
+      final dayStart = DateTime(
+        occurrenceDate.year,
+        occurrenceDate.month,
+        occurrenceDate.day,
+      );
+      final dayEnd = dayStart.add(const Duration(days: 1));
+
+      final existingCount = Sqflite.firstIntValue(await txn.rawQuery(
+        'SELECT COUNT(*) FROM transactions WHERE recurring_id = ? AND date_time >= ? AND date_time < ?',
+        [item.id, dayStart.toIso8601String(), dayEnd.toIso8601String()],
+      ));
+
+      bool inserted = false;
+      if ((existingCount ?? 0) == 0) {
+        final tr = TransactionModel(
+          id: const Uuid().v4(),
+          type: item.type,
+          amount: item.amount,
+          dateTime: occurrenceDate,
+          accountId: item.accountId,
+          categoryId: item.categoryId,
+          recurringId: item.id,
+          note: (item.note != null && item.note!.trim().isNotEmpty)
+              ? '${item.title} • ${item.note}'
+              : item.title,
+          createdAt: loggedAt,
+          updatedAt: loggedAt,
+        );
+        await txn.insert('transactions', tr.toMap());
+        if (tr.type == TransactionType.expense) {
+          await txn.rawUpdate(
+            'UPDATE accounts SET balance = balance - ?, updated_at = ? WHERE id = ?',
+            [tr.amount, loggedAt.toIso8601String(), tr.accountId],
+          );
+        } else if (tr.type == TransactionType.income) {
+          await txn.rawUpdate(
+            'UPDATE accounts SET balance = balance + ?, updated_at = ? WHERE id = ?',
+            [tr.amount, loggedAt.toIso8601String(), tr.accountId],
+          );
+        }
+        inserted = true;
+      }
+
+      await txn.update(
+        'recurring_transactions',
+        {
+          'next_due_date': nextDueDate.toIso8601String(),
+          'updated_at': loggedAt.toIso8601String(),
+        },
+        where: 'id = ?',
+        whereArgs: [item.id],
+      );
+
+      return inserted;
+    });
+  }
+
+  /// Flushes SQLite WAL pages before creating a raw file copy backup.
+  Future<void> checkpointWal() async {
+    try {
+      final db = await database;
+      await db.rawQuery('PRAGMA wal_checkpoint(FULL)');
+    } catch (e) {
+      debugPrint('WAL checkpoint skipped: $e');
+    }
+  }
+
   // Savings Goals
   Future<List<SavingsGoalModel>> getSavingsGoals() async {
     final db = await database;
@@ -861,14 +940,48 @@ class AppDatabase {
       throw const FileSystemException('Source backup file does not exist');
     }
 
-    // Verify it is a valid SQLite file by testing opening it in read-only mode first
+    // Verify SQLite magic header bytes before opening
+    final header = <int>[];
+    await for (final chunk in sourceFile.openRead(0, 16)) {
+      header.addAll(chunk);
+    }
+    if (!BackupService.isSqliteBytes(header)) {
+      throw const BackupValidationException(
+        'Selected file is not a valid SQLite database backup.',
+      );
+    }
+
+    // Verify it is a valid SQLite file, schema version is compatible, integrity passes,
+    // and required Wallet Manager tables exist.
     Database? testDb;
     try {
       testDb = await openReadOnlyDatabase(sourceFile.path);
-      // Ensure expected tables exist
-      final tables = await testDb.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('accounts', 'transactions')");
+      final versionRows = await testDb.rawQuery('PRAGMA user_version');
+      final dbVersion = versionRows.isNotEmpty
+          ? (versionRows.first.values.first as num?)?.toInt() ?? 0
+          : 0;
+      BackupService.validateSchemaVersion(
+        dbVersion,
+        currentVersion: AppConstants.databaseVersion,
+      );
+
+      final integrityRows = await testDb.rawQuery('PRAGMA integrity_check');
+      final integrity = integrityRows.isNotEmpty
+          ? (integrityRows.first.values.first?.toString().toLowerCase() ?? '')
+          : '';
+      if (integrity != 'ok') {
+        throw const BackupValidationException(
+          'Backup database failed integrity verification and was rejected.',
+        );
+      }
+
+      final tables = await testDb.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name IN ('accounts', 'transactions')",
+      );
       if (tables.length < 2) {
-        throw const FormatException('Selected file is not a valid Wallet Manager database backup');
+        throw const BackupValidationException(
+          'Selected file is not a valid Wallet Manager database backup.',
+        );
       }
     } finally {
       if (testDb != null && testDb.isOpen) {

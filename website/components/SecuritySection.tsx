@@ -8,23 +8,23 @@ import {
 const securityPillars = [
   {
     icon: Fingerprint,
-    title: "PIN + Biometric Auto-Lock",
+    title: "PIN, lockout & biometric lock",
     description:
-      "Your 4-digit passcode is salted and SHA-256 hashed in Android Keystore, with automatic re-lock whenever the app resumes from background.",
+      "4-digit passcode stored as a salted SHA-256 hash in Android Keystore, persistent escalating lockout after 5 wrong tries, and FLAG_SECURE screen hiding in Recents.",
     bg: "bg-[#FFEBB2] dark:bg-[#5C4B21] text-[#111111] dark:text-[#F5F2E8]",
   },
   {
     icon: EyeOff,
-    title: "Zero SMS or Telemetry",
+    title: "No SMS reading or ads",
     description:
-      "We never request SMS or Contact permissions, and include zero ad networks or analytics SDKs. Open-source MIT code you can audit anytime.",
+      "No SMS, Contacts, or Location permissions, and no ad networks or in-app analytics SDKs. Optional Firebase Auth is used only if you sign in.",
     bg: "bg-[#B8E8D2] dark:bg-[#285944] text-[#111111] dark:text-[#F5F2E8]",
   },
   {
     icon: Trash2,
-    title: "Delete Account Permanently",
+    title: "Delete account permanently",
     description:
-      "Full data ownership in Settings: permanently wipe your Firebase Auth account, local SQLite database, receipt photos, and preferences in one flow.",
+      "In More → Delete account permanently, delete your Firebase Auth account, optional Google Drive backup, scheduled reminders, local database, and receipts.",
     bg: "bg-[#FFB7B2] dark:bg-[#6B2D2A] text-[#111111] dark:text-[#F5F2E8]",
   },
 ];

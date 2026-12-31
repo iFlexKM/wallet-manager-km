@@ -220,7 +220,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                           style: TextStyle(
                             color: p.accent,
                             fontSize: 13,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),

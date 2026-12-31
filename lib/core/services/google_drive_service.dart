@@ -7,7 +7,7 @@ import 'package:googleapis/drive/v3.dart' as drive;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../constants/app_constants.dart';
-import '../database/app_database.dart';
+import 'backup_service.dart';
 
 /// Structured result returned by Google Sign-In and Drive backup/restore calls
 /// so the UI can surface exact failure reasons instead of silent booleans.
@@ -282,6 +282,7 @@ class GoogleDriveBackupService {
 
   Future<DriveOperationResult<DateTime>> uploadBackupToDrive() async {
     _lastError = null;
+    File? archiveFile;
     try {
       final apiRes = await _getDriveApiResult();
       if (!apiRes.success || apiRes.data == null) {
@@ -295,26 +296,20 @@ class GoogleDriveBackupService {
       }
       final driveApi = apiRes.data!;
 
-      final dbPath = await AppDatabase.instance.getDatabasePath();
-      final localFile = File(dbPath);
-      if (!await localFile.exists()) {
-        const msg = 'Local database file not found yet. Add an account or transaction first.';
-        _lastError = msg;
-        return DriveOperationResult.failure(code: 'NO_LOCAL_DB', message: msg);
-      }
+      archiveFile = await BackupService.instance.createBackupArchiveFile();
 
       final fileList = await driveApi.files.list(
         spaces: 'appDataFolder',
-        q: "name = '${AppConstants.googleDriveBackupFileName}' and trashed = false",
+        q: "name = '${AppConstants.googleDriveBackupArchiveFileName}' and trashed = false",
       );
 
       final now = DateTime.now();
-      final media = drive.Media(localFile.openRead(), await localFile.length());
+      final media = drive.Media(archiveFile.openRead(), await archiveFile.length());
 
       if (fileList.files != null && fileList.files!.isNotEmpty) {
         final existingFileId = fileList.files!.first.id!;
         final driveFile = drive.File()
-          ..description = 'Wallet Manager Backup ${now.toIso8601String()}';
+          ..description = 'Wallet Manager Backup Archive ${now.toIso8601String()}';
         await driveApi.files.update(
           driveFile,
           existingFileId,
@@ -322,9 +317,9 @@ class GoogleDriveBackupService {
         );
       } else {
         final driveFile = drive.File()
-          ..name = AppConstants.googleDriveBackupFileName
+          ..name = AppConstants.googleDriveBackupArchiveFileName
           ..parents = ['appDataFolder']
-          ..description = 'Wallet Manager Backup ${now.toIso8601String()}';
+          ..description = 'Wallet Manager Backup Archive ${now.toIso8601String()}';
 
         await driveApi.files.create(
           driveFile,
@@ -343,10 +338,105 @@ class GoogleDriveBackupService {
       }
       debugPrint('Google Drive Upload error: $e');
       return classified;
+    } finally {
+      if (archiveFile != null && await archiveFile.exists()) {
+        try {
+          await archiveFile.delete();
+        } catch (_) {}
+      }
     }
   }
 
-  Future<DriveOperationResult<bool>> restoreBackupFromDrive() async {
+  Future<DriveOperationResult<BackupRestoreResult>> restoreBackupFromDrive() async {
+    _lastError = null;
+    try {
+      final apiRes = await _getDriveApiResult();
+      if (!apiRes.success || apiRes.data == null) {
+        return apiRes.isCancelled
+            ? DriveOperationResult.cancelled()
+            : DriveOperationResult.failure(
+                code: apiRes.errorCode,
+                message: apiRes.errorMessage ?? 'Could not connect to Google Drive.',
+                detail: apiRes.errorDetail,
+              );
+      }
+      final driveApi = apiRes.data!;
+
+      // Prefer new archive backup (with receipts), fall back to legacy .sqlite
+      final archiveList = await driveApi.files.list(
+        spaces: 'appDataFolder',
+        q: "name = '${AppConstants.googleDriveBackupArchiveFileName}' and trashed = false",
+        orderBy: 'modifiedTime desc',
+      );
+
+      drive.File? targetFile =
+          (archiveList.files != null && archiveList.files!.isNotEmpty)
+              ? archiveList.files!.first
+              : null;
+      bool isLegacy = false;
+
+      if (targetFile == null) {
+        final legacyList = await driveApi.files.list(
+          spaces: 'appDataFolder',
+          q: "name = '${AppConstants.googleDriveBackupFileName}' and trashed = false",
+          orderBy: 'modifiedTime desc',
+        );
+        if (legacyList.files != null && legacyList.files!.isNotEmpty) {
+          targetFile = legacyList.files!.first;
+          isLegacy = true;
+        }
+      }
+
+      if (targetFile == null || targetFile.id == null) {
+        const msg =
+            'No Wallet Manager backup was found in this Google account\'s Drive AppData folder.';
+        _lastError = msg;
+        return DriveOperationResult.failure(code: 'NOT_FOUND', message: msg);
+      }
+
+      final drive.Media downloaded = await driveApi.files.get(
+        targetFile.id!,
+        downloadOptions: drive.DownloadOptions.fullMedia,
+      ) as drive.Media;
+
+      final tempDir = await Directory.systemTemp.createTemp('gdrive_restore_');
+      try {
+        final tempFileName = isLegacy ? 'incoming_backup.sqlite' : 'incoming_backup.wmbak';
+        final tempFile = File('${tempDir.path}/$tempFileName');
+
+        final sink = tempFile.openWrite();
+        await downloaded.stream.pipe(sink);
+        await sink.flush();
+        await sink.close();
+
+        final result = await BackupService.instance.restoreBackupFileSafely(tempFile);
+        return DriveOperationResult.ok(result);
+      } finally {
+        if (await tempDir.exists()) {
+          try {
+            await tempDir.delete(recursive: true);
+          } catch (_) {}
+        }
+      }
+    } on BackupValidationException catch (e) {
+      _lastError = e.message;
+      return DriveOperationResult.failure(
+        code: 'INVALID_BACKUP',
+        message: e.message,
+      );
+    } catch (e) {
+      final classified = classifyError<BackupRestoreResult>(e);
+      if (!classified.isCancelled) {
+        _lastError = classified.errorMessage;
+      }
+      debugPrint('Google Drive Restore error: $e');
+      return classified;
+    }
+  }
+
+  /// Deletes Wallet Manager backups (both `.wmbak` and legacy `.sqlite`) from
+  /// Google Drive `appDataFolder`. Returns the count of deleted files.
+  Future<DriveOperationResult<int>> deleteBackupFromDrive() async {
     _lastError = null;
     try {
       final apiRes = await _getDriveApiResult();
@@ -363,47 +453,26 @@ class GoogleDriveBackupService {
 
       final fileList = await driveApi.files.list(
         spaces: 'appDataFolder',
-        q: "name = '${AppConstants.googleDriveBackupFileName}' and trashed = false",
+        q: "(name = '${AppConstants.googleDriveBackupArchiveFileName}' or name = '${AppConstants.googleDriveBackupFileName}') and trashed = false",
+        $fields: 'files(id, name)',
       );
 
-      if (fileList.files == null || fileList.files!.isEmpty) {
-        const msg = 'No Wallet Manager backup was found in this Google account\'s Drive AppData folder.';
-        _lastError = msg;
-        return DriveOperationResult.failure(code: 'NOT_FOUND', message: msg);
+      final files = fileList.files ?? const [];
+      int deletedCount = 0;
+      for (final f in files) {
+        final id = f.id;
+        if (id == null) continue;
+        await driveApi.files.delete(id);
+        deletedCount++;
       }
 
-      final fileId = fileList.files!.first.id!;
-      final drive.Media downloaded = await driveApi.files.get(
-        fileId,
-        downloadOptions: drive.DownloadOptions.fullMedia,
-      ) as drive.Media;
-
-      final tempDir = await Directory.systemTemp.createTemp('gdrive_restore_');
-      try {
-        final tempFile = File('${tempDir.path}/incoming_backup.sqlite');
-
-        final List<int> dataStore = [];
-        await downloaded.stream.forEach((data) {
-          dataStore.addAll(data);
-        });
-
-        await tempFile.writeAsBytes(dataStore, flush: true);
-
-        await AppDatabase.instance.replaceDatabaseFileSafely(tempFile);
-        return DriveOperationResult.ok(true);
-      } finally {
-        if (await tempDir.exists()) {
-          try {
-            await tempDir.delete(recursive: true);
-          } catch (_) {}
-        }
-      }
+      return DriveOperationResult.ok(deletedCount);
     } catch (e) {
-      final classified = classifyError<bool>(e);
+      final classified = classifyError<int>(e);
       if (!classified.isCancelled) {
         _lastError = classified.errorMessage;
       }
-      debugPrint('Google Drive Restore error: $e');
+      debugPrint('Google Drive Delete error: $e');
       return classified;
     }
   }
@@ -416,7 +485,8 @@ class GoogleDriveBackupService {
 
       final fileList = await apiRes.data!.files.list(
         spaces: 'appDataFolder',
-        q: "name = '${AppConstants.googleDriveBackupFileName}' and trashed = false",
+        q: "(name = '${AppConstants.googleDriveBackupArchiveFileName}' or name = '${AppConstants.googleDriveBackupFileName}') and trashed = false",
+        orderBy: 'modifiedTime desc',
         $fields: 'files(id, name, modifiedTime)',
       );
 

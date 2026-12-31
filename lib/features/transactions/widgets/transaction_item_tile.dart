@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/neo_widgets.dart';
-import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatters.dart';
 import '../../../core/utils/icon_resolver.dart';
+import '../../../core/widgets/quiet_ledger_widgets.dart';
 import '../models/transaction_model.dart';
 
+/// Quiet Ledger hairline row for transactions. Uses sign/icon + color so
+/// transaction type is never conveyed by color alone.
 class TransactionItemTile extends StatelessWidget {
   final TransactionModel transaction;
   final String currencySymbol;
+  final bool hideAmount;
   final VoidCallback? onTap;
   final VoidCallback? onReceiptTap;
 
@@ -17,6 +19,7 @@ class TransactionItemTile extends StatelessWidget {
     super.key,
     required this.transaction,
     this.currencySymbol = '₹',
+    this.hideAmount = false,
     this.onTap,
     this.onReceiptTap,
   });
@@ -24,20 +27,10 @@ class TransactionItemTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final ink = NeoColors.inkFor(context);
     final tx = transaction;
     final isExpense = tx.type == TransactionType.expense;
     final isIncome = tx.type == TransactionType.income;
     final isTransfer = tx.type == TransactionType.transfer;
-
-    final Color amountColor = isIncome
-        ? p.income
-        : (isExpense ? p.textPrimary : p.transfer);
-    final Color chipBg = isIncome
-        ? NeoColors.cardFor(context, NeoColors.mint, NeoColors.darkMint)
-        : (isExpense
-            ? NeoColors.cardFor(context, NeoColors.coral, NeoColors.darkCoral)
-            : NeoColors.cardFor(context, NeoColors.lavender, NeoColors.darkLavender));
 
     final IconData iconData = isTransfer
         ? Icons.swap_horiz_rounded
@@ -46,9 +39,13 @@ class TransactionItemTile extends StatelessWidget {
             : IconResolver.resolve(
                 tx.categoryIconCodePoint,
                 fallback: isIncome
-                    ? Icons.arrow_downward_rounded
-                    : Icons.receipt_long_rounded,
+                    ? Icons.south_west_rounded
+                    : Icons.north_east_rounded,
               ));
+
+    final Color iconColor = isIncome
+        ? p.income
+        : (isTransfer ? p.transfer : p.textSecondary);
 
     final String title = isTransfer
         ? '${tx.accountName ?? 'Account'} → ${tx.toAccountName ?? 'Account'}'
@@ -56,7 +53,7 @@ class TransactionItemTile extends StatelessWidget {
             ? tx.note!.split('\n').first.trim()
             : (tx.categoryName ??
                 (tx.isModifiedBalanceAdjustment
-                    ? 'Balance Adjustment'
+                    ? 'Balance adjustment'
                     : tx.type.displayName)));
 
     final String subtitleCategory = isTransfer
@@ -65,42 +62,30 @@ class TransactionItemTile extends StatelessWidget {
             (tx.isModifiedBalanceAdjustment ? 'Adjustment' : tx.type.displayName));
     final String accountLabel = tx.accountName ?? 'Account';
     final String timeLabel = DateFormatters.formatTime(tx.dateTime);
-    final String amountPrefix = isIncome ? '+' : (isExpense ? '-' : '');
 
-    // Crisp 1.5px bordered row with zero hard shadow for clean scrolling
-    return Container(
-      decoration: BoxDecoration(
-        color: p.card,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: ink, width: 1.5),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(14),
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 56),
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
+              vertical: 12,
             ),
             child: Row(
               children: [
                 Container(
-                  width: 40,
-                  height: 40,
+                  width: 36,
+                  height: 36,
                   decoration: BoxDecoration(
-                    color: chipBg,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: ink, width: 1.5),
+                    color: p.surfaceSubtle,
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Icon(
-                    iconData,
-                    color: p.isDark ? p.textPrimary : NeoColors.inkBlack,
-                    size: 20,
-                  ),
+                  child: Icon(iconData, color: iconColor, size: 18),
                 ),
-                const SizedBox(width: AppSpacing.md),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -114,18 +99,22 @@ class TransactionItemTile extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.body(
                                 p.textPrimary,
-                                weight: FontWeight.w700,
+                                weight: FontWeight.w500,
                               ),
                             ),
                           ),
                           if (tx.hasReceipt) ...[
                             const SizedBox(width: AppSpacing.xs),
-                            GestureDetector(
+                            InkWell(
                               onTap: onReceiptTap,
-                              child: Icon(
-                                Icons.receipt_long_rounded,
-                                size: 14,
-                                color: p.textPrimary,
+                              borderRadius: BorderRadius.circular(6),
+                              child: Padding(
+                                padding: const EdgeInsets.all(2),
+                                child: Icon(
+                                  Icons.receipt_outlined,
+                                  size: 15,
+                                  color: p.accent,
+                                ),
                               ),
                             ),
                           ],
@@ -139,26 +128,35 @@ class TransactionItemTile extends StatelessWidget {
                           ],
                         ],
                       ),
-                      const SizedBox(height: AppSpacing.xs),
+                      const SizedBox(height: 2),
                       Text(
-                        '$subtitleCategory • $accountLabel • $timeLabel',
+                        '$subtitleCategory · $accountLabel · $timeLabel',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.caption(
-                          p.textSecondary,
-                          weight: FontWeight.w500,
-                        ),
+                        style: AppTypography.caption(p.textSecondary),
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                Text(
-                  '$amountPrefix${CurrencyFormatter.format(tx.amount, symbol: currencySymbol)}',
-                  style: AppTypography.body(
-                    amountColor,
-                    weight: FontWeight.w700,
-                    tabular: true,
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 128),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: LedgerAmountText(
+                      amount: tx.amount,
+                      symbol: currencySymbol,
+                      isIncome: isIncome,
+                      isExpense: isExpense,
+                      isTransfer: isTransfer,
+                      hidden: hideAmount,
+                      style: AppTypography.body(
+                        p.textPrimary,
+                        weight: FontWeight.w600,
+                        tabular: true,
+                      ),
+                    ),
                   ),
                 ),
               ],
