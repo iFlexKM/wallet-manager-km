@@ -92,7 +92,7 @@ class _ReceiptPreviewScreenState extends State<ReceiptPreviewScreen> {
                 style: TextStyle(
                   color: p.textPrimary,
                   fontSize: 16,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(height: 12),
@@ -208,7 +208,7 @@ class _ReceiptPreviewScreenState extends State<ReceiptPreviewScreen> {
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 17,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                         const SizedBox(height: 8),

@@ -124,7 +124,7 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                             style: TextStyle(
                               color: p.textPrimary,
                               fontSize: 16,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -160,7 +160,7 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                     style: TextStyle(
                       color: p.textPrimary,
                       fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   subtitle: Text(
@@ -190,7 +190,7 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                     style: TextStyle(
                       color: p.textPrimary,
                       fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   subtitle: Text(
@@ -216,7 +216,7 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                     style: TextStyle(
                       color: p.textPrimary,
                       fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   subtitle: Text(

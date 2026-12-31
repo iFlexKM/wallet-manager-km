@@ -84,7 +84,7 @@ class _ConfigurationScreenState extends ConsumerState<ConfigurationScreen> {
                     style: TextStyle(
                       color: p.textPrimary,
                       fontSize: 17,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -112,7 +112,7 @@ class _ConfigurationScreenState extends ConsumerState<ConfigurationScreen> {
                             style: TextStyle(
                               color: isActive ? p.accent : p.textPrimary,
                               fontSize: option.symbol.trim().length > 2 ? 12 : 18,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -200,7 +200,7 @@ class _ConfigurationScreenState extends ConsumerState<ConfigurationScreen> {
             style: TextStyle(
               color: p.textSecondary,
               fontSize: 12.5,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 8),
@@ -226,7 +226,7 @@ class _ConfigurationScreenState extends ConsumerState<ConfigurationScreen> {
                         style: TextStyle(
                           color: p.accent,
                           fontSize: activeSymbol.trim().length > 2 ? 12 : 18,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -263,7 +263,7 @@ class _ConfigurationScreenState extends ConsumerState<ConfigurationScreen> {
             style: TextStyle(
               color: p.textSecondary,
               fontSize: 12.5,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 8),
@@ -337,7 +337,7 @@ class _ConfigurationScreenState extends ConsumerState<ConfigurationScreen> {
                               style: TextStyle(
                                 color: p.accent,
                                 fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                                 fontFeatures: const [FontFeature.tabularFigures()],
                               ),
                             ),
@@ -356,7 +356,7 @@ class _ConfigurationScreenState extends ConsumerState<ConfigurationScreen> {
             style: TextStyle(
               color: p.textSecondary,
               fontSize: 12.5,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 8),
@@ -384,7 +384,7 @@ class _ConfigurationScreenState extends ConsumerState<ConfigurationScreen> {
                         style: TextStyle(
                           color: selected ? p.onAccent : p.textSecondary,
                           fontSize: 13,
-                          fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                          fontWeight: selected ? FontWeight.w600 : FontWeight.w600,
                         ),
                       ),
                     ),

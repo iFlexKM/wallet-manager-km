@@ -13,16 +13,16 @@ const faqs = [
     a: "All transactions, accounts, budgets, goals, udhaar entries, and receipt photos are stored locally in an on-device SQLite database. You can optionally back up to your personal Google Drive AppData vault.",
   },
   {
-    q: "How do Recurring Transactions and Daily Reminders work?",
-    a: "You can schedule weekly, monthly, or yearly recurring bills and EMIs in auto-log or reminder-only mode, and enable a daily 8:00 PM reminder notification in Settings.",
+    q: "How do recurring transactions and daily reminders work?",
+    a: "Schedule weekly, monthly, or yearly recurring bills and EMIs in auto-log or reminder-only mode. Monthly and yearly schedules keep their original start day (e.g. Jan 31 → Feb 28 → Mar 31), and auto-log runs safely on app start and resume without duplicates.",
   },
   {
-    q: "How do Offline Receipts and Monthly PDF Exports work?",
-    a: "Receipt photos are compressed and saved privately in your app's local documents folder. You can export any month's Income, Expense, Net Cash Flow, category breakdown, and transaction list as a clean PDF report.",
+    q: "How do backups and receipts work?",
+    a: "Receipt photos are stored privately inside the app folder and included in new .wmbak backup archives (both local and Google Drive AppData). Older .sqlite backups continue to restore, and invalid or newer-version backups are safely rejected.",
   },
   {
     q: "Can I permanently delete my account and data?",
-    a: "Yes. Under More / Settings → Delete Account Permanently, you can wipe your Firebase Auth account, local SQLite database, receipt images, and preferences—even in offline-only mode.",
+    a: "Yes. Open More → Delete account permanently, confirm whether to also delete your Google Drive backup, and type DELETE. Scheduled reminders, local data, receipts, and your Firebase Auth account (if signed in) are wiped, and the app tells you if Drive deletion fails.",
   },
 ];
 

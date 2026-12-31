@@ -53,18 +53,18 @@ export default function Hero() {
 
             {/* Headline */}
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.06] mb-6 text-[#111111] dark:text-[#F5F2E8]">
-              Pastel-Bento clarity for your{" "}
+              Quiet Ledger clarity for your{" "}
               <span className="inline-block bg-[#FFE55C] text-[#111111] px-3 py-0.5 rounded-xl border-2 border-[#111111] shadow-[3px_3px_0px_#111111]">
-                personal hisaab.
+                personal finance.
               </span>
             </h1>
 
             {/* Subheadline */}
             <p className="text-base sm:text-lg text-[#4B4B4B] dark:text-[#B8B4A8] leading-relaxed max-w-2xl mb-8 font-medium">
               An offline-first personal finance &amp; expense tracker for Android.
-              Track Total Balance, Income, Expenses, Udhaar &amp; Savings Goals
-              in a tactile Neo-Brutalist bento grid—with receipts, PDF export,
-              and private Google Drive AppData backup.
+              Track total balance, month flow, accounts, budgets, udhaar &amp;
+              savings goals—with receipts, PDF export, and optional Google Drive
+              AppData backup.
             </p>
 
             {/* Trust Badges Trio */}
@@ -72,8 +72,8 @@ export default function Hero() {
               <div className="neo-card bg-[#B8E8D2] text-[#111111] flex items-center gap-2.5 px-3.5 py-3 text-left">
                 <ShieldCheck className="w-5 h-5 flex-shrink-0" />
                 <div className="text-xs">
-                  <div className="font-extrabold">100% Private</div>
-                  <div className="text-[11px] font-medium opacity-80">Offline SQLite • No Ads</div>
+                  <div className="font-extrabold">Offline-first</div>
+                  <div className="text-[11px] font-medium opacity-80">Local SQLite · No Ads</div>
                 </div>
               </div>
 

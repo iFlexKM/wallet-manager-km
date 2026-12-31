@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
 
-/// Clean, flat, minimal 3-column Sikka-style editorial keypad.
-/// Long-press backspace (`⌫`) clears the entire amount.
+/// Clean hairline 3-column keypad with 48px+ touch targets.
+/// Long-press backspace clears the entire amount.
 class AmountCalculatorKeypad extends StatefulWidget {
   final String initialValue;
   final ValueChanged<String> onChanged;
@@ -39,7 +40,7 @@ class _AmountCalculatorKeypadState extends State<AmountCalculatorKeypad> {
   }
 
   void _onKeyPress(String key) {
-    HapticFeedback.lightImpact();
+    HapticFeedback.selectionClick();
     setState(() {
       if (key == '⌫') {
         if (_expression.isNotEmpty) {
@@ -55,6 +56,10 @@ class _AmountCalculatorKeypadState extends State<AmountCalculatorKeypad> {
         if (_expression == '0') {
           _expression = key;
         } else {
+          // Limit decimal places to 2 for clean currency entry
+          final dotIdx = _expression.indexOf('.');
+          if (dotIdx >= 0 && _expression.length - dotIdx > 2) return;
+          if (_expression.length >= 12) return;
           _expression += key;
         }
       }
@@ -76,19 +81,19 @@ class _AmountCalculatorKeypadState extends State<AmountCalculatorKeypad> {
     return Container(
       decoration: BoxDecoration(
         color: p.card,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: p.divider, width: 0.8),
+        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+        border: Border.all(color: p.border, width: 1),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           _buildRow(context, const ['1', '2', '3']),
-          Divider(height: 0.8, thickness: 0.8, color: p.divider),
+          Divider(height: 1, thickness: 1, color: p.divider),
           _buildRow(context, const ['4', '5', '6']),
-          Divider(height: 0.8, thickness: 0.8, color: p.divider),
+          Divider(height: 1, thickness: 1, color: p.divider),
           _buildRow(context, const ['7', '8', '9']),
-          Divider(height: 0.8, thickness: 0.8, color: p.divider),
+          Divider(height: 1, thickness: 1, color: p.divider),
           _buildRow(context, const ['.', '0', '⌫']),
         ],
       ),
@@ -101,7 +106,7 @@ class _AmountCalculatorKeypadState extends State<AmountCalculatorKeypad> {
       child: Row(
         children: [
           for (int i = 0; i < keys.length; i++) ...[
-            if (i > 0) VerticalDivider(width: 0.8, thickness: 0.8, color: p.divider),
+            if (i > 0) VerticalDivider(width: 1, thickness: 1, color: p.divider),
             Expanded(
               child: _KeypadCell(
                 label: keys[i],
@@ -137,24 +142,24 @@ class _KeypadCell extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         onLongPress: onLongPress,
-        splashColor: p.accentSoft,
-        highlightColor: p.surfaceSubtle,
         child: SizedBox(
-          height: 44,
+          height: 52,
           child: Center(
             child: isBackspace
-                ? Icon(
-                    Icons.backspace_outlined,
-                    size: 20,
-                    color: p.textSecondary,
+                ? Semantics(
+                    label: 'Backspace',
+                    child: Icon(
+                      Icons.backspace_outlined,
+                      size: 20,
+                      color: p.textSecondary,
+                    ),
                   )
                 : Text(
                     label,
-                    style: TextStyle(
-                      color: p.textPrimary,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w500,
-                      fontFeatures: const [FontFeature.tabularFigures()],
+                    style: AppTypography.title(
+                      p.textPrimary,
+                      weight: FontWeight.w500,
+                      tabular: true,
                     ),
                   ),
           ),

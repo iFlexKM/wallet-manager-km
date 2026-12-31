@@ -13,6 +13,7 @@ import 'core/services/notification_service.dart';
 import 'core/theme/app_theme.dart';
 import 'core/utils/currency_formatter.dart';
 import 'features/auth/services/firebase_auth_service.dart';
+import 'features/recurring/providers/recurring_provider.dart';
 import 'features/security/screens/passcode_lock_screen.dart';
 import 'features/security/screens/splash_screen.dart';
 
@@ -71,6 +72,17 @@ class _WalletManagerAppState extends ConsumerState<WalletManagerApp>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _processRecurringAutoLogs();
+    });
+  }
+
+  Future<void> _processRecurringAutoLogs() async {
+    try {
+      await ref.read(recurringProvider.notifier).processDueAutoLogs();
+    } catch (e) {
+      debugPrint('Recurring auto-log skipped: $e');
+    }
   }
 
   @override
@@ -83,9 +95,12 @@ class _WalletManagerAppState extends ConsumerState<WalletManagerApp>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused) {
       _wasPaused = true;
-    } else if (state == AppLifecycleState.resumed && _wasPaused) {
-      _wasPaused = false;
-      _lockIfRequired();
+    } else if (state == AppLifecycleState.resumed) {
+      _processRecurringAutoLogs();
+      if (_wasPaused) {
+        _wasPaused = false;
+        _lockIfRequired();
+      }
     }
   }
 

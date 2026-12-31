@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../providers/stats_provider.dart';
 
@@ -26,18 +27,19 @@ class InteractivePieChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     if (items.isEmpty || totalAmount <= 0) {
-      return Container(
-        height: 200,
-        alignment: Alignment.center,
-        child: Text(
-          'No data available for this period',
-          style: TextStyle(color: p.textSecondary, fontSize: 13),
+      return SizedBox(
+        height: 180,
+        child: Center(
+          child: Text(
+            'No data for this period',
+            style: AppTypography.caption(p.textSecondary),
+          ),
         ),
       );
     }
 
     return SizedBox(
-      height: 230,
+      height: 210,
       child: Stack(
         alignment: Alignment.center,
         children: [
@@ -55,71 +57,62 @@ class InteractivePieChart extends StatelessWidget {
                 },
               ),
               borderData: FlBorderData(show: false),
-              sectionsSpace: 3,
+              sectionsSpace: 2,
               centerSpaceRadius: 62,
               sections: List.generate(items.length, (i) {
                 final isTouched = i == touchedIndex;
                 final item = items[i];
-                final radius = isTouched ? 40.0 : 32.0;
-                final fontSize = isTouched ? 12.0 : 10.0;
-
+                final radius = isTouched ? 30.0 : 24.0;
                 return PieChartSectionData(
                   color: item.color,
                   value: item.amount,
-                  title: '${item.percentage.toStringAsFixed(0)}%',
+                  title: '',
                   radius: radius,
-                  titleStyle: TextStyle(
-                    fontSize: fontSize,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                    shadows: const [
-                      Shadow(color: Colors.black45, blurRadius: 4),
-                    ],
-                  ),
                 );
               }),
             ),
           ),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                touchedIndex >= 0 && touchedIndex < items.length
-                    ? items[touchedIndex].categoryName
-                    : centerTitle,
-                style: TextStyle(
-                  color: p.textSecondary,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 2),
-              Text(
-                CurrencyFormatter.format(
-                  touchedIndex >= 0 && touchedIndex < items.length
-                      ? items[touchedIndex].amount
-                      : totalAmount,
-                  symbol: currencySymbol,
-                ),
-                style: TextStyle(
-                  color: p.textPrimary,
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w800,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-              if (touchedIndex >= 0 && touchedIndex < items.length)
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 112),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
                 Text(
-                  '${items[touchedIndex].percentage.toStringAsFixed(1)}%',
-                  style: TextStyle(
-                    color: items[touchedIndex].color,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
+                  touchedIndex >= 0 && touchedIndex < items.length
+                      ? items[touchedIndex].categoryName
+                      : centerTitle,
+                  style: AppTypography.caption(p.textSecondary),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 2),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    CurrencyFormatter.format(
+                      touchedIndex >= 0 && touchedIndex < items.length
+                          ? items[touchedIndex].amount
+                          : totalAmount,
+                      symbol: currencySymbol,
+                    ),
+                    style: AppTypography.body(
+                      p.textPrimary,
+                      weight: FontWeight.w600,
+                      tabular: true,
+                    ),
                   ),
                 ),
-            ],
+                if (touchedIndex >= 0 && touchedIndex < items.length)
+                  Text(
+                    '${items[touchedIndex].percentage.toStringAsFixed(0)}%',
+                    style: AppTypography.caption(
+                      p.textSecondary,
+                      tabular: true,
+                    ),
+                  ),
+              ],
+            ),
           ),
         ],
       ),

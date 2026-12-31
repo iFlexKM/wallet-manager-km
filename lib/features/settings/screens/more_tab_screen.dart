@@ -13,11 +13,12 @@ import '../../../core/providers/theme_provider.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/services/csv_service.dart';
 import '../../../core/services/google_drive_service.dart';
+import '../../../core/services/notification_service.dart';
 import '../../../core/services/pdf_export_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/glass_widgets.dart';
 import '../../../core/utils/currency_formatter.dart';
+import '../../../core/widgets/quiet_ledger_widgets.dart';
 import '../../accounts/providers/account_provider.dart';
 import '../../accounts/screens/accounts_tab_screen.dart';
 import '../../auth/providers/firebase_auth_provider.dart';
@@ -68,19 +69,55 @@ class _MoreTabScreenState extends ConsumerState<MoreTabScreen> {
   Future<void> _startDeleteAccountFlow() async {
     final user = FirebaseAuthService.instance.currentUser;
     final hasFirebaseUser = user != null;
+    final hasDriveSession = GoogleDriveBackupService.instance.currentUser != null;
 
-    final confirmed = await _showDeleteConfirmDialog(hasFirebaseUser);
-    if (!confirmed || !mounted) return;
+    final choice = await _showDeleteConfirmDialog(
+      hasFirebaseUser,
+      hasDriveSession: hasDriveSession,
+    );
+    if (choice == null || !choice.confirmed || !mounted) return;
 
     setState(() => _isDeleting = true);
+    String? driveFailureMessage;
     try {
+      if (choice.deleteDriveBackup) {
+        var keepTrying = true;
+        while (keepTrying) {
+          final driveRes =
+              await GoogleDriveBackupService.instance.deleteBackupFromDrive();
+          if (driveRes.success) {
+            keepTrying = false;
+          } else {
+            driveFailureMessage = driveRes.errorMessage ??
+                'Could not delete the backup stored in your Google Drive.';
+            if (!mounted) return;
+            setState(() => _isDeleting = false);
+            final action = await _showDriveDeleteFailedDialog(driveFailureMessage);
+            if (action == _DriveDeleteFailAction.retry && mounted) {
+              setState(() => _isDeleting = true);
+              driveFailureMessage = null;
+              continue;
+            } else if (action == _DriveDeleteFailAction.continueAnyway &&
+                mounted) {
+              setState(() => _isDeleting = true);
+              keepTrying = false;
+            } else {
+              return;
+            }
+          }
+        }
+      }
+
       if (hasFirebaseUser) {
-        var result = await ref.read(authControllerProvider.notifier).deleteFirebaseAccount();
+        var result =
+            await ref.read(authControllerProvider.notifier).deleteFirebaseAccount();
         if (!result.success && result.errorCode == 'requires-recent-login') {
           if (!mounted) return;
           final reauthed = await _promptReauthentication();
           if (!reauthed || !mounted) return;
-          result = await ref.read(authControllerProvider.notifier).deleteFirebaseAccount();
+          result = await ref
+              .read(authControllerProvider.notifier)
+              .deleteFirebaseAccount();
         }
         if (!result.success) {
           if (mounted) {
@@ -88,8 +125,10 @@ class _MoreTabScreenState extends ConsumerState<MoreTabScreen> {
               ..clearSnackBars()
               ..showSnackBar(
                 SnackBar(
-                  duration: const Duration(seconds: 3),
-                  content: Text(result.errorMessage ?? 'Could not delete Firebase account.'),
+                  duration: const Duration(seconds: 4),
+                  content: Text(
+                    result.errorMessage ?? 'Could not delete Firebase account.',
+                  ),
                 ),
               );
           }
@@ -101,31 +140,81 @@ class _MoreTabScreenState extends ConsumerState<MoreTabScreen> {
 
       if (!mounted) return;
       HapticFeedback.mediumImpact();
-      Navigator.of(context).pushAndRemoveUntil(
+      final navigator = Navigator.of(context);
+      final messenger = ScaffoldMessenger.maybeOf(context);
+      navigator.pushAndRemoveUntil(
         MaterialPageRoute(builder: (_) => const SignInScreen()),
         (route) => false,
       );
+      if (driveFailureMessage != null) {
+        messenger
+          ?..clearSnackBars()
+          ..showSnackBar(
+            SnackBar(
+              duration: const Duration(seconds: 6),
+              content: Text(
+                'Account and local data deleted, but Google Drive backup could not be removed: $driveFailureMessage',
+              ),
+            ),
+          );
+      }
     } finally {
       if (mounted) setState(() => _isDeleting = false);
     }
   }
 
-  Future<bool> _showDeleteConfirmDialog(bool hasFirebaseUser) async {
+  Future<_DriveDeleteFailAction?> _showDriveDeleteFailedDialog(
+    String errorMessage,
+  ) {
+    return showDialog<_DriveDeleteFailAction>(
+      context: context,
+      builder: (ctx) {
+        final p = ctx.palette;
+        return AlertDialog(
+          title: const Text('Drive backup not deleted'),
+          content: Text(
+            'Could not remove your backup from Google Drive:\n\n$errorMessage\n\nYou can retry, cancel deletion, or continue deleting your account and local data anyway.',
+            style: AppTypography.caption(p.textSecondary),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, _DriveDeleteFailAction.cancel),
+              child: Text('Cancel', style: TextStyle(color: p.textSecondary)),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, _DriveDeleteFailAction.retry),
+              child: const Text('Retry'),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: p.expense,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () =>
+                  Navigator.pop(ctx, _DriveDeleteFailAction.continueAnyway),
+              child: const Text('Continue anyway'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<_DeleteConfirmChoice?> _showDeleteConfirmDialog(
+    bool hasFirebaseUser, {
+    required bool hasDriveSession,
+  }) async {
     final confirmCtrl = TextEditingController();
-    final result = await showDialog<bool>(
+    bool deleteDriveBackup = hasDriveSession;
+
+    final result = await showDialog<_DeleteConfirmChoice>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) {
           final p = ctx.palette;
           final canDelete = confirmCtrl.text.trim().toUpperCase() == 'DELETE';
           return AlertDialog(
-            title: Row(
-              children: [
-                Icon(Icons.warning_amber_rounded, color: p.expense, size: 22),
-                const SizedBox(width: 8),
-                const Expanded(child: Text('Delete Account Permanently?')),
-              ],
-            ),
+            title: const Text('Delete account permanently?'),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -133,22 +222,42 @@ class _MoreTabScreenState extends ConsumerState<MoreTabScreen> {
                 children: [
                   Text(
                     hasFirebaseUser
-                        ? 'This action cannot be undone. It will permanently delete:'
-                        : 'You are in offline mode. This action cannot be undone and will permanently wipe:',
-                    style: TextStyle(color: p.textSecondary, fontSize: 13),
+                        ? 'This cannot be undone. It deletes:'
+                        : 'You are offline. This cannot be undone. It deletes:',
+                    style: AppTypography.caption(p.textSecondary),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpacing.sm),
                   if (hasFirebaseUser)
-                    _BulletLine(text: 'Your Firebase authentication account'),
-                  const _BulletLine(text: 'All local SQLite transactions, accounts, budgets, goals & Udhaar'),
-                  const _BulletLine(text: 'All attached offline receipt photos'),
-                  const _BulletLine(text: 'Passcode lock, preferences & Google Drive session'),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Note: Any backup previously uploaded to your personal Google Drive AppData remains in your Drive until you remove app data there.',
-                    style: TextStyle(color: p.textMuted, fontSize: 11.5, height: 1.4),
+                    const _BulletLine(text: 'Your Firebase sign-in account'),
+                  const _BulletLine(
+                    text: 'Local transactions, accounts, budgets, goals and udhaar',
                   ),
-                  const SizedBox(height: 14),
+                  const _BulletLine(text: 'Attached receipt photos'),
+                  const _BulletLine(
+                    text: 'Scheduled reminders, passcode lock and settings',
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    value: deleteDriveBackup,
+                    onChanged: (v) =>
+                        setDialogState(() => deleteDriveBackup = v ?? false),
+                    title: Text(
+                      'Also delete Google Drive backup',
+                      style: AppTypography.caption(
+                        p.textPrimary,
+                        weight: FontWeight.w500,
+                      ),
+                    ),
+                    subtitle: Text(
+                      hasDriveSession
+                          ? 'Removes backups from your Google Drive appDataFolder.'
+                          : 'Signs in to Google to find and remove any saved backup.',
+                      style: AppTypography.caption(p.textSecondary),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
                   TextField(
                     controller: confirmCtrl,
                     autofocus: true,
@@ -164,7 +273,7 @@ class _MoreTabScreenState extends ConsumerState<MoreTabScreen> {
             ),
             actions: [
               TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
+                onPressed: () => Navigator.pop(ctx),
                 child: Text('Cancel', style: TextStyle(color: p.textSecondary)),
               ),
               FilledButton(
@@ -172,11 +281,16 @@ class _MoreTabScreenState extends ConsumerState<MoreTabScreen> {
                   backgroundColor: p.expense,
                   foregroundColor: Colors.white,
                 ),
-                onPressed: canDelete ? () => Navigator.pop(ctx, true) : null,
-                child: const Text(
-                  'Delete Permanently',
-                  style: TextStyle(fontWeight: FontWeight.w700),
-                ),
+                onPressed: canDelete
+                    ? () => Navigator.pop(
+                          ctx,
+                          _DeleteConfirmChoice(
+                            confirmed: true,
+                            deleteDriveBackup: deleteDriveBackup,
+                          ),
+                        )
+                    : null,
+                child: const Text('Delete permanently'),
               ),
             ],
           );
@@ -184,7 +298,7 @@ class _MoreTabScreenState extends ConsumerState<MoreTabScreen> {
       ),
     );
     confirmCtrl.dispose();
-    return result == true;
+    return result;
   }
 
   Future<bool> _promptReauthentication() async {
@@ -213,16 +327,16 @@ class _MoreTabScreenState extends ConsumerState<MoreTabScreen> {
         builder: (ctx, setDialogState) {
           final p = ctx.palette;
           return AlertDialog(
-            title: const Text('Confirm Your Password'),
+            title: const Text('Confirm your password'),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'For security, please re-enter your password to delete your account.',
-                  style: TextStyle(color: p.textSecondary, fontSize: 13),
+                  'Re-enter your password to delete your account.',
+                  style: AppTypography.caption(p.textSecondary),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.md),
                 TextField(
                   controller: passCtrl,
                   obscureText: true,
@@ -262,7 +376,7 @@ class _MoreTabScreenState extends ConsumerState<MoreTabScreen> {
                           });
                         }
                       },
-                child: const Text('Verify & Delete'),
+                child: const Text('Verify and delete'),
               ),
             ],
           );
@@ -274,6 +388,7 @@ class _MoreTabScreenState extends ConsumerState<MoreTabScreen> {
   }
 
   Future<void> _wipeAllLocalState() async {
+    await NotificationService.instance.cancelAllNotifications();
     await GoogleDriveBackupService.instance.signOut();
     await FirebaseAuthService.instance.signOut();
     await AuthService.instance.clearAll();
@@ -283,7 +398,6 @@ class _MoreTabScreenState extends ConsumerState<MoreTabScreen> {
     await prefs.clear();
     CurrencyFormatter.defaultSymbol = '₹';
 
-    // Re-initialize fresh database and reload Riverpod providers cleanly
     await AppDatabase.instance.database;
     await ref.read(accountsProvider.notifier).loadAccounts();
     await ref.read(transactionsProvider.notifier).loadTransactions();
@@ -297,145 +411,90 @@ class _MoreTabScreenState extends ConsumerState<MoreTabScreen> {
     final p = context.palette;
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.transparent,
-      builder: (sheetCtx) => Container(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-        decoration: BoxDecoration(
-          color: p.card,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-          border: Border.all(color: p.border),
-        ),
-        child: SafeArea(
-          top: false,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: p.border,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
-              const SizedBox(height: 16),
-              ListTile(
-                leading: _LeadingIconPill(icon: Icons.picture_as_pdf_rounded, color: p.accent),
-                title: Text(
-                  'Export Monthly PDF Summary',
-                  style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.w600),
-                ),
-                subtitle: Text(
-                  'Income, expense, net cash flow, category table & transactions',
-                  style: TextStyle(color: p.textSecondary, fontSize: 12),
-                ),
-                onTap: () async {
-                  Navigator.pop(sheetCtx);
-                  try {
-                    final now = DateTime.now();
-                    await PdfExportService.instance.exportAndShareMonthlyPdf(
-                      year: now.year,
-                      month: now.month,
-                      currencySymbol: ref.read(currencySymbolProvider),
+      builder: (sheetCtx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: AppSpacing.sm),
+            ListTile(
+              leading: Icon(Icons.picture_as_pdf_outlined, color: p.accent),
+              title: const Text('Export monthly PDF summary'),
+              subtitle: const Text('Income, expense, categories and transactions'),
+              onTap: () async {
+                Navigator.pop(sheetCtx);
+                try {
+                  final now = DateTime.now();
+                  await PdfExportService.instance.exportAndShareMonthlyPdf(
+                    year: now.year,
+                    month: now.month,
+                    currencySymbol: ref.read(currencySymbolProvider),
+                  );
+                } catch (e) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Could not export PDF: $e')),
                     );
-                  } catch (e) {
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context)
-                        ..clearSnackBars()
-                        ..showSnackBar(
-                          SnackBar(
-                            duration: const Duration(seconds: 2),
-                            content: Text('Failed to export PDF: $e'),
-                          ),
-                        );
-                    }
                   }
-                },
-              ),
-              Divider(color: p.divider),
-              ListTile(
-                leading: _LeadingIconPill(icon: Icons.share_rounded, color: p.income),
-                title: Text(
-                  'Export & Share CSV Ledger',
-                  style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.w600),
-                ),
-                subtitle: Text(
-                  'Compatible with Excel and Google Sheets (preserves IDs & accounts)',
-                  style: TextStyle(color: p.textSecondary, fontSize: 12),
-                ),
-                onTap: () async {
-                  Navigator.pop(sheetCtx);
-                  try {
-                    await CsvService.instance.shareCsvExport();
-                  } catch (e) {
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context)
-                        ..clearSnackBars()
-                        ..showSnackBar(
-                          SnackBar(
-                            duration: const Duration(seconds: 2),
-                            content: Text('Failed to export CSV: $e'),
-                          ),
-                        );
-                    }
-                  }
-                },
-              ),
-              Divider(color: p.divider),
-              ListTile(
-                leading: _LeadingIconPill(icon: Icons.file_upload_rounded, color: p.expense),
-                title: Text(
-                  'Import Transactions from CSV',
-                  style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.w600),
-                ),
-                subtitle: Text(
-                  'Maps accounts, categories & transfers with duplicate protection',
-                  style: TextStyle(color: p.textSecondary, fontSize: 12),
-                ),
-                onTap: () async {
-                  Navigator.pop(sheetCtx);
-                  try {
-                    final result = await FilePicker.platform.pickFiles(
-                      type: FileType.custom,
-                      allowedExtensions: ['csv'],
+                }
+              },
+            ),
+            Divider(color: p.divider, indent: 56),
+            ListTile(
+              leading: Icon(Icons.file_download_outlined, color: p.income),
+              title: const Text('Export CSV ledger'),
+              subtitle: const Text('Opens in Excel or Google Sheets'),
+              onTap: () async {
+                Navigator.pop(sheetCtx);
+                try {
+                  await CsvService.instance.shareCsvExport();
+                } catch (e) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Could not export CSV: $e')),
                     );
-                    if (result != null && result.files.single.path != null) {
-                      final file = File(result.files.single.path!);
-                      final csvText = await file.readAsString();
-                      final importResult =
-                          await CsvService.instance.importTransactionsFromCsv(csvText);
-                      ref.read(transactionsProvider.notifier).loadTransactions();
-                      ref.read(accountsProvider.notifier).loadAccounts();
-                      if (context.mounted) {
-                        final msg = importResult.skipped > 0
-                            ? 'Imported ${importResult.imported} row(s), skipped ${importResult.skipped} duplicate(s).'
-                            : 'Imported ${importResult.imported} transaction(s).';
-                        ScaffoldMessenger.of(context)
-                          ..clearSnackBars()
-                          ..showSnackBar(
-                            SnackBar(
-                              duration: const Duration(seconds: 2),
-                              content: Text(msg),
-                            ),
-                          );
-                      }
-                    }
-                  } catch (e) {
+                  }
+                }
+              },
+            ),
+            Divider(color: p.divider, indent: 56),
+            ListTile(
+              leading: Icon(Icons.file_upload_outlined, color: p.textSecondary),
+              title: const Text('Import CSV ledger'),
+              subtitle: const Text('Preserves transaction IDs and accounts'),
+              onTap: () async {
+                Navigator.pop(sheetCtx);
+                try {
+                  final result = await FilePicker.platform.pickFiles(
+                    type: FileType.custom,
+                    allowedExtensions: ['csv'],
+                  );
+                  if (result != null && result.files.single.path != null) {
+                    final file = File(result.files.single.path!);
+                    final csvText = await file.readAsString();
+                    final importResult = await CsvService.instance
+                        .importTransactionsFromCsv(csvText);
+                    ref.read(transactionsProvider.notifier).loadTransactions();
+                    ref.read(accountsProvider.notifier).loadAccounts();
                     if (context.mounted) {
-                      ScaffoldMessenger.of(context)
-                        ..clearSnackBars()
-                        ..showSnackBar(
-                          SnackBar(
-                            duration: const Duration(seconds: 2),
-                            content: Text('Failed to import CSV: $e'),
-                          ),
-                        );
+                      final msg = importResult.skipped > 0
+                          ? 'Imported ${importResult.imported}, skipped ${importResult.skipped} duplicate(s).'
+                          : 'Imported ${importResult.imported} transaction(s).';
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(msg)),
+                      );
                     }
                   }
-                },
-              ),
-            ],
-          ),
+                } catch (e) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Could not import CSV: $e')),
+                    );
+                  }
+                }
+              },
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
         ),
       ),
     );
@@ -446,59 +505,37 @@ class _MoreTabScreenState extends ConsumerState<MoreTabScreen> {
     const options = ['₹', '\$', '€', '£', '¥', 'AED '];
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.transparent,
-      builder: (sheetCtx) => Container(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-        decoration: BoxDecoration(
-          color: p.card,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-          border: Border.all(color: p.border),
-        ),
-        child: SafeArea(
-          top: false,
+      builder: (sheetCtx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.side),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: p.border,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Currency Symbol',
-                style: TextStyle(
-                  color: p.textPrimary,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 12),
+              Text('Currency symbol', style: AppTypography.title(p.textPrimary)),
+              const SizedBox(height: AppSpacing.md),
               Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
                 children: options.map((sym) {
                   final selected = sym == current;
                   return ChoiceChip(
                     label: Text(
                       sym.trim(),
-                      style: TextStyle(
-                        color: selected ? p.onAccent : p.textPrimary,
-                        fontWeight: FontWeight.w700,
+                      style: AppTypography.body(
+                        selected ? p.onAccent : p.textPrimary,
+                        weight: FontWeight.w500,
                       ),
                     ),
                     selected: selected,
+                    showCheckmark: false,
                     selectedColor: p.accent,
                     backgroundColor: p.surfaceSubtle,
                     side: BorderSide(color: selected ? p.accent : p.border),
                     onSelected: (_) async {
-                      await ref.read(currencySymbolProvider.notifier).setSymbol(sym);
+                      await ref
+                          .read(currencySymbolProvider.notifier)
+                          .setSymbol(sym);
                       if (sheetCtx.mounted) Navigator.pop(sheetCtx);
                     },
                   );
@@ -526,29 +563,29 @@ class _MoreTabScreenState extends ConsumerState<MoreTabScreen> {
           children: [
             ListView(
               padding: const EdgeInsets.fromLTRB(
-                AppSpacing.md,
+                AppSpacing.side,
                 AppSpacing.sm,
-                AppSpacing.md,
+                AppSpacing.side,
                 AppSpacing.xl,
               ),
               children: [
-                Text(
-                  'More',
-                  style: AppTypography.title(p.textPrimary),
-                ),
+                Text('More', style: AppTypography.title(p.textPrimary)),
                 const SizedBox(height: AppSpacing.md),
 
-                // Firebase Account Card
-                GlassCard(
+                // Account card
+                LedgerCard(
                   padding: const EdgeInsets.all(AppSpacing.md),
                   child: Row(
                     children: [
                       CircleAvatar(
-                        radius: 22,
-                        backgroundColor: p.accentSoft,
+                        radius: 20,
+                        backgroundColor: p.surfaceSubtle,
                         child: Icon(
-                          authUser != null ? Icons.person_rounded : Icons.person_outline_rounded,
-                          color: p.accent,
+                          authUser != null
+                              ? Icons.person_outline_rounded
+                              : Icons.person_off_outlined,
+                          size: 20,
+                          color: p.textSecondary,
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -560,19 +597,18 @@ class _MoreTabScreenState extends ConsumerState<MoreTabScreen> {
                               authUser != null
                                   ? (authUser.displayName?.isNotEmpty == true
                                       ? authUser.displayName!
-                                      : (authUser.email ?? 'Signed In'))
-                                  : 'Offline Mode',
-                              style: TextStyle(
-                                color: p.textPrimary,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
+                                      : (authUser.email ?? 'Signed in'))
+                                  : 'Offline mode',
+                              style: AppTypography.body(
+                                p.textPrimary,
+                                weight: FontWeight.w500,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                             Text(
-                              authUser?.email ?? 'All data stored locally on device',
-                              style: TextStyle(color: p.textSecondary, fontSize: 12),
+                              authUser?.email ?? 'Data stored on this device',
+                              style: AppTypography.caption(p.textSecondary),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -582,85 +618,69 @@ class _MoreTabScreenState extends ConsumerState<MoreTabScreen> {
                       TextButton(
                         onPressed: () async {
                           if (authUser != null) {
-                            await ref.read(authControllerProvider.notifier).signOut();
+                            await ref
+                                .read(authControllerProvider.notifier)
+                                .signOut();
                           } else {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (_) => const SignInScreen(returnToCaller: true),
+                                builder: (_) =>
+                                    const SignInScreen(returnToCaller: true),
                               ),
                             );
                           }
                         },
                         child: Text(
-                          authUser != null ? 'Sign Out' : 'Sign In',
+                          authUser != null ? 'Sign out' : 'Sign in',
                           style: TextStyle(
                             color: authUser != null ? p.expense : p.accent,
-                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
                     ],
                   ),
                 ),
+                const SizedBox(height: AppSpacing.lg),
 
-                const SizedBox(height: 16),
-
-                // Appearance selector (System / Light / Dark)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-                  child: Text(
-                    'APPEARANCE',
-                    style: TextStyle(
-                      color: p.textSecondary,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.7,
-                    ),
+                // Appearance
+                const LedgerSectionHeader(title: 'Appearance'),
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: p.surfaceSubtle,
+                    borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+                    border: Border.all(color: p.border),
                   ),
-                ),
-                GlassCard(
-                  padding: const EdgeInsets.all(6),
                   child: Row(
                     children: AppThemePreference.values.map((pref) {
                       final selected = themePref == pref;
-                      final icon = switch (pref) {
-                        AppThemePreference.system => Icons.brightness_auto_rounded,
-                        AppThemePreference.light => Icons.light_mode_rounded,
-                        AppThemePreference.dark => Icons.dark_mode_rounded,
-                      };
                       return Expanded(
-                        child: GestureDetector(
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(9),
                           onTap: () {
                             HapticFeedback.selectionClick();
-                            ref.read(themeModeProvider.notifier).setPreference(pref);
+                            ref
+                                .read(themeModeProvider.notifier)
+                                .setPreference(pref);
                           },
                           child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 180),
-                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            duration: AppSpacing.motionDuration,
+                            constraints: const BoxConstraints(minHeight: 40),
+                            alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              color: selected ? p.accent : Colors.transparent,
-                              borderRadius: BorderRadius.circular(14),
+                              color: selected ? p.card : Colors.transparent,
+                              borderRadius: BorderRadius.circular(9),
+                              border:
+                                  selected ? Border.all(color: p.border) : null,
                             ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  icon,
-                                  size: 16,
-                                  color: selected ? p.onAccent : p.textSecondary,
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  pref.label,
-                                  style: TextStyle(
-                                    color: selected ? p.onAccent : p.textSecondary,
-                                    fontSize: 12.5,
-                                    fontWeight:
-                                        selected ? FontWeight.w700 : FontWeight.w600,
-                                  ),
-                                ),
-                              ],
+                            child: Text(
+                              pref.label,
+                              style: AppTypography.caption(
+                                selected ? p.textPrimary : p.textSecondary,
+                                weight:
+                                    selected ? FontWeight.w600 : FontWeight.w400,
+                              ),
                             ),
                           ),
                         ),
@@ -668,251 +688,234 @@ class _MoreTabScreenState extends ConsumerState<MoreTabScreen> {
                     }).toList(),
                   ),
                 ),
+                const SizedBox(height: AppSpacing.lg),
 
-                const SizedBox(height: 16),
-
-                // Plan & Track
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-                  child: Text(
-                    'PLAN & TRACK',
-                    style: TextStyle(
-                      color: p.textSecondary,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.7,
-                    ),
-                  ),
-                ),
-                GlassCard(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
+                // Plan & track
+                const LedgerSectionHeader(title: 'Plan and track'),
+                LedgerCard(
                   child: Column(
                     children: [
                       _SettingsRow(
-                        icon: Icons.event_repeat_rounded,
-                        color: p.accent,
-                        title: 'Recurring & EMIs',
-                        subtitle: 'Bills, subscriptions & auto-log reminders',
+                        icon: Icons.event_repeat_outlined,
+                        title: 'Recurring and EMIs',
+                        subtitle: 'Bills, subscriptions and reminders',
                         onTap: () => Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => const RecurringScreen()),
+                          MaterialPageRoute(
+                            builder: (_) => const RecurringScreen(),
+                          ),
                         ),
                       ),
-                      Divider(color: p.divider, indent: 62, endIndent: 12),
+                      Divider(color: p.divider, indent: 56),
                       _SettingsRow(
-                        icon: Icons.savings_rounded,
-                        color: p.income,
-                        title: 'Savings Goals',
-                        subtitle: 'Track targets & contributions offline',
+                        icon: Icons.savings_outlined,
+                        title: 'Savings goals',
+                        subtitle: 'Targets and contributions',
                         onTap: () => Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => const SavingsGoalsScreen()),
+                          MaterialPageRoute(
+                            builder: (_) => const SavingsGoalsScreen(),
+                          ),
                         ),
                       ),
-                      Divider(color: p.divider, indent: 62, endIndent: 12),
+                      Divider(color: p.divider, indent: 56),
                       _SettingsRow(
                         icon: Icons.handshake_outlined,
-                        color: p.transfer,
-                        title: 'Udhaar Tracker',
-                        subtitle: 'Lent & borrowed money with one-tap settle',
+                        title: 'Udhaar tracker',
+                        subtitle: 'Money lent and borrowed',
                         onTap: () => Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => const UdhaarScreen()),
+                          MaterialPageRoute(
+                            builder: (_) => const UdhaarScreen(),
+                          ),
                         ),
                       ),
-                      Divider(color: p.divider, indent: 62, endIndent: 12),
+                      Divider(color: p.divider, indent: 56),
                       _SettingsRow(
                         icon: Icons.account_balance_wallet_outlined,
-                        color: const Color(0xFF0EA5E9),
-                        title: 'Accounts & Balance Sheet',
-                        subtitle: 'Cash, banks, cards & net worth',
+                        title: 'Accounts',
+                        subtitle: 'Cash, banks, cards and investments',
                         onTap: () => Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => const AccountsTabScreen()),
+                          MaterialPageRoute(
+                            builder: (_) => const AccountsTabScreen(),
+                          ),
                         ),
                       ),
-                      Divider(color: p.divider, indent: 62, endIndent: 12),
+                      Divider(color: p.divider, indent: 56),
                       _SettingsRow(
-                        icon: Icons.track_changes_rounded,
-                        color: p.expense,
-                        title: 'Monthly Budgets',
-                        subtitle: 'Category spending limits & alerts',
+                        icon: Icons.track_changes_outlined,
+                        title: 'Monthly budgets',
+                        subtitle: 'Category spending limits',
                         onTap: () => Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => const BudgetsScreen()),
+                          MaterialPageRoute(
+                            builder: (_) => const BudgetsScreen(),
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
+                const SizedBox(height: AppSpacing.lg),
 
-                const SizedBox(height: 16),
-
-                // Settings & Data
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-                  child: Text(
-                    'SETTINGS & DATA',
-                    style: TextStyle(
-                      color: p.textSecondary,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.7,
-                    ),
-                  ),
-                ),
-                GlassCard(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
+                // Settings & data
+                const LedgerSectionHeader(title: 'Settings and data'),
+                LedgerCard(
                   child: Column(
                     children: [
                       _SettingsRow(
-                        icon: Icons.currency_exchange_rounded,
-                        color: p.accent,
-                        title: 'Currency Symbol',
+                        icon: Icons.currency_exchange_outlined,
+                        title: 'Currency symbol',
                         subtitle: 'Current: ${symbol.trim()}',
                         onTap: () => _showCurrencyPicker(context, symbol),
                       ),
-                      Divider(color: p.divider, indent: 62, endIndent: 12),
+                      Divider(color: p.divider, indent: 56),
                       _SettingsRow(
                         icon: Icons.tune_rounded,
-                        color: const Color(0xFF64748B),
                         title: 'Configuration',
-                        subtitle: 'Currency, theme & daily evening reminder',
+                        subtitle: 'Currency, theme and daily reminder',
                         onTap: () => Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => const ConfigurationScreen()),
+                          MaterialPageRoute(
+                            builder: (_) => const ConfigurationScreen(),
+                          ),
                         ),
                       ),
-                      Divider(color: p.divider, indent: 62, endIndent: 12),
+                      Divider(color: p.divider, indent: 56),
                       _SettingsRow(
                         icon: Icons.lock_outline_rounded,
-                        color: p.expense,
-                        title: 'Passcode & Lock',
-                        subtitle: 'PIN & biometric protection',
+                        title: 'Passcode and lock',
+                        subtitle: 'PIN and biometric unlock',
                         onTap: () => Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => const SecuritySettingsScreen()),
+                          MaterialPageRoute(
+                            builder: (_) => const SecuritySettingsScreen(),
+                          ),
                         ),
                       ),
-                      Divider(color: p.divider, indent: 62, endIndent: 12),
+                      Divider(color: p.divider, indent: 56),
                       _SettingsRow(
                         icon: Icons.cloud_upload_outlined,
-                        color: const Color(0xFF0EA5E9),
-                        title: 'Backup & Sync',
-                        subtitle: 'Google Drive AppData backup & restore',
+                        title: 'Backup and sync',
+                        subtitle: 'Google Drive and local backup',
                         onTap: () => Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => const BackupSyncScreen()),
+                          MaterialPageRoute(
+                            builder: (_) => const BackupSyncScreen(),
+                          ),
                         ),
                       ),
-                      Divider(color: p.divider, indent: 62, endIndent: 12),
+                      Divider(color: p.divider, indent: 56),
                       _SettingsRow(
                         icon: Icons.summarize_outlined,
-                        color: p.income,
-                        title: 'Reports & CSV',
-                        subtitle: 'Export monthly PDF, or export/import CSV',
+                        title: 'Reports and CSV',
+                        subtitle: 'PDF summary and CSV export/import',
                         onTap: () => _handleCsvExportImport(context),
                       ),
                     ],
                   ),
                 ),
+                const SizedBox(height: AppSpacing.lg),
 
-                const SizedBox(height: 16),
-
-                // Support & About
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-                  child: Text(
-                    'SUPPORT & ABOUT',
-                    style: TextStyle(
-                      color: p.textSecondary,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.7,
-                    ),
-                  ),
-                ),
-                GlassCard(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
+                // Support & about
+                const LedgerSectionHeader(title: 'Support and about'),
+                LedgerCard(
                   child: Column(
                     children: [
                       _SettingsRow(
                         icon: Icons.help_outline_rounded,
-                        color: p.accent,
-                        title: 'Help & FAQ',
-                        subtitle: 'Offline storage, backups, reminders & PDF guide',
+                        title: 'Help and FAQ',
+                        subtitle: 'Storage, backups, reminders and PDF',
                         onTap: () => Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => const HelpFaqScreen()),
+                          MaterialPageRoute(
+                            builder: (_) => const HelpFaqScreen(),
+                          ),
                         ),
                       ),
-                      Divider(color: p.divider, indent: 62, endIndent: 12),
+                      Divider(color: p.divider, indent: 56),
                       _SettingsRow(
                         icon: Icons.mail_outline_rounded,
-                        color: const Color(0xFF0EA5E9),
-                        title: 'Contact Us',
-                        subtitle: 'Email support, bug reports & links',
+                        title: 'Contact us',
+                        subtitle: 'Support email and bug reports',
                         onTap: () => Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => const ContactUsScreen()),
+                          MaterialPageRoute(
+                            builder: (_) => const ContactUsScreen(),
+                          ),
                         ),
                       ),
-                      Divider(color: p.divider, indent: 62, endIndent: 12),
+                      Divider(color: p.divider, indent: 56),
                       _SettingsRow(
                         icon: Icons.info_outline_rounded,
-                        color: p.textSecondary,
-                        title: 'About App',
-                        subtitle: 'Version $_versionLabel • Check for updates',
+                        title: 'About',
+                        subtitle: 'Version $_versionLabel',
                         onTap: () => Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => const AboutScreen()),
+                          MaterialPageRoute(
+                            builder: (_) => const AboutScreen(),
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
+                const SizedBox(height: AppSpacing.lg),
 
-                const SizedBox(height: 16),
-
-                // Account & Data Deletion (Play Store Compliance)
-                GlassCard(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  borderColor: p.expense.withValues(alpha: 0.35),
+                // Account deletion
+                LedgerCard(
                   child: ListTile(
-                    leading: _LeadingIconPill(
-                      icon: Icons.delete_forever_rounded,
+                    leading: Icon(
+                      Icons.delete_outline_rounded,
+                      size: 20,
                       color: p.expense,
                     ),
                     title: Text(
-                      'Delete Account Permanently',
-                      style: TextStyle(
-                        color: p.expense,
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w700,
+                      'Delete account permanently',
+                      style: AppTypography.body(
+                        p.expense,
+                        weight: FontWeight.w500,
                       ),
                     ),
                     subtitle: Text(
                       authUser != null
-                          ? 'Erase Firebase account, local database & receipts'
-                          : 'Permanently wipe all local app data & receipts',
-                      style: TextStyle(color: p.textSecondary, fontSize: 12),
+                          ? 'Delete sign-in account, local data and Drive backup'
+                          : 'Delete all local data and receipts',
+                      style: AppTypography.caption(p.textSecondary),
                     ),
-                    trailing: Icon(Icons.chevron_right_rounded, color: p.expense, size: 20),
+                    trailing: Icon(
+                      Icons.chevron_right_rounded,
+                      color: p.expense,
+                      size: 18,
+                    ),
                     onTap: _isDeleting ? null : _startDeleteAccountFlow,
                   ),
                 ),
               ],
             ),
             if (_isDeleting)
-              Container(
-                color: Colors.black.withValues(alpha: 0.45),
-                child: Center(child: CircularProgressIndicator(color: p.accent)),
+              ColoredBox(
+                color: p.bg.withValues(alpha: 0.7),
+                child: const LedgerLoadingState(message: 'Deleting account…'),
               ),
           ],
         ),
       ),
     );
   }
+}
+
+enum _DriveDeleteFailAction { retry, continueAnyway, cancel }
+
+class _DeleteConfirmChoice {
+  final bool confirmed;
+  final bool deleteDriveBackup;
+
+  const _DeleteConfirmChoice({
+    required this.confirmed,
+    required this.deleteDriveBackup,
+  });
 }
 
 class _BulletLine extends StatelessWidget {
@@ -927,12 +930,9 @@ class _BulletLine extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('• ', style: TextStyle(color: p.expense, fontWeight: FontWeight.w800)),
+          Text('· ', style: AppTypography.caption(p.expense, weight: FontWeight.w600)),
           Expanded(
-            child: Text(
-              text,
-              style: TextStyle(color: p.textPrimary, fontSize: 12.5, height: 1.35),
-            ),
+            child: Text(text, style: AppTypography.caption(p.textPrimary)),
           ),
         ],
       ),
@@ -942,14 +942,12 @@ class _BulletLine extends StatelessWidget {
 
 class _SettingsRow extends StatelessWidget {
   final IconData icon;
-  final Color color;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
 
   const _SettingsRow({
     required this.icon,
-    required this.color,
     required this.title,
     required this.subtitle,
     required this.onTap,
@@ -959,40 +957,21 @@ class _SettingsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     return ListTile(
-      leading: _LeadingIconPill(icon: icon, color: color),
+      leading: Icon(icon, size: 20, color: p.textSecondary),
       title: Text(
         title,
-        style: AppTypography.body(p.textPrimary, weight: FontWeight.w600),
+        style: AppTypography.body(p.textPrimary, weight: FontWeight.w500),
       ),
       subtitle: Text(
         subtitle,
-        style: AppTypography.caption(
-          p.textSecondary.withValues(alpha: 0.85),
-          weight: FontWeight.w400,
-        ),
+        style: AppTypography.caption(p.textSecondary),
       ),
-      trailing: Icon(Icons.chevron_right_rounded, color: p.textMuted, size: 20),
+      trailing: Icon(
+        Icons.chevron_right_rounded,
+        color: p.textSecondary,
+        size: 18,
+      ),
       onTap: onTap,
-    );
-  }
-}
-
-class _LeadingIconPill extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-
-  const _LeadingIconPill({required this.icon, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 38,
-      height: 38,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(11),
-      ),
-      child: Icon(icon, color: color, size: 19),
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -21,26 +22,36 @@ class _PasscodeLockScreenState extends State<PasscodeLockScreen>
   bool _canUseBiometrics = false;
   bool _isVerifying = false;
   bool _unlocked = false;
+  Duration _lockoutRemaining = Duration.zero;
+  Timer? _lockoutTimer;
 
   late final AnimationController _shakeController;
+
+  bool get _isLockedOut => _lockoutRemaining > Duration.zero;
 
   @override
   void initState() {
     super.initState();
     _shakeController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 380),
+      duration: const Duration(milliseconds: 220),
     );
     _initAuth();
   }
 
   @override
   void dispose() {
+    _lockoutTimer?.cancel();
     _shakeController.dispose();
     super.dispose();
   }
 
   Future<void> _initAuth() async {
+    final remaining = await AuthService.instance.getRemainingLockoutDuration();
+    if (remaining > Duration.zero && mounted) {
+      _startLockoutCountdown(remaining);
+    }
+
     final bioEnabled = await AuthService.instance.isBiometricEnabled();
     final bioAvail = await AuthService.instance.isBiometricAvailable();
     if (mounted) {
@@ -53,8 +64,40 @@ class _PasscodeLockScreenState extends State<PasscodeLockScreen>
     }
   }
 
+  void _startLockoutCountdown(Duration duration) {
+    _lockoutTimer?.cancel();
+    setState(() {
+      _lockoutRemaining = duration;
+      _enteredPin = '';
+      _errorMessage =
+          'Too many wrong tries. Try again in ${PasscodeLockoutPolicy.formatRemaining(duration)}.';
+    });
+
+    _lockoutTimer = Timer.periodic(const Duration(seconds: 1), (timer) async {
+      final remaining = await AuthService.instance.getRemainingLockoutDuration();
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      if (remaining <= Duration.zero) {
+        timer.cancel();
+        setState(() {
+          _lockoutRemaining = Duration.zero;
+          _errorMessage = null;
+        });
+      } else {
+        setState(() {
+          _lockoutRemaining = remaining;
+          _errorMessage =
+              'Too many wrong tries. Try again in ${PasscodeLockoutPolicy.formatRemaining(remaining)}.';
+        });
+      }
+    });
+  }
+
   void _triggerUnlock() {
     if (_unlocked) return;
+    _lockoutTimer?.cancel();
     _unlocked = true;
     HapticFeedback.mediumImpact();
     widget.onUnlocked();
@@ -77,13 +120,13 @@ class _PasscodeLockScreenState extends State<PasscodeLockScreen>
       if (!mounted) return;
       if (success) {
         _triggerUnlock();
-      } else {
+      } else if (!_isLockedOut) {
         setState(() {
           _errorMessage = 'Biometric authentication cancelled. Enter passcode.';
         });
       }
     } catch (_) {
-      if (mounted) {
+      if (mounted && !_isLockedOut) {
         setState(() {
           _errorMessage = 'Biometric authentication failed. Enter passcode.';
         });
@@ -92,7 +135,9 @@ class _PasscodeLockScreenState extends State<PasscodeLockScreen>
   }
 
   void _onKeyPress(String key) async {
-    if (_isVerifying || _unlocked || _enteredPin.length >= 4) return;
+    if (_isVerifying || _unlocked || _isLockedOut || _enteredPin.length >= 4) {
+      return;
+    }
     HapticFeedback.lightImpact();
 
     final nextPin = _enteredPin + key;
@@ -105,19 +150,35 @@ class _PasscodeLockScreenState extends State<PasscodeLockScreen>
       _isVerifying = true;
       try {
         final hasPin = await AuthService.instance.hasPin();
-        final valid = hasPin && await AuthService.instance.verifyPin(nextPin);
+        if (!hasPin) {
+          if (mounted) {
+            setState(() {
+              _enteredPin = '';
+              _errorMessage = 'No passcode set. Use biometrics to unlock.';
+            });
+          }
+          return;
+        }
+
+        final result = await AuthService.instance.verifyPinWithLockout(nextPin);
         if (!mounted) return;
 
-        if (valid) {
+        if (result.success) {
           _triggerUnlock();
+        } else if (result.isLockedOut) {
+          HapticFeedback.heavyImpact();
+          _shakeController.forward(from: 0);
+          _startLockoutCountdown(result.lockoutRemaining);
         } else {
           HapticFeedback.heavyImpact();
           _shakeController.forward(from: 0);
+          final left =
+              (PasscodeLockoutPolicy.maxFreeAttempts + 1) - result.failedAttempts;
           setState(() {
             _enteredPin = '';
-            _errorMessage = hasPin
-                ? 'Incorrect passcode. Try again.'
-                : 'No passcode set. Use biometrics to unlock.';
+            _errorMessage = left > 0
+                ? 'Incorrect passcode. $left ${left == 1 ? 'try' : 'tries'} before delay.'
+                : 'Incorrect passcode. Try again.';
           });
         }
       } catch (_) {
@@ -136,7 +197,7 @@ class _PasscodeLockScreenState extends State<PasscodeLockScreen>
   }
 
   void _onDelete() {
-    if (_isVerifying || _unlocked || _enteredPin.isEmpty) return;
+    if (_isVerifying || _unlocked || _isLockedOut || _enteredPin.isEmpty) return;
     HapticFeedback.selectionClick();
     setState(() {
       _errorMessage = null;
@@ -147,7 +208,7 @@ class _PasscodeLockScreenState extends State<PasscodeLockScreen>
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final hasError = _errorMessage != null;
+    final hasError = _errorMessage != null || _isLockedOut;
 
     return Scaffold(
       backgroundColor: p.bg,
@@ -169,12 +230,12 @@ class _PasscodeLockScreenState extends State<PasscodeLockScreen>
             ),
             const SizedBox(height: 22),
             Text(
-              'Enter Passcode',
+              'Enter passcode',
               style: TextStyle(
                 color: p.textPrimary,
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.4,
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -0.3,
               ),
             ),
             const SizedBox(height: 6),
@@ -210,19 +271,17 @@ class _PasscodeLockScreenState extends State<PasscodeLockScreen>
                   final isFilled = index < _enteredPin.length;
                   final dotColor = hasError ? p.expense : p.accent;
                   return AnimatedContainer(
-                    duration: const Duration(milliseconds: 140),
-                    width: 16,
-                    height: 16,
+                    duration: const Duration(milliseconds: 150),
+                    width: 14,
+                    height: 14,
                     margin: const EdgeInsets.symmetric(horizontal: 10),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: isFilled ? dotColor : p.surfaceSubtle,
+                      color: isFilled ? dotColor : Colors.transparent,
                       border: Border.all(
                         color: isFilled
                             ? dotColor
-                            : (hasError
-                                ? p.expense.withValues(alpha: 0.5)
-                                : p.border),
+                            : (hasError ? p.expense : p.border),
                         width: 1.5,
                       ),
                     ),
@@ -232,65 +291,66 @@ class _PasscodeLockScreenState extends State<PasscodeLockScreen>
             ),
             const Spacer(),
 
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
-              child: Column(
-                children: [
-                  _buildKeypadRow(context, ['1', '2', '3']),
-                  const SizedBox(height: 16),
-                  _buildKeypadRow(context, ['4', '5', '6']),
-                  const SizedBox(height: 16),
-                  _buildKeypadRow(context, ['7', '8', '9']),
-                  const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      _canUseBiometrics
-                          ? Material(
-                              color: p.incomeSoft,
-                              shape: const CircleBorder(),
-                              child: InkWell(
-                                customBorder: const CircleBorder(),
-                                onTap: _tryBiometrics,
-                                child: Container(
-                                  width: 72,
-                                  height: 72,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: p.income.withValues(alpha: 0.35),
+            Opacity(
+              opacity: _isLockedOut ? 0.45 : 1.0,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
+                child: Column(
+                  children: [
+                    _buildKeypadRow(context, ['1', '2', '3']),
+                    const SizedBox(height: 16),
+                    _buildKeypadRow(context, ['4', '5', '6']),
+                    const SizedBox(height: 16),
+                    _buildKeypadRow(context, ['7', '8', '9']),
+                    const SizedBox(height: 16),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        _canUseBiometrics
+                            ? Material(
+                                color: p.incomeSoft,
+                                shape: const CircleBorder(),
+                                child: InkWell(
+                                  customBorder: const CircleBorder(),
+                                  onTap: _tryBiometrics,
+                                  child: Container(
+                                    width: 72,
+                                    height: 72,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      border: Border.all(color: p.border),
+                                    ),
+                                    child: Icon(
+                                      Icons.fingerprint_rounded,
+                                      size: 30,
+                                      color: p.income,
                                     ),
                                   ),
-                                  child: Icon(
-                                    Icons.fingerprint_rounded,
-                                    size: 32,
-                                    color: p.income,
-                                  ),
                                 ),
+                              )
+                            : const SizedBox(width: 72, height: 72),
+                        _buildKeyButton(context, '0'),
+                        Material(
+                          color: Colors.transparent,
+                          shape: const CircleBorder(),
+                          child: InkWell(
+                            customBorder: const CircleBorder(),
+                            onTap: _isLockedOut ? null : _onDelete,
+                            child: SizedBox(
+                              width: 72,
+                              height: 72,
+                              child: Icon(
+                                Icons.backspace_outlined,
+                                size: 24,
+                                color: p.textSecondary,
                               ),
-                            )
-                          : const SizedBox(width: 72, height: 72),
-                      _buildKeyButton(context, '0'),
-                      Material(
-                        color: Colors.transparent,
-                        shape: const CircleBorder(),
-                        child: InkWell(
-                          customBorder: const CircleBorder(),
-                          onTap: _onDelete,
-                          child: SizedBox(
-                            width: 72,
-                            height: 72,
-                            child: Icon(
-                              Icons.backspace_outlined,
-                              size: 26,
-                              color: p.textSecondary,
                             ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 20),
@@ -313,7 +373,7 @@ class _PasscodeLockScreenState extends State<PasscodeLockScreen>
       color: p.card,
       shape: const CircleBorder(),
       child: InkWell(
-        onTap: () => _onKeyPress(key),
+        onTap: _isLockedOut ? null : () => _onKeyPress(key),
         customBorder: const CircleBorder(),
         splashColor: p.accentSoft,
         child: Container(
@@ -328,8 +388,8 @@ class _PasscodeLockScreenState extends State<PasscodeLockScreen>
             key,
             style: TextStyle(
               color: p.textPrimary,
-              fontSize: 26,
-              fontWeight: FontWeight.w700,
+              fontSize: 20,
+              fontWeight: FontWeight.w500,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),

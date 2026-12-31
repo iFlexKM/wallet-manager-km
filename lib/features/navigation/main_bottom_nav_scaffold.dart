@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/theme/neo_widgets.dart';
 import '../settings/screens/more_tab_screen.dart';
 import '../stats/screens/stats_tab_screen.dart';
 import '../transactions/models/transaction_model.dart';
@@ -66,11 +65,9 @@ class _MainBottomNavScaffoldState extends ConsumerState<MainBottomNavScaffold> {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final ink = NeoColors.inkFor(context);
 
     return Scaffold(
       backgroundColor: p.bg,
-      extendBody: false,
       body: IndexedStack(
         index: _currentIndex,
         children: _screens,
@@ -78,12 +75,12 @@ class _MainBottomNavScaffoldState extends ConsumerState<MainBottomNavScaffold> {
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           color: p.card,
-          border: Border(top: BorderSide(color: ink, width: 2)),
+          border: Border(top: BorderSide(color: p.border, width: 1)),
         ),
         child: SafeArea(
           top: false,
           child: SizedBox(
-            height: 64,
+            height: 68,
             child: Row(
               children: [
                 _NavItem(
@@ -102,31 +99,31 @@ class _MainBottomNavScaffoldState extends ConsumerState<MainBottomNavScaffold> {
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-                  child: NeoButton(
-                    onPressed: () {
-                      TransactionFormModal.show(
-                        context,
-                        initialType: TransactionType.expense,
-                      );
-                    },
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: AppSpacing.sm,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.add_rounded, size: 18, color: p.onAccent),
-                        const SizedBox(width: AppSpacing.xs),
-                        Text(
-                          'ADD',
-                          style: AppTypography.caption(
-                            p.onAccent,
-                            weight: FontWeight.w800,
-                            letterSpacing: 0.5,
+                  child: Semantics(
+                    button: true,
+                    label: 'Add transaction',
+                    child: Material(
+                      color: p.accent,
+                      borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+                        onTap: () {
+                          HapticFeedback.lightImpact();
+                          TransactionFormModal.show(
+                            context,
+                            initialType: TransactionType.expense,
+                          );
+                        },
+                        child: SizedBox(
+                          width: 48,
+                          height: 48,
+                          child: Icon(
+                            Icons.add_rounded,
+                            size: 24,
+                            color: p.onAccent,
                           ),
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
@@ -138,8 +135,8 @@ class _MainBottomNavScaffoldState extends ConsumerState<MainBottomNavScaffold> {
                   onTap: () => _selectTab(2),
                 ),
                 _NavItem(
-                  icon: Icons.grid_view_rounded,
-                  outlinedIcon: Icons.grid_view_outlined,
+                  icon: Icons.more_horiz_rounded,
+                  outlinedIcon: Icons.more_horiz_rounded,
                   label: 'More',
                   selected: _currentIndex == 3,
                   onTap: () => _selectTab(3),
@@ -171,50 +168,38 @@ class _NavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final color = selected ? p.textPrimary : p.textSecondary;
+    final color = selected ? p.accent : p.textSecondary;
 
     return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.sm,
-                vertical: 2,
-              ),
-              decoration: selected
-                  ? BoxDecoration(
-                      color: NeoColors.cardFor(
-                        context,
-                        NeoColors.mustard,
-                        NeoColors.darkMustard,
-                      ),
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(
-                        color: NeoColors.inkFor(context),
-                        width: 1.5,
-                      ),
-                    )
-                  : null,
-              child: Icon(
-                selected ? icon : outlinedIcon,
-                size: 20,
-                color: selected ? Colors.black : color,
-              ),
+      child: Semantics(
+        selected: selected,
+        button: true,
+        label: label,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: AppSpacing.minTouchTarget),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  selected ? icon : outlinedIcon,
+                  size: 22,
+                  color: color,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.caption(
+                    color,
+                    weight: selected ? FontWeight.w600 : FontWeight.w400,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTypography.caption(
-                color,
-                weight: selected ? FontWeight.w700 : FontWeight.w500,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

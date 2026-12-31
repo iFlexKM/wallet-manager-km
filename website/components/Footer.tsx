@@ -35,7 +35,7 @@ export default function Footer() {
             </div>
             <p className="text-sm max-w-sm leading-relaxed font-medium">
               Offline-first personal finance &amp; expense tracker for Android,
-              crafted in a Pastel-Bento Neo-Brutalist zine design.
+              designed with the calm, minimalist Quiet Ledger system.
             </p>
           </div>
 
@@ -135,7 +135,7 @@ export default function Footer() {
               {SITE_CONFIG.author}
             </a>
           </div>
-          <div>100% Offline-First • Zero Telemetry</div>
+          <div>Offline-first · No ads or SMS reading</div>
         </div>
       </div>
 

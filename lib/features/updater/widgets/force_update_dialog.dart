@@ -105,7 +105,7 @@ class _ForceUpdateDialogState extends ConsumerState<ForceUpdateDialog> {
               style: TextStyle(
                 color: p.textPrimary,
                 fontSize: 20,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
                 letterSpacing: -0.3,
               ),
             ),
@@ -145,7 +145,7 @@ class _ForceUpdateDialogState extends ConsumerState<ForceUpdateDialog> {
                     style: TextStyle(
                       color: p.accent,
                       fontSize: 12,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -183,7 +183,7 @@ class _ForceUpdateDialogState extends ConsumerState<ForceUpdateDialog> {
                     style: TextStyle(
                       color: p.accent,
                       fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   if (updateState.totalBytes > 0)
@@ -231,7 +231,7 @@ class _ForceUpdateDialogState extends ConsumerState<ForceUpdateDialog> {
                 onPressed: () => ref.read(updateProvider.notifier).cancelDownload(),
                 child: Text(
                   'Cancel Download',
-                  style: TextStyle(color: p.textSecondary, fontWeight: FontWeight.w700),
+                  style: TextStyle(color: p.textSecondary, fontWeight: FontWeight.w600),
                 ),
               )
             else
@@ -251,7 +251,7 @@ class _ForceUpdateDialogState extends ConsumerState<ForceUpdateDialog> {
                 },
                 child: Text(
                   isDownloaded ? 'Install Now' : 'Download & Install',
-                  style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800),
+                  style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600),
                 ),
               ),
             const SizedBox(height: 8),

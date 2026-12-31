@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://walletmanager.pages.dev"),
   title: "Wallet Manager — Offline-First Personal Finance & Expense Tracker",
   description:
-    "Pastel-Bento personal finance app for Android. Offline SQLite ledger, Total Balance & 2x2 Bento Dashboard, Recurring reminders, Savings Goals, Udhaar tracker, Receipts, Monthly PDF export, and Google Drive AppData sync.",
+    "Quiet Ledger personal finance app for Android. Offline SQLite ledger, recurring reminders, savings goals, udhaar tracker, receipts, PDF export, and optional Google Drive AppData backup.",
   keywords: [
     "Wallet Manager",
     "Money Manager",
@@ -45,9 +45,9 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   openGraph: {
-    title: "Wallet Manager — Pastel-Bento Personal Finance for Android",
+    title: "Wallet Manager — Quiet Ledger Personal Finance for Android",
     description:
-      "Offline-first, 100% private expense tracker with Pastel-Bento dashboard, Recurring reminders, Savings Goals, Udhaar tracker, PDF export, and Google Drive AppData sync.",
+      "Offline-first expense tracker with Quiet Ledger design, recurring reminders, savings goals, udhaar tracker, PDF export, and optional Google Drive AppData backup.",
     type: "website",
     url: "https://walletmanager.pages.dev",
     siteName: "Wallet Manager",
@@ -64,7 +64,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Wallet Manager — Offline-First Expense Tracker",
     description:
-      "Manage cashflow, goals, udhaar, receipts, and Google Drive AppData sync with zero telemetry.",
+      "Manage cashflow, goals, udhaar, receipts, and optional Google Drive AppData backup.",
     images: ["/og-image.png"],
   },
   icons: {

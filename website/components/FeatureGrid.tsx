@@ -10,16 +10,16 @@ import {
 const features = [
   {
     icon: LayoutGrid,
-    title: "2×2 Pastel Bento Dashboard",
+    title: "Quiet Ledger home",
     description:
-      "See Total Balance in mustard yellow alongside Income, Expenses (% of budget), Udhaar, and Savings Goals in one crisp glance.",
+      "Greeting, total balance in tabular Inter numerals, month flow bar, one-line budget status, accounts row, recent transactions, udhaar, and goals.",
     cardBg: "bg-[#FFE55C] dark:bg-[#D8BE3D] text-[#111111]",
   },
   {
     icon: SunMoon,
-    title: "Light, Dark & System Themes",
+    title: "Light, dark & system themes",
     description:
-      "Warm paper cream (#FFFDF4) with crisp #111111 ink borders in daylight, or sharp #141414 high-contrast cards at night.",
+      "Calm light (#F7F8F7) and dark (#0F1311) surfaces with hairline dividers, WCAG AA contrast, and bundled Inter typography with rupee support.",
     cardBg: "bg-[#B8E8D2] dark:bg-[#285944] text-[#111111] dark:text-[#F5F2E8]",
   },
   {
@@ -31,23 +31,23 @@ const features = [
   },
   {
     icon: Target,
-    title: "Savings Goals & Udhaar",
+    title: "Savings goals & udhaar",
     description:
-      "Hard-bordered progress bars for savings targets alongside a dedicated To Receive (Lent) & To Pay (Borrowed) tracker.",
+      "Track savings progress alongside lent and borrowed udhaar entries with one-tap settlement and optional ledger entries.",
     cardBg: "bg-[#D6C7FF] dark:bg-[#3E3166] text-[#111111] dark:text-[#F5F2E8]",
   },
   {
     icon: FileText,
-    title: "Receipts & Monthly PDF Export",
+    title: "Receipts, backups & PDF",
     description:
-      "Attach offline bill photos stored privately on-device, and generate clean Monthly PDF financial summaries or CSV backups.",
+      "Attach offline receipt photos included in .wmbak backups, restore legacy .sqlite files safely, and export monthly PDF or CSV reports.",
     cardBg: "bg-[#FFB7B2] dark:bg-[#6B2D2A] text-[#111111] dark:text-[#F5F2E8]",
   },
   {
     icon: Calculator,
-    title: "Full-Screen Form & 3-Col Keypad",
+    title: "Fast add transaction",
     description:
-      "Log entries with docked Amount keypad, 2-column Category/Subcategory split picker, Account selector, and Save / Continue.",
+      "Large amount display, custom keypad, type segmented control, category and account chips, and a single Save button.",
     cardBg: "bg-white dark:bg-[#1F1F1F] text-[#111111] dark:text-[#F5F2E8]",
   },
 ];
@@ -61,14 +61,14 @@ export default function FeatureGrid() {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-14">
           <div className="inline-flex items-center gap-1.5 px-3.5 py-1 neo-badge bg-[#FFE55C] text-[#111111] text-xs font-extrabold uppercase tracking-wider mb-4">
-            Pastel-Bento Feature Set
+            Quiet Ledger
           </div>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-[#111111] dark:text-[#F5F2E8] tracking-tight mb-4">
             Everything you need, zero clutter
           </h2>
           <p className="text-[#4B4B4B] dark:text-[#B8B4A8] text-base font-medium">
-            Built with a tactile Neo-Brutalist zine interface on top of an
-            offline-first SQLite ledger and optional Google Drive AppData sync.
+            Built with a calm minimalist interface on top of an offline-first
+            SQLite ledger and optional Google Drive AppData backup.
           </p>
         </div>
 

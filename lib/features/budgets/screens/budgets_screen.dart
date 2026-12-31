@@ -80,7 +80,7 @@ class BudgetsScreen extends ConsumerWidget {
                       style: TextStyle(
                         color: p.textPrimary,
                         fontSize: 18,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -135,7 +135,7 @@ class BudgetsScreen extends ConsumerWidget {
                       style: TextStyle(
                         color: p.textPrimary,
                         fontSize: 18,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                       decoration: InputDecoration(
@@ -144,7 +144,7 @@ class BudgetsScreen extends ConsumerWidget {
                         prefixStyle: TextStyle(
                           color: p.accent,
                           fontSize: 18,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                         ),
                         hintText: 'e.g. 5000',
                       ),
@@ -174,7 +174,7 @@ class BudgetsScreen extends ConsumerWidget {
                       },
                       child: Text(
                         existing == null ? 'Save Budget' : 'Update Limit',
-                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                       ),
                     ),
                   ],
@@ -243,7 +243,7 @@ class BudgetsScreen extends ConsumerWidget {
                     style: TextStyle(
                       color: p.textPrimary,
                       fontSize: 15,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   IconButton(
@@ -272,7 +272,7 @@ class BudgetsScreen extends ConsumerWidget {
                             style: TextStyle(
                               color: p.textSecondary,
                               fontSize: 11,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                               letterSpacing: 0.7,
                             ),
                           ),
@@ -288,7 +288,7 @@ class BudgetsScreen extends ConsumerWidget {
                                 style: TextStyle(
                                   color: p.warning,
                                   fontSize: 11,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ),
@@ -300,7 +300,7 @@ class BudgetsScreen extends ConsumerWidget {
                         style: TextStyle(
                           color: p.textPrimary,
                           fontSize: 22,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
@@ -356,7 +356,26 @@ class BudgetsScreen extends ConsumerWidget {
                   item: item,
                   symbol: symbol,
                   onEdit: () => _showBudgetDialog(context, ref, existing: item.budget),
-                  onDelete: () => notifier.deleteBudget(item.budget.id),
+                  onDelete: () async {
+                    final messenger = ScaffoldMessenger.of(context);
+                    await notifier.deleteBudget(item.budget.id);
+                    messenger
+                      ..clearSnackBars()
+                      ..showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            'Removed budget for ${item.budget.categoryName ?? 'category'}',
+                          ),
+                          action: SnackBarAction(
+                            label: 'Undo',
+                            onPressed: () => notifier.saveBudget(
+                              categoryId: item.budget.categoryId,
+                              monthlyLimit: item.budget.monthlyLimit,
+                            ),
+                          ),
+                        ),
+                      );
+                  },
                 ),
               ),
           ],
@@ -391,6 +410,32 @@ class _BudgetItemCard extends StatelessWidget {
     return Dismissible(
       key: ValueKey(item.budget.id),
       direction: DismissDirection.endToStart,
+      confirmDismiss: (_) async {
+        return await showDialog<bool>(
+              context: context,
+              builder: (ctx) => AlertDialog(
+                title: const Text('Remove budget?'),
+                content: Text(
+                  'Remove the monthly limit for ${item.budget.categoryName ?? 'this category'}?',
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(ctx, false),
+                    child: const Text('Cancel'),
+                  ),
+                  FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: ctx.palette.expense,
+                      foregroundColor: Colors.white,
+                    ),
+                    onPressed: () => Navigator.pop(ctx, true),
+                    child: const Text('Remove'),
+                  ),
+                ],
+              ),
+            ) ??
+            false;
+      },
       background: Container(
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.only(right: 20),
@@ -434,7 +479,7 @@ class _BudgetItemCard extends StatelessWidget {
                           style: TextStyle(
                             color: p.textPrimary,
                             fontSize: 15,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -473,7 +518,7 @@ class _BudgetItemCard extends StatelessWidget {
                           style: TextStyle(
                             color: color,
                             fontSize: 12,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w600,
                             fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),

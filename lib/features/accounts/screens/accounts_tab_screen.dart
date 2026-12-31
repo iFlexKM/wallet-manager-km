@@ -42,7 +42,7 @@ class AccountsTabScreen extends ConsumerWidget {
                           style: TextStyle(
                             color: p.textPrimary,
                             fontSize: 22,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w600,
                             letterSpacing: -0.5,
                           ),
                         ),
@@ -79,7 +79,7 @@ class AccountsTabScreen extends ConsumerWidget {
                             style: TextStyle(
                               color: p.textSecondary,
                               fontSize: 11,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                               letterSpacing: 0.7,
                             ),
                           ),
@@ -89,7 +89,7 @@ class AccountsTabScreen extends ConsumerWidget {
                             style: TextStyle(
                               color: p.textPrimary,
                               fontSize: 30,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                               letterSpacing: -0.7,
                               fontFeatures: const [FontFeature.tabularFigures()],
                             ),
@@ -128,7 +128,7 @@ class AccountsTabScreen extends ConsumerWidget {
                                         style: TextStyle(
                                           color: p.income,
                                           fontSize: 15,
-                                          fontWeight: FontWeight.w700,
+                                          fontWeight: FontWeight.w600,
                                           fontFeatures: const [FontFeature.tabularFigures()],
                                         ),
                                       ),
@@ -168,7 +168,7 @@ class AccountsTabScreen extends ConsumerWidget {
                                         style: TextStyle(
                                           color: p.expense,
                                           fontSize: 15,
-                                          fontWeight: FontWeight.w700,
+                                          fontWeight: FontWeight.w600,
                                           fontFeatures: const [FontFeature.tabularFigures()],
                                         ),
                                       ),
@@ -198,7 +198,7 @@ class AccountsTabScreen extends ConsumerWidget {
                           icon: const Icon(Icons.add_rounded, size: 18),
                           label: const Text(
                             'Add Account',
-                            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
+                            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
                           ),
                         ),
                       ),
@@ -219,7 +219,7 @@ class AccountsTabScreen extends ConsumerWidget {
                           icon: const Icon(Icons.swap_horiz_rounded, size: 18),
                           label: const Text(
                             'Transfer',
-                            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
+                            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
                           ),
                         ),
                       ),

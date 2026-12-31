@@ -8,8 +8,8 @@ import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/constants/app_constants.dart';
-import '../../../core/database/app_database.dart';
 import '../../../core/providers/currency_provider.dart';
+import '../../../core/services/backup_service.dart';
 import '../../../core/services/csv_service.dart';
 import '../../../core/services/google_drive_service.dart';
 import '../../../core/services/pdf_export_service.dart';
@@ -138,19 +138,13 @@ class _BackupSyncScreenState extends ConsumerState<BackupSyncScreen> {
   Future<void> _exportLocalBackup() async {
     setState(() => _isLoading = true);
     try {
-      final dbPath = await AppDatabase.instance.getDatabasePath();
-      final file = File(dbPath);
-      if (await file.exists()) {
-        await Share.shareXFiles(
-          [XFile(dbPath)],
-          subject: 'Wallet Manager Database Backup',
-          text: 'Backup file generated on ${DateTime.now().toLocal()}',
-        );
-      } else if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Database file not found yet.')),
-        );
-      }
+      final archiveFile = await BackupService.instance.createBackupArchiveFile();
+      await Share.shareXFiles(
+        [XFile(archiveFile.path)],
+        subject: 'Wallet Manager Full Backup',
+        text:
+            'Wallet Manager backup archive (database + receipt photos) generated on ${DateTime.now().toLocal()}',
+      );
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -202,7 +196,7 @@ class _BackupSyncScreenState extends ConsumerState<BackupSyncScreen> {
                   style: TextStyle(
                     color: p.textPrimary,
                     fontSize: 17,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -284,7 +278,7 @@ class _BackupSyncScreenState extends ConsumerState<BackupSyncScreen> {
         return AlertDialog(
           title: const Text('Restore from Local Backup?'),
           content: Text(
-            'Importing this backup will replace current records after validating the SQLite file. Continue?',
+            'Importing this backup (.wmbak or legacy .sqlite) will replace current records after validating the file and schema version. Continue?',
             style: TextStyle(color: p.textSecondary, fontSize: 13),
           ),
           actions: [
@@ -298,7 +292,7 @@ class _BackupSyncScreenState extends ConsumerState<BackupSyncScreen> {
                 foregroundColor: Colors.white,
               ),
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Restore', style: TextStyle(fontWeight: FontWeight.w700)),
+              child: const Text('Restore', style: TextStyle(fontWeight: FontWeight.w600)),
             ),
           ],
         );
@@ -310,13 +304,16 @@ class _BackupSyncScreenState extends ConsumerState<BackupSyncScreen> {
     setState(() => _isLoading = true);
     try {
       final pickedFile = File(result.files.single.path!);
-      await AppDatabase.instance.replaceDatabaseFileSafely(pickedFile);
+      final restoreRes = await BackupService.instance.restoreBackupFileSafely(pickedFile);
       await _reloadAllProviders();
 
       if (mounted) {
         HapticFeedback.mediumImpact();
+        final msg = restoreRes.isArchive && restoreRes.receiptsRestored > 0
+            ? 'Backup restored with ${restoreRes.receiptsRestored} receipt photo(s).'
+            : 'Backup restored successfully.';
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Local backup restored successfully!')),
+          SnackBar(content: Text(msg)),
         );
       }
     } catch (e) {
@@ -372,7 +369,7 @@ class _BackupSyncScreenState extends ConsumerState<BackupSyncScreen> {
                 foregroundColor: Colors.white,
               ),
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Restore', style: TextStyle(fontWeight: FontWeight.w700)),
+              child: const Text('Restore', style: TextStyle(fontWeight: FontWeight.w600)),
             ),
           ],
         );
@@ -391,8 +388,12 @@ class _BackupSyncScreenState extends ConsumerState<BackupSyncScreen> {
       if (!mounted) return;
       if (result.success) {
         HapticFeedback.mediumImpact();
+        final restored = result.data;
+        final msg = restored != null && restored.isArchive && restored.receiptsRestored > 0
+            ? 'Google Drive backup restored with ${restored.receiptsRestored} receipt photo(s).'
+            : 'Google Drive backup restored successfully.';
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Google Drive backup restored successfully!')),
+          SnackBar(content: Text(msg)),
         );
       } else {
         _showDriveError(result);
@@ -517,7 +518,7 @@ class _BackupSyncScreenState extends ConsumerState<BackupSyncScreen> {
                                   style: TextStyle(
                                     color: p.textPrimary,
                                     fontSize: 16,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                                 const SizedBox(height: 2),
@@ -590,7 +591,7 @@ class _BackupSyncScreenState extends ConsumerState<BackupSyncScreen> {
                             icon: const Icon(Icons.login_rounded, size: 18),
                             label: const Text(
                               'Connect Google Account',
-                              style: TextStyle(fontWeight: FontWeight.w800),
+                              style: TextStyle(fontWeight: FontWeight.w600),
                             ),
                           ),
                         ),
@@ -614,7 +615,7 @@ class _BackupSyncScreenState extends ConsumerState<BackupSyncScreen> {
                               icon: const Icon(Icons.cloud_upload_rounded, size: 18),
                               label: const Text(
                                 'Backup Now',
-                                style: TextStyle(fontWeight: FontWeight.w800),
+                                style: TextStyle(fontWeight: FontWeight.w600),
                               ),
                             ),
                           ),
@@ -633,7 +634,7 @@ class _BackupSyncScreenState extends ConsumerState<BackupSyncScreen> {
                               icon: const Icon(Icons.cloud_download_rounded, size: 18),
                               label: const Text(
                                 'Restore',
-                                style: TextStyle(fontWeight: FontWeight.w700),
+                                style: TextStyle(fontWeight: FontWeight.w600),
                               ),
                             ),
                           ),
@@ -665,7 +666,7 @@ class _BackupSyncScreenState extends ConsumerState<BackupSyncScreen> {
                   style: TextStyle(
                     color: p.textSecondary,
                     fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -687,7 +688,7 @@ class _BackupSyncScreenState extends ConsumerState<BackupSyncScreen> {
                         icon: const Icon(Icons.picture_as_pdf_rounded, size: 18),
                         label: const Text(
                           'Monthly PDF',
-                          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                          style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
                         ),
                       ),
                     ),
@@ -706,7 +707,7 @@ class _BackupSyncScreenState extends ConsumerState<BackupSyncScreen> {
                         icon: const Icon(Icons.table_chart_outlined, size: 18),
                         label: const Text(
                           'Export CSV',
-                          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                          style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
                         ),
                       ),
                     ),
@@ -721,7 +722,7 @@ class _BackupSyncScreenState extends ConsumerState<BackupSyncScreen> {
                   style: TextStyle(
                     color: p.textSecondary,
                     fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),

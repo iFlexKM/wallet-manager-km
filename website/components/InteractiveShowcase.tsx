@@ -38,7 +38,7 @@ export default function InteractiveShowcase() {
           </h2>
           <p className="text-[#4B4B4B] dark:text-[#B8B4A8] text-base font-medium">
             Switch tabs below—and toggle Light or Dark mode in the top bar—to
-            preview the Pastel-Bento redesign.
+            preview the app experience.
           </p>
         </div>
 

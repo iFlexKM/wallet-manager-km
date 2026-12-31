@@ -27,14 +27,14 @@ export interface GitHubReleaseInfo {
 
 const DEFAULT_RELEASE: GitHubReleaseInfo = {
   tagName: SITE_CONFIG.appVersion,
-  releaseName: "Wallet Manager v1.5.0 — Pastel-Bento / Neo-Brutalist Redesign",
+  releaseName: "Wallet Manager — Quiet Ledger",
   publishedAt: "Latest Stable",
   apkUrl: SITE_CONFIG.github.latestApkDownloadUrl,
   apkName: "app-release.apk",
   apkSizeMb: "~30 MB",
   totalDownloads: 0,
   releaseNotes:
-    "• Sikka-inspired Net Cash Flow dashboard (Week / Month / Year)\n• System / Light / Dark editorial theme modes\n• Recurring transactions, Savings Goals & Udhaar tracker\n• Offline receipt attachment, Monthly PDF export & 3-column keypad",
+    "• Quiet Ledger minimalist design system with bundled Inter font and rupee support\n• Recurring auto-log on start/resume with duplicate protection & anchor-day preservation\n• Full .wmbak backups with receipt photos and legacy .sqlite restore\n• Persistent passcode lockout delay & FLAG_SECURE privacy in Recents",
   htmlUrl: SITE_CONFIG.github.latestReleaseUrl,
   isLoading: false,
   isError: false,

@@ -45,7 +45,7 @@ class RecurringScreen extends ConsumerWidget {
         backgroundColor: p.accent,
         foregroundColor: p.onAccent,
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Add Bill / EMI', style: TextStyle(fontWeight: FontWeight.w700)),
+        label: const Text('Add Bill / EMI', style: TextStyle(fontWeight: FontWeight.w600)),
       ),
       body: RefreshIndicator(
         color: p.accent,
@@ -80,7 +80,7 @@ class RecurringScreen extends ConsumerWidget {
                                 style: TextStyle(
                                   color: p.textSecondary,
                                   fontSize: 11,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w600,
                                   letterSpacing: 0.6,
                                 ),
                               ),
@@ -93,7 +93,7 @@ class RecurringScreen extends ConsumerWidget {
                                 style: TextStyle(
                                   color: p.textPrimary,
                                   fontSize: 24,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w600,
                                   letterSpacing: -0.6,
                                 ),
                               ),
@@ -113,7 +113,7 @@ class RecurringScreen extends ConsumerWidget {
                                 style: TextStyle(
                                   color: state.dueItems.isNotEmpty ? p.expense : p.accent,
                                   fontSize: 18,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                               Text(
@@ -121,7 +121,7 @@ class RecurringScreen extends ConsumerWidget {
                                 style: TextStyle(
                                   color: state.dueItems.isNotEmpty ? p.expense : p.accent,
                                   fontSize: 10,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ],
@@ -138,7 +138,7 @@ class RecurringScreen extends ConsumerWidget {
                         style: TextStyle(
                           color: p.textSecondary,
                           fontSize: 11,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           letterSpacing: 0.7,
                         ),
                       ),
@@ -147,13 +147,14 @@ class RecurringScreen extends ConsumerWidget {
                       (item) => _RecurringCard(
                         item: item,
                         currency: currency,
+                        isLogging: state.loggingIds.contains(item.id),
                         onEdit: () => _showAddEditSheet(context, ref, existing: item),
                         onToggle: (v) =>
                             ref.read(recurringProvider.notifier).toggleActive(item, v),
                         onLogNow: () async {
                           HapticFeedback.mediumImpact();
-                          await ref.read(recurringProvider.notifier).logNow(item);
-                          if (context.mounted) {
+                          final ok = await ref.read(recurringProvider.notifier).logNow(item);
+                          if (ok && context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(content: Text('Logged "${item.title}" to ledger')),
                             );
@@ -170,7 +171,7 @@ class RecurringScreen extends ConsumerWidget {
                         style: TextStyle(
                           color: p.textSecondary,
                           fontSize: 11,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           letterSpacing: 0.7,
                         ),
                       ),
@@ -179,6 +180,7 @@ class RecurringScreen extends ConsumerWidget {
                       (item) => _RecurringCard(
                         item: item,
                         currency: currency,
+                        isLogging: false,
                         onEdit: () => _showAddEditSheet(context, ref, existing: item),
                         onToggle: (v) =>
                             ref.read(recurringProvider.notifier).toggleActive(item, v),
@@ -219,6 +221,7 @@ class RecurringScreen extends ConsumerWidget {
 class _RecurringCard extends StatelessWidget {
   final RecurringModel item;
   final String currency;
+  final bool isLogging;
   final VoidCallback onEdit;
   final ValueChanged<bool> onToggle;
   final VoidCallback? onLogNow;
@@ -226,6 +229,7 @@ class _RecurringCard extends StatelessWidget {
   const _RecurringCard({
     required this.item,
     required this.currency,
+    required this.isLogging,
     required this.onEdit,
     required this.onToggle,
     required this.onLogNow,
@@ -283,7 +287,7 @@ class _RecurringCard extends StatelessWidget {
                         style: TextStyle(
                           color: item.isActive ? p.textPrimary : p.textMuted,
                           fontSize: 15,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -307,7 +311,7 @@ class _RecurringCard extends StatelessWidget {
                       style: TextStyle(
                         color: item.isActive ? accentColor : p.textMuted,
                         fontSize: 15,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -357,16 +361,25 @@ class _RecurringCard extends StatelessWidget {
                 ),
                 if (onLogNow != null)
                   TextButton(
-                    onPressed: onLogNow,
+                    onPressed: isLogging ? null : onLogNow,
                     style: TextButton.styleFrom(
                       foregroundColor: p.accent,
                       visualDensity: VisualDensity.compact,
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                     ),
-                    child: const Text(
-                      'Log Now',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
-                    ),
+                    child: isLogging
+                        ? SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: p.accent,
+                            ),
+                          )
+                        : const Text(
+                            'Log now',
+                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                          ),
                   ),
                 SizedBox(
                   height: 28,
@@ -408,6 +421,7 @@ class _RecurringEditorSheetState extends ConsumerState<_RecurringEditorSheet> {
   String? _categoryId;
   bool _autoLog = false;
   bool _isActive = true;
+  bool _saving = false;
 
   @override
   void initState() {
@@ -461,6 +475,7 @@ class _RecurringEditorSheetState extends ConsumerState<_RecurringEditorSheet> {
   }
 
   Future<void> _save() async {
+    if (_saving) return;
     final title = _titleController.text.trim();
     final amount = double.tryParse(_amountController.text.trim());
     if (title.isEmpty || amount == null || amount <= 0 || _accountId == null) {
@@ -470,30 +485,35 @@ class _RecurringEditorSheetState extends ConsumerState<_RecurringEditorSheet> {
       return;
     }
 
-    final now = DateTime.now();
-    final model = RecurringModel(
-      id: widget.existing?.id ?? const Uuid().v4(),
-      title: title,
-      type: _type,
-      amount: amount,
-      accountId: _accountId!,
-      categoryId: _categoryId,
-      frequency: _frequency,
-      startDate: _startDate,
-      nextDueDate: _nextDueDate,
-      isActive: _isActive,
-      autoLog: _autoLog,
-      note: _noteController.text.trim().isEmpty ? null : _noteController.text.trim(),
-      createdAt: widget.existing?.createdAt ?? now,
-      updatedAt: now,
-    );
+    setState(() => _saving = true);
+    try {
+      final now = DateTime.now();
+      final model = RecurringModel(
+        id: widget.existing?.id ?? const Uuid().v4(),
+        title: title,
+        type: _type,
+        amount: amount,
+        accountId: _accountId!,
+        categoryId: _categoryId,
+        frequency: _frequency,
+        startDate: _startDate,
+        nextDueDate: _nextDueDate,
+        isActive: _isActive,
+        autoLog: _autoLog,
+        note: _noteController.text.trim().isEmpty ? null : _noteController.text.trim(),
+        createdAt: widget.existing?.createdAt ?? now,
+        updatedAt: now,
+      );
 
-    if (widget.existing == null) {
-      await ref.read(recurringProvider.notifier).addItem(model);
-    } else {
-      await ref.read(recurringProvider.notifier).updateItem(model);
+      if (widget.existing == null) {
+        await ref.read(recurringProvider.notifier).addItem(model);
+      } else {
+        await ref.read(recurringProvider.notifier).updateItem(model);
+      }
+      if (mounted) Navigator.pop(context);
+    } finally {
+      if (mounted) setState(() => _saving = false);
     }
-    if (mounted) Navigator.pop(context);
   }
 
   @override
@@ -542,19 +562,26 @@ class _RecurringEditorSheetState extends ConsumerState<_RecurringEditorSheet> {
                   style: TextStyle(
                     color: p.textPrimary,
                     fontSize: 18,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 const Spacer(),
                 if (widget.existing != null)
                   IconButton(
                     icon: Icon(Icons.delete_outline_rounded, color: p.expense),
-                    onPressed: () async {
-                      await ref
-                          .read(recurringProvider.notifier)
-                          .deleteItem(widget.existing!.id);
-                      if (context.mounted) Navigator.pop(context);
-                    },
+                    onPressed: _saving
+                        ? null
+                        : () async {
+                            setState(() => _saving = true);
+                            try {
+                              await ref
+                                  .read(recurringProvider.notifier)
+                                  .deleteItem(widget.existing!.id);
+                              if (context.mounted) Navigator.pop(context);
+                            } finally {
+                              if (mounted) setState(() => _saving = false);
+                            }
+                          },
                   ),
               ],
             ),
@@ -690,17 +717,26 @@ class _RecurringEditorSheetState extends ConsumerState<_RecurringEditorSheet> {
             ),
             const SizedBox(height: 12),
             FilledButton(
-              onPressed: _save,
+              onPressed: _saving ? null : _save,
               style: FilledButton.styleFrom(
                 backgroundColor: p.accent,
                 foregroundColor: p.onAccent,
                 padding: const EdgeInsets.symmetric(vertical: 15),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
-              child: Text(
-                widget.existing == null ? 'Save Recurring Item' : 'Update Recurring Item',
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-              ),
+              child: _saving
+                  ? SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: p.onAccent,
+                      ),
+                    )
+                  : Text(
+                      widget.existing == null ? 'Save recurring item' : 'Update recurring item',
+                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                    ),
             ),
           ],
         ),
@@ -744,7 +780,7 @@ class _SegmentChoice extends StatelessWidget {
           style: TextStyle(
             color: selected ? selectedColor : p.textSecondary,
             fontSize: 13,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),

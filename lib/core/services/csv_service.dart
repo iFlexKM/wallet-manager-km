@@ -215,8 +215,12 @@ class CsvService {
           updatedAt: DateTime.now(),
         );
 
+        final hasExplicitId = rawId.isNotEmpty;
         final signature = _signatureFor(candidate);
-        if (existingIds.contains(candidate.id) || existingSignatures.contains(signature)) {
+        final isDuplicate = hasExplicitId
+            ? existingIds.contains(candidate.id)
+            : existingSignatures.contains(signature);
+        if (isDuplicate) {
           skipped++;
           continue;
         }

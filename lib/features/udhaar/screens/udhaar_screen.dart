@@ -81,7 +81,7 @@ class _UdhaarScreenState extends ConsumerState<UdhaarScreen>
         icon: const Icon(Icons.add_rounded),
         label: Text(
           currentType == UdhaarType.lent ? 'Add Lent' : 'Add Borrowed',
-          style: const TextStyle(fontWeight: FontWeight.w700),
+          style: const TextStyle(fontWeight: FontWeight.w600),
         ),
       ),
       body: RefreshIndicator(
@@ -103,7 +103,7 @@ class _UdhaarScreenState extends ConsumerState<UdhaarScreen>
                           style: TextStyle(
                             color: p.textSecondary,
                             fontSize: 10,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                             letterSpacing: 0.6,
                           ),
                         ),
@@ -113,7 +113,7 @@ class _UdhaarScreenState extends ConsumerState<UdhaarScreen>
                           style: TextStyle(
                             color: p.income,
                             fontSize: 18,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ],
@@ -132,7 +132,7 @@ class _UdhaarScreenState extends ConsumerState<UdhaarScreen>
                           style: TextStyle(
                             color: p.textSecondary,
                             fontSize: 10,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                             letterSpacing: 0.6,
                           ),
                         ),
@@ -142,7 +142,7 @@ class _UdhaarScreenState extends ConsumerState<UdhaarScreen>
                           style: TextStyle(
                             color: p.expense,
                             fontSize: 18,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ],
@@ -229,15 +229,17 @@ class _UdhaarScreenState extends ConsumerState<UdhaarScreen>
     final accounts = ref.read(accountsProvider).accounts;
     bool recordInLedger = accounts.isNotEmpty;
     String? selectedAccountId = accounts.isNotEmpty ? accounts.first.id : null;
+    bool isSaving = false;
 
     showDialog(
       context: context,
+      barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) {
           final p = ctx.palette;
           final isReceiving = entry.type == UdhaarType.lent;
           return AlertDialog(
-            title: const Text('Mark as Settled?'),
+            title: const Text('Mark as settled?'),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -256,7 +258,7 @@ class _UdhaarScreenState extends ConsumerState<UdhaarScreen>
                       'Also record in ledger',
                       style: TextStyle(
                         color: p.textPrimary,
-                        fontSize: 14,
+                        fontSize: 15,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -264,10 +266,12 @@ class _UdhaarScreenState extends ConsumerState<UdhaarScreen>
                       isReceiving
                           ? 'Adds an income entry to selected account'
                           : 'Adds an expense entry to selected account',
-                      style: TextStyle(color: p.textSecondary, fontSize: 12),
+                      style: TextStyle(color: p.textSecondary, fontSize: 13),
                     ),
                     value: recordInLedger,
-                    onChanged: (v) => setDialogState(() => recordInLedger = v),
+                    onChanged: isSaving
+                        ? null
+                        : (v) => setDialogState(() => recordInLedger = v),
                   ),
                   if (recordInLedger) ...[
                     const SizedBox(height: 8),
@@ -277,7 +281,9 @@ class _UdhaarScreenState extends ConsumerState<UdhaarScreen>
                       items: accounts
                           .map((a) => DropdownMenuItem(value: a.id, child: Text(a.name)))
                           .toList(),
-                      onChanged: (v) => setDialogState(() => selectedAccountId = v),
+                      onChanged: isSaving
+                          ? null
+                          : (v) => setDialogState(() => selectedAccountId = v),
                     ),
                   ],
                 ],
@@ -285,24 +291,42 @@ class _UdhaarScreenState extends ConsumerState<UdhaarScreen>
             ),
             actions: [
               TextButton(
-                onPressed: () => Navigator.pop(ctx),
+                onPressed: isSaving ? null : () => Navigator.pop(ctx),
                 child: Text('Cancel', style: TextStyle(color: p.textSecondary)),
               ),
               FilledButton(
                 style: FilledButton.styleFrom(
                   backgroundColor: p.income,
-                  foregroundColor: Colors.white,
+                  foregroundColor: p.onAccent,
                 ),
-                onPressed: () async {
-                  HapticFeedback.mediumImpact();
-                  await ref.read(udhaarProvider.notifier).markSettled(
-                        entry: entry,
-                        recordInLedger: recordInLedger,
-                        accountId: selectedAccountId,
-                      );
-                  if (ctx.mounted) Navigator.pop(ctx);
-                },
-                child: const Text('Mark Settled'),
+                onPressed: isSaving
+                    ? null
+                    : () async {
+                        setDialogState(() => isSaving = true);
+                        try {
+                          HapticFeedback.mediumImpact();
+                          await ref.read(udhaarProvider.notifier).markSettled(
+                                entry: entry,
+                                recordInLedger: recordInLedger,
+                                accountId: selectedAccountId,
+                              );
+                          if (ctx.mounted) Navigator.pop(ctx);
+                        } catch (e) {
+                          if (ctx.mounted) {
+                            setDialogState(() => isSaving = false);
+                            ScaffoldMessenger.of(ctx).showSnackBar(
+                              SnackBar(content: Text('Could not settle entry: $e')),
+                            );
+                          }
+                        }
+                      },
+                child: isSaving
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Text('Mark settled'),
               ),
             ],
           );
@@ -341,7 +365,7 @@ class _FilterPill extends StatelessWidget {
           style: TextStyle(
             color: selected ? p.onAccent : p.textSecondary,
             fontSize: 12,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),
@@ -390,7 +414,7 @@ class _UdhaarCard extends StatelessWidget {
                         : '?',
                     style: TextStyle(
                       color: tone,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       fontSize: 15,
                     ),
                   ),
@@ -405,7 +429,7 @@ class _UdhaarCard extends StatelessWidget {
                         style: TextStyle(
                           color: entry.isSettled ? p.textSecondary : p.textPrimary,
                           fontSize: 15,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           decoration:
                               entry.isSettled ? TextDecoration.lineThrough : null,
                         ),
@@ -426,7 +450,7 @@ class _UdhaarCard extends StatelessWidget {
                   style: TextStyle(
                     color: tone,
                     fontSize: 16,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
@@ -453,7 +477,7 @@ class _UdhaarCard extends StatelessWidget {
                           ? p.textSecondary
                           : (entry.isOverdue ? p.expense : p.accent),
                       fontSize: 11,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -473,7 +497,7 @@ class _UdhaarCard extends StatelessWidget {
                     icon: const Icon(Icons.check_circle_outline_rounded, size: 15),
                     label: const Text(
                       'Mark Settled',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                     ),
                   ),
               ],
@@ -505,6 +529,7 @@ class _UdhaarEditorSheetState extends ConsumerState<_UdhaarEditorSheet> {
   late UdhaarType _type;
   DateTime _date = DateTime.now();
   DateTime? _dueDate;
+  bool _saving = false;
 
   @override
   void initState() {
@@ -530,6 +555,7 @@ class _UdhaarEditorSheetState extends ConsumerState<_UdhaarEditorSheet> {
   }
 
   Future<void> _save() async {
+    if (_saving) return;
     final name = _nameCtrl.text.trim();
     final amount = double.tryParse(_amountCtrl.text.trim());
     if (name.isEmpty || amount == null || amount <= 0) {
@@ -539,28 +565,33 @@ class _UdhaarEditorSheetState extends ConsumerState<_UdhaarEditorSheet> {
       return;
     }
 
-    final now = DateTime.now();
-    final entry = UdhaarModel(
-      id: widget.existing?.id ?? const Uuid().v4(),
-      type: _type,
-      personName: name,
-      amount: amount,
-      date: _date,
-      dueDate: _dueDate,
-      note: _noteCtrl.text.trim().isEmpty ? null : _noteCtrl.text.trim(),
-      status: widget.existing?.status ?? UdhaarStatus.pending,
-      settledAt: widget.existing?.settledAt,
-      linkedTransactionId: widget.existing?.linkedTransactionId,
-      createdAt: widget.existing?.createdAt ?? now,
-      updatedAt: now,
-    );
+    setState(() => _saving = true);
+    try {
+      final now = DateTime.now();
+      final entry = UdhaarModel(
+        id: widget.existing?.id ?? const Uuid().v4(),
+        type: _type,
+        personName: name,
+        amount: amount,
+        date: _date,
+        dueDate: _dueDate,
+        note: _noteCtrl.text.trim().isEmpty ? null : _noteCtrl.text.trim(),
+        status: widget.existing?.status ?? UdhaarStatus.pending,
+        settledAt: widget.existing?.settledAt,
+        linkedTransactionId: widget.existing?.linkedTransactionId,
+        createdAt: widget.existing?.createdAt ?? now,
+        updatedAt: now,
+      );
 
-    if (widget.existing == null) {
-      await ref.read(udhaarProvider.notifier).addEntry(entry);
-    } else {
-      await ref.read(udhaarProvider.notifier).updateEntry(entry);
+      if (widget.existing == null) {
+        await ref.read(udhaarProvider.notifier).addEntry(entry);
+      } else {
+        await ref.read(udhaarProvider.notifier).updateEntry(entry);
+      }
+      if (mounted) Navigator.pop(context);
+    } finally {
+      if (mounted) setState(() => _saving = false);
     }
-    if (mounted) Navigator.pop(context);
   }
 
   @override
@@ -601,19 +632,26 @@ class _UdhaarEditorSheetState extends ConsumerState<_UdhaarEditorSheet> {
                   style: TextStyle(
                     color: p.textPrimary,
                     fontSize: 18,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 const Spacer(),
                 if (widget.existing != null)
                   IconButton(
                     icon: Icon(Icons.delete_outline_rounded, color: p.expense),
-                    onPressed: () async {
-                      await ref
-                          .read(udhaarProvider.notifier)
-                          .deleteEntry(widget.existing!.id);
-                      if (context.mounted) Navigator.pop(context);
-                    },
+                    onPressed: _saving
+                        ? null
+                        : () async {
+                            setState(() => _saving = true);
+                            try {
+                              await ref
+                                  .read(udhaarProvider.notifier)
+                                  .deleteEntry(widget.existing!.id);
+                              if (context.mounted) Navigator.pop(context);
+                            } finally {
+                              if (mounted) setState(() => _saving = false);
+                            }
+                          },
                   ),
               ],
             ),
@@ -709,17 +747,26 @@ class _UdhaarEditorSheetState extends ConsumerState<_UdhaarEditorSheet> {
             ),
             const SizedBox(height: 20),
             FilledButton(
-              onPressed: _save,
+              onPressed: _saving ? null : _save,
               style: FilledButton.styleFrom(
                 backgroundColor: p.accent,
                 foregroundColor: p.onAccent,
                 padding: const EdgeInsets.symmetric(vertical: 15),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
-              child: Text(
-                widget.existing == null ? 'Save Entry' : 'Update Entry',
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-              ),
+              child: _saving
+                  ? SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: p.onAccent,
+                      ),
+                    )
+                  : Text(
+                      widget.existing == null ? 'Save entry' : 'Update entry',
+                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                    ),
             ),
           ],
         ),
@@ -761,7 +808,7 @@ class _TypeBtn extends StatelessWidget {
           style: TextStyle(
             color: selected ? color : p.textSecondary,
             fontSize: 12,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),

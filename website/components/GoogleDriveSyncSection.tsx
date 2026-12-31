@@ -27,13 +27,17 @@ export default function GoogleDriveSyncSection() {
               Your backups, in your own hidden Drive vault.
             </h2>
             <p className="text-[#4B4B4B] dark:text-[#B8B4A8] text-base leading-relaxed mb-6 font-medium">
-              Wallet Manager stores your SQLite backup directly inside your
-              personal Google Drive{" "}
+              Wallet Manager backs up your SQLite database and receipt photos as
+              a{" "}
+              <code className="bg-[#FFE55C] text-[#111111] border border-[#111111] px-1.5 py-0.5 rounded font-mono text-xs font-bold">
+                .wmbak
+              </code>{" "}
+              archive inside your personal Google Drive{" "}
               <code className="bg-[#FFE55C] text-[#111111] border border-[#111111] px-1.5 py-0.5 rounded font-mono text-xs font-bold">
                 appDataFolder
               </code>{" "}
-              over encrypted HTTPS—completely isolated from other apps and
-              without any intermediary servers.
+              over HTTPS—with no intermediary servers. Legacy{" "}
+              <code>.sqlite</code> backups still restore.
             </p>
 
             <div className="space-y-3 text-sm font-bold text-[#111111] dark:text-[#F5F2E8]">
@@ -43,7 +47,7 @@ export default function GoogleDriveSyncSection() {
               </div>
               <div className="flex items-center gap-3">
                 <Lock className="w-5 h-5 flex-shrink-0" />
-                <span>Atomic SQLite verification &amp; rollback on restore</span>
+                <span>Schema version checks &amp; rollback on restore</span>
               </div>
               <div className="flex items-center gap-3">
                 <Database className="w-5 h-5 text-[#0F7A4D] dark:text-[#69C9A0] flex-shrink-0" />

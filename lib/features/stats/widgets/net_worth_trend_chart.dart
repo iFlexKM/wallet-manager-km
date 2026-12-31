@@ -99,7 +99,7 @@ class NetWorthTrendChart extends StatelessWidget {
             style: TextStyle(
               color: p.textPrimary,
               fontSize: 14,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 14),
@@ -120,7 +120,7 @@ class NetWorthTrendChart extends StatelessWidget {
                   style: TextStyle(
                     color: p.textPrimary,
                     fontSize: 13.5,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -178,7 +178,7 @@ class NetWorthTrendChart extends StatelessWidget {
               style: TextStyle(
                 color: p.textPrimary,
                 fontSize: 14,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
             Container(
@@ -192,7 +192,7 @@ class NetWorthTrendChart extends StatelessWidget {
                 style: TextStyle(
                   color: isRising ? p.income : p.expense,
                   fontSize: 11,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -253,18 +253,7 @@ class NetWorthTrendChart extends StatelessWidget {
                   barWidth: 2.5,
                   isStrokeCapRound: true,
                   dotData: const FlDotData(show: true),
-                  belowBarData: BarAreaData(
-                    show: true,
-                    gradient: LinearGradient(
-                      colors: [
-                        (isRising ? p.income : p.expense)
-                            .withValues(alpha: p.isDark ? 0.24 : 0.14),
-                        (isRising ? p.income : p.expense).withValues(alpha: 0.0),
-                      ],
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                    ),
-                  ),
+                  belowBarData: BarAreaData(show: false),
                 ),
               ],
             ),

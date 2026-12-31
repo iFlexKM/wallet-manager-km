@@ -3,44 +3,35 @@ import 'package:flutter/services.dart';
 import 'app_colors.dart';
 import 'app_theme.dart';
 
-/// Pastel-Bento / Neo-Brutalist Zine color tokens.
+/// Quiet Ledger compatibility aliases mapped away from neo-brutalist styling.
+/// No thick borders, hard shadows, pastel blocks, stickers, blur, or gradients.
 class NeoColors {
-  // Light Mode Showcase
-  static const Color paperCream = Color(0xFFFFFDF4);
-  static const Color inkBlack = Color(0xFF111111);
-  static const Color surfaceWhite = Color(0xFFFFFFFF);
-  static const Color mustard = Color(0xFFFFE55C);
-  static const Color mint = Color(0xFFB8E8D2);
-  static const Color coral = Color(0xFFFFB7B2);
-  static const Color lavender = Color(0xFFD6C7FF);
-  static const Color peach = Color(0xFFFFEBB2);
+  static const Color paperCream = AppColors.lightBackground;
+  static const Color inkBlack = AppColors.textPrimaryLight;
+  static const Color surfaceWhite = AppColors.lightCard;
+  static const Color mustard = AppColors.accentLight;
+  static const Color mint = AppColors.incomeLight;
+  static const Color coral = AppColors.expenseLight;
+  static const Color lavender = AppColors.transferLight;
+  static const Color peach = AppColors.warningLight;
 
-  // Dark Mode Adaptation
-  static const Color darkBg = Color(0xFF141414);
-  static const Color darkCard = Color(0xFF1F1F1F);
-  static const Color darkInk = Color(0xFFF5F2E8);
-  static const Color darkMustard = Color(0xFFD8BE3D);
-  static const Color darkMint = Color(0xFF285944);
-  static const Color darkCoral = Color(0xFF6B2D2A);
-  static const Color darkLavender = Color(0xFF3E3166);
-  static const Color darkPeach = Color(0xFF5C4B21);
+  static const Color darkBg = AppColors.darkBackground;
+  static const Color darkCard = AppColors.darkCard;
+  static const Color darkInk = AppColors.textPrimaryDark;
+  static const Color darkMustard = AppColors.accentDark;
+  static const Color darkMint = AppColors.incomeDim;
+  static const Color darkCoral = AppColors.expenseDim;
+  static const Color darkLavender = AppColors.transferDim;
+  static const Color darkPeach = AppColors.warningDim;
 
-  static Color inkFor(BuildContext context) =>
-      context.palette.isDark ? darkInk : inkBlack;
-
-  static Color cardFor(BuildContext context, Color lightPastel, Color darkPastel) =>
-      context.palette.isDark ? darkPastel : lightPastel;
-
-  static Color shadowFor(BuildContext context) =>
-      context.palette.isDark ? const Color(0xFF000000) : inkBlack;
-
-  static double borderWidthFor(BuildContext context, {bool heavy = true}) =>
-      context.palette.isDark ? 1.5 : (heavy ? 2.0 : 1.5);
+  static Color inkFor(BuildContext context) => context.palette.border;
+  static Color cardFor(BuildContext context, Color light, Color dark) =>
+      context.palette.card;
+  static Color shadowFor(BuildContext context) => Colors.transparent;
+  static double borderWidthFor(BuildContext context, {bool heavy = false}) => 1.0;
 }
 
-/// Neo-Brutalist Pastel Bento card with 2px solid ink border and zero-blur
-/// hard drop shadow (`offset(3, 3)`). Supports tactile press translation when [onTap] is provided.
-class NeoBentoCard extends StatefulWidget {
+class NeoBentoCard extends StatelessWidget {
   final Widget child;
   final Color? backgroundColor;
   final EdgeInsetsGeometry? padding;
@@ -56,73 +47,48 @@ class NeoBentoCard extends StatefulWidget {
     this.backgroundColor,
     this.padding,
     this.margin,
-    this.borderRadius = 16,
+    this.borderRadius = AppSpacing.cardRadius,
     this.onTap,
-    this.shadowOffset = const Offset(3, 3),
+    this.shadowOffset = Offset.zero,
     this.borderWidth,
   });
 
   @override
-  State<NeoBentoCard> createState() => _NeoBentoCardState();
-}
-
-class _NeoBentoCardState extends State<NeoBentoCard> {
-  bool _pressed = false;
-
-  @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final ink = NeoColors.inkFor(context);
-    final bg = widget.backgroundColor ?? p.card;
-    final bw = widget.borderWidth ?? NeoColors.borderWidthFor(context, heavy: true);
-    final effectiveOffset = _pressed ? Offset.zero : widget.shadowOffset;
-    final translate = _pressed && widget.onTap != null
-        ? const Offset(2, 2)
-        : Offset.zero;
-
-    final card = AnimatedContainer(
-      duration: const Duration(milliseconds: 90),
-      curve: Curves.easeOut,
-      transform: Matrix4.translationValues(translate.dx, translate.dy, 0),
-      padding: widget.padding ?? const EdgeInsets.all(AppSpacing.md),
+    final content = Container(
+      padding: padding ?? const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(widget.borderRadius),
-        border: Border.all(color: ink, width: bw),
-        boxShadow: [
-          BoxShadow(
-            color: NeoColors.shadowFor(context),
-            offset: effectiveOffset,
-            blurRadius: 0,
-            spreadRadius: 0,
-          ),
-        ],
+        color: backgroundColor ?? p.card,
+        borderRadius: BorderRadius.circular(borderRadius),
+        border: Border.all(color: p.border, width: 1),
       ),
-      child: widget.child,
+      child: child,
     );
 
-    if (widget.onTap == null) {
-      return Container(margin: widget.margin, child: card);
+    if (onTap == null) {
+      return Container(margin: margin, child: content);
     }
 
     return Container(
-      margin: widget.margin,
-      child: GestureDetector(
-        onTapDown: (_) => setState(() => _pressed = true),
-        onTapUp: (_) => setState(() => _pressed = false),
-        onTapCancel: () => setState(() => _pressed = false),
-        onTap: () {
-          HapticFeedback.selectionClick();
-          widget.onTap?.call();
-        },
-        child: card,
+      margin: margin,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(borderRadius),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(borderRadius),
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onTap?.call();
+          },
+          child: content,
+        ),
       ),
     );
   }
 }
 
-/// Tactile Neo-Brutalist button with 12px radius, solid ink border, and hard 2px shadow.
-class NeoButton extends StatefulWidget {
+class NeoButton extends StatelessWidget {
   final Widget child;
   final VoidCallback? onPressed;
   final Color? backgroundColor;
@@ -135,64 +101,49 @@ class NeoButton extends StatefulWidget {
     required this.onPressed,
     this.backgroundColor,
     this.padding,
-    this.borderRadius = 12,
+    this.borderRadius = AppSpacing.buttonRadius,
   });
-
-  @override
-  State<NeoButton> createState() => _NeoButtonState();
-}
-
-class _NeoButtonState extends State<NeoButton> {
-  bool _pressed = false;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final ink = NeoColors.inkFor(context);
-    final bg = widget.backgroundColor ?? NeoColors.cardFor(context, NeoColors.mustard, NeoColors.darkMustard);
-    final offset = _pressed ? Offset.zero : const Offset(2, 2);
-    final translate = _pressed ? const Offset(2, 2) : Offset.zero;
+    final enabled = onPressed != null;
 
-    return GestureDetector(
-      onTapDown: widget.onPressed == null ? null : (_) => setState(() => _pressed = true),
-      onTapUp: widget.onPressed == null ? null : (_) => setState(() => _pressed = false),
-      onTapCancel: () => setState(() => _pressed = false),
-      onTap: widget.onPressed == null
-          ? null
-          : () {
-              HapticFeedback.lightImpact();
-              widget.onPressed?.call();
-            },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 90),
-        transform: Matrix4.translationValues(translate.dx, translate.dy, 0),
-        padding: widget.padding ??
-            const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
-            ),
-        decoration: BoxDecoration(
-          color: widget.onPressed == null ? p.surfaceSubtle : bg,
-          borderRadius: BorderRadius.circular(widget.borderRadius),
-          border: Border.all(
-            color: ink,
-            width: NeoColors.borderWidthFor(context, heavy: false),
+    return Material(
+      color: enabled ? (backgroundColor ?? p.accent) : p.surfaceSubtle,
+      borderRadius: BorderRadius.circular(borderRadius),
+      child: InkWell(
+        onTap: enabled
+            ? () {
+                HapticFeedback.selectionClick();
+                onPressed?.call();
+              }
+            : null,
+        borderRadius: BorderRadius.circular(borderRadius),
+        child: Container(
+          constraints: const BoxConstraints(
+            minHeight: AppSpacing.minTouchTarget,
+            minWidth: AppSpacing.minTouchTarget,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: NeoColors.shadowFor(context),
-              offset: offset,
-              blurRadius: 0,
-            ),
-          ],
+          padding: padding ??
+              const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
+              ),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(borderRadius),
+            border: backgroundColor == null && enabled
+                ? null
+                : Border.all(color: p.border, width: 1),
+          ),
+          child: child,
         ),
-        child: widget.child,
       ),
     );
   }
 }
 
-/// Sticker-style pill badge (999px radius, 1.5px ink border).
 class NeoBadge extends StatelessWidget {
   final String label;
   final Color? backgroundColor;
@@ -212,39 +163,39 @@ class NeoBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final ink = NeoColors.inkFor(context);
-    final bg = backgroundColor ?? p.card;
-    final fg = textColor ?? p.textPrimary;
+    final bg = backgroundColor ?? p.surfaceSubtle;
+    final fg = textColor ?? p.textSecondary;
 
     final badge = Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
+        horizontal: 10,
         vertical: AppSpacing.xs,
       ),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: ink, width: 1.5),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: p.border, width: 1),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 13, color: fg),
+            Icon(icon, size: 14, color: fg),
             const SizedBox(width: AppSpacing.xs),
           ],
           Text(
             label,
-            style: AppTypography.caption(
-              fg,
-              weight: FontWeight.w700,
-            ),
+            style: AppTypography.caption(fg, weight: FontWeight.w500),
           ),
         ],
       ),
     );
 
     if (onTap == null) return badge;
-    return GestureDetector(onTap: onTap, child: badge);
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: badge,
+    );
   }
 }

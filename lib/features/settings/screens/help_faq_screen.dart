@@ -16,7 +16,7 @@ class HelpFaqScreen extends StatelessWidget {
     _FaqEntry(
       question: 'Is my data stored online or offline?',
       answer:
-          'Wallet Manager is offline-first. All your accounts, transactions, budgets, recurring bills, savings goals, Udhaar entries, and receipt photos are stored locally in an encrypted-ready SQLite database on your device. Signing in or using Google Drive backup is completely optional.',
+          'Wallet Manager is offline-first. Your accounts, transactions, budgets, recurring bills, savings goals, udhaar entries, and receipt photos are stored locally in a private SQLite database on your device. Signing in with Firebase Auth or backing up to Google Drive is completely optional.',
     ),
     _FaqEntry(
       question: 'How do Google Drive backups work?',
@@ -73,7 +73,7 @@ class HelpFaqScreen extends StatelessWidget {
                   style: TextStyle(
                     color: p.textPrimary,
                     fontSize: 14.5,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 children: [

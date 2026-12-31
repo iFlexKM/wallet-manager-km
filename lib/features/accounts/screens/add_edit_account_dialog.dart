@@ -27,6 +27,7 @@ class _AddEditAccountDialogState extends ConsumerState<AddEditAccountDialog> {
   late TextEditingController _balanceController;
   late AccountGroup _selectedGroup;
   late bool _includeInNetWorth;
+  bool _saving = false;
 
   @override
   void initState() {
@@ -47,6 +48,7 @@ class _AddEditAccountDialogState extends ConsumerState<AddEditAccountDialog> {
   }
 
   Future<void> _save() async {
+    if (_saving) return;
     final name = _nameController.text.trim();
     if (name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -54,6 +56,7 @@ class _AddEditAccountDialogState extends ConsumerState<AddEditAccountDialog> {
       );
       return;
     }
+    setState(() => _saving = true);
     final balance = double.tryParse(_balanceController.text.trim()) ?? 0.0;
     final now = DateTime.now();
     try {
@@ -96,6 +99,8 @@ class _AddEditAccountDialogState extends ConsumerState<AddEditAccountDialog> {
           SnackBar(content: Text('Failed to save account: $e')),
         );
       }
+    } finally {
+      if (mounted) setState(() => _saving = false);
     }
   }
 
@@ -136,7 +141,7 @@ class _AddEditAccountDialogState extends ConsumerState<AddEditAccountDialog> {
     return AlertDialog(
       title: Text(
         isEditing ? 'Edit Account' : 'Add New Account',
-        style: TextStyle(color: p.textPrimary, fontSize: 17, fontWeight: FontWeight.w700),
+        style: TextStyle(color: p.textPrimary, fontSize: 17, fontWeight: FontWeight.w600),
       ),
       content: SingleChildScrollView(
         child: Column(
@@ -193,11 +198,11 @@ class _AddEditAccountDialogState extends ConsumerState<AddEditAccountDialog> {
       actions: [
         if (isEditing)
           TextButton(
-            onPressed: _delete,
+            onPressed: _saving ? null : _delete,
             child: Text('Delete', style: TextStyle(color: p.expense)),
           ),
         TextButton(
-          onPressed: () => Navigator.pop(context),
+          onPressed: _saving ? null : () => Navigator.pop(context),
           child: Text('Cancel', style: TextStyle(color: p.textSecondary)),
         ),
         FilledButton(
@@ -205,8 +210,14 @@ class _AddEditAccountDialogState extends ConsumerState<AddEditAccountDialog> {
             backgroundColor: p.accent,
             foregroundColor: p.onAccent,
           ),
-          onPressed: _save,
-          child: const Text('Save', style: TextStyle(fontWeight: FontWeight.w700)),
+          onPressed: _saving ? null : _save,
+          child: _saving
+              ? SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2, color: p.onAccent),
+                )
+              : const Text('Save', style: TextStyle(fontWeight: FontWeight.w600)),
         ),
       ],
     );
@@ -278,7 +289,7 @@ class _AdjustBalanceDialogState extends ConsumerState<AdjustBalanceDialog> {
     return AlertDialog(
       title: Text(
         'Adjust Balance: ${widget.account.name}',
-        style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.w700),
+        style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.w600),
       ),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -290,7 +301,7 @@ class _AdjustBalanceDialogState extends ConsumerState<AdjustBalanceDialog> {
               Text('Current Balance:', style: TextStyle(color: p.textSecondary, fontSize: 13)),
               Text(
                 CurrencyFormatter.format(widget.account.balance),
-                style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.w700),
+                style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.w600),
               ),
             ],
           ),
@@ -299,7 +310,7 @@ class _AdjustBalanceDialogState extends ConsumerState<AdjustBalanceDialog> {
             controller: _balanceController,
             keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
             decoration: const InputDecoration(labelText: 'New Actual Balance'),
-            style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.w700),
+            style: TextStyle(color: p.textPrimary, fontSize: 16, fontWeight: FontWeight.w600),
             onChanged: _calculateDiff,
           ),
           const SizedBox(height: 10),
@@ -315,7 +326,7 @@ class _AdjustBalanceDialogState extends ConsumerState<AdjustBalanceDialog> {
                   color: _diff > 0
                       ? p.income
                       : (_diff < 0 ? p.expense : p.textSecondary),
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   fontSize: 13,
                 ),
               ),
@@ -340,7 +351,7 @@ class _AdjustBalanceDialogState extends ConsumerState<AdjustBalanceDialog> {
             foregroundColor: p.onAccent,
           ),
           onPressed: _applyAdjustment,
-          child: const Text('Apply', style: TextStyle(fontWeight: FontWeight.w700)),
+          child: const Text('Apply', style: TextStyle(fontWeight: FontWeight.w600)),
         ),
       ],
     );

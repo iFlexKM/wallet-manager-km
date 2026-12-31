@@ -39,7 +39,7 @@ class SavingsGoalsScreen extends ConsumerWidget {
         backgroundColor: p.accent,
         foregroundColor: p.onAccent,
         icon: const Icon(Icons.add_rounded),
-        label: const Text('New Goal', style: TextStyle(fontWeight: FontWeight.w700)),
+        label: const Text('New Goal', style: TextStyle(fontWeight: FontWeight.w600)),
       ),
       body: RefreshIndicator(
         color: p.accent,
@@ -71,7 +71,7 @@ class SavingsGoalsScreen extends ConsumerWidget {
                           style: TextStyle(
                             color: p.textSecondary,
                             fontSize: 11,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                             letterSpacing: 0.6,
                           ),
                         ),
@@ -84,7 +84,7 @@ class SavingsGoalsScreen extends ConsumerWidget {
                               style: TextStyle(
                                 color: p.textPrimary,
                                 fontSize: 26,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w600,
                                 letterSpacing: -0.7,
                               ),
                             ),
@@ -158,65 +158,95 @@ class SavingsGoalsScreen extends ConsumerWidget {
     SavingsGoalModel goal,
     String currency,
   ) {
-    final p = context.palette;
     final ctrl = TextEditingController();
+    bool isSaving = false;
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text('Add to ${goal.title}'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'Remaining: ${CurrencyFormatter.format(goal.remainingAmount, symbol: currency)}',
-              style: TextStyle(color: p.textSecondary, fontSize: 13),
+      barrierDismissible: false,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) {
+          final p = ctx.palette;
+          return AlertDialog(
+            title: Text('Add to ${goal.title}'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Remaining: ${CurrencyFormatter.format(goal.remainingAmount, symbol: currency)}',
+                  style: TextStyle(color: p.textSecondary, fontSize: 13),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: ctrl,
+                  autofocus: true,
+                  enabled: !isSaving,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(
+                    labelText: 'Contribution amount ($currency)',
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  children: [500, 1000, 2500, 5000]
+                      .map(
+                        (amt) => ActionChip(
+                          label: Text('+$currency$amt', style: const TextStyle(fontSize: 13)),
+                          onPressed: isSaving ? null : () => ctrl.text = amt.toString(),
+                        ),
+                      )
+                      .toList(),
+                ),
+              ],
             ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: ctrl,
-              autofocus: true,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: InputDecoration(
-                labelText: 'Contribution amount ($currency)',
+            actions: [
+              TextButton(
+                onPressed: isSaving ? null : () => Navigator.pop(ctx),
+                child: Text('Cancel', style: TextStyle(color: p.textSecondary)),
               ),
-            ),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              children: [500, 1000, 2500, 5000]
-                  .map(
-                    (amt) => ActionChip(
-                      label: Text('+$currency$amt', style: const TextStyle(fontSize: 12)),
-                      onPressed: () => ctrl.text = amt.toString(),
-                    ),
-                  )
-                  .toList(),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text('Cancel', style: TextStyle(color: p.textSecondary)),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: p.accent,
-              foregroundColor: p.onAccent,
-            ),
-            onPressed: () async {
-              final amount = double.tryParse(ctrl.text.trim());
-              if (amount == null || amount <= 0) return;
-              HapticFeedback.mediumImpact();
-              await ref.read(savingsGoalsProvider.notifier).addContribution(goal.id, amount);
-              if (ctx.mounted) Navigator.pop(ctx);
-            },
-            child: const Text('Add'),
-          ),
-        ],
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: p.accent,
+                  foregroundColor: p.onAccent,
+                ),
+                onPressed: isSaving
+                    ? null
+                    : () async {
+                        final amount = double.tryParse(ctrl.text.trim());
+                        if (amount == null || amount <= 0) return;
+                        setDialogState(() => isSaving = true);
+                        try {
+                          HapticFeedback.mediumImpact();
+                          await ref
+                              .read(savingsGoalsProvider.notifier)
+                              .addContribution(goal.id, amount);
+                          if (ctx.mounted) Navigator.pop(ctx);
+                        } catch (e) {
+                          if (ctx.mounted) {
+                            setDialogState(() => isSaving = false);
+                            ScaffoldMessenger.of(ctx).showSnackBar(
+                              SnackBar(content: Text('Could not add contribution: $e')),
+                            );
+                          }
+                        }
+                      },
+                child: isSaving
+                    ? SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: p.onAccent,
+                        ),
+                      )
+                    : const Text('Add'),
+              ),
+            ],
+          );
+        },
       ),
-    );
+    ).whenComplete(ctrl.dispose);
   }
 }
 
@@ -271,7 +301,7 @@ class _GoalCard extends StatelessWidget {
                         style: TextStyle(
                           color: p.textPrimary,
                           fontSize: 16,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -286,7 +316,7 @@ class _GoalCard extends StatelessWidget {
                         style: TextStyle(
                           color: goal.isCompleted ? p.income : p.textSecondary,
                           fontSize: 12,
-                          fontWeight: goal.isCompleted ? FontWeight.w700 : FontWeight.w500,
+                          fontWeight: goal.isCompleted ? FontWeight.w600 : FontWeight.w500,
                         ),
                       ),
                     ],
@@ -304,7 +334,7 @@ class _GoalCard extends StatelessWidget {
                     style: TextStyle(
                       color: goal.isCompleted ? p.income : goalColor,
                       fontSize: 12,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -334,7 +364,7 @@ class _GoalCard extends StatelessWidget {
                           text: CurrencyFormatter.format(goal.currentAmount, symbol: currency),
                           style: TextStyle(
                             color: p.textPrimary,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                         TextSpan(
@@ -357,7 +387,7 @@ class _GoalCard extends StatelessWidget {
                   icon: const Icon(Icons.add_rounded, size: 16),
                   label: const Text(
                     'Add',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                   ),
                 ),
               ],
@@ -392,6 +422,7 @@ class _GoalEditorSheetState extends ConsumerState<_GoalEditorSheet> {
   DateTime? _targetDate;
   int _iconCodePoint = IconResolver.goalIcons.first.codePoint;
   int _colorValue = AppColors.amber.toARGB32();
+  bool _saving = false;
 
   @override
   void initState() {
@@ -420,6 +451,7 @@ class _GoalEditorSheetState extends ConsumerState<_GoalEditorSheet> {
   }
 
   Future<void> _save() async {
+    if (_saving) return;
     final title = _titleCtrl.text.trim();
     final target = double.tryParse(_targetCtrl.text.trim());
     final saved = double.tryParse(_savedCtrl.text.trim()) ?? 0;
@@ -429,24 +461,29 @@ class _GoalEditorSheetState extends ConsumerState<_GoalEditorSheet> {
       );
       return;
     }
-    final now = DateTime.now();
-    final goal = SavingsGoalModel(
-      id: widget.existing?.id ?? const Uuid().v4(),
-      title: title,
-      targetAmount: target,
-      currentAmount: saved < 0 ? 0 : saved,
-      targetDate: _targetDate,
-      iconCodePoint: _iconCodePoint,
-      colorValue: _colorValue,
-      createdAt: widget.existing?.createdAt ?? now,
-      updatedAt: now,
-    );
-    if (widget.existing == null) {
-      await ref.read(savingsGoalsProvider.notifier).addGoal(goal);
-    } else {
-      await ref.read(savingsGoalsProvider.notifier).updateGoal(goal);
+    setState(() => _saving = true);
+    try {
+      final now = DateTime.now();
+      final goal = SavingsGoalModel(
+        id: widget.existing?.id ?? const Uuid().v4(),
+        title: title,
+        targetAmount: target,
+        currentAmount: saved < 0 ? 0 : saved,
+        targetDate: _targetDate,
+        iconCodePoint: _iconCodePoint,
+        colorValue: _colorValue,
+        createdAt: widget.existing?.createdAt ?? now,
+        updatedAt: now,
+      );
+      if (widget.existing == null) {
+        await ref.read(savingsGoalsProvider.notifier).addGoal(goal);
+      } else {
+        await ref.read(savingsGoalsProvider.notifier).updateGoal(goal);
+      }
+      if (mounted) Navigator.pop(context);
+    } finally {
+      if (mounted) setState(() => _saving = false);
     }
-    if (mounted) Navigator.pop(context);
   }
 
   @override
@@ -487,19 +524,26 @@ class _GoalEditorSheetState extends ConsumerState<_GoalEditorSheet> {
                   style: TextStyle(
                     color: p.textPrimary,
                     fontSize: 18,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 const Spacer(),
                 if (widget.existing != null)
                   IconButton(
                     icon: Icon(Icons.delete_outline_rounded, color: p.expense),
-                    onPressed: () async {
-                      await ref
-                          .read(savingsGoalsProvider.notifier)
-                          .deleteGoal(widget.existing!.id);
-                      if (context.mounted) Navigator.pop(context);
-                    },
+                    onPressed: _saving
+                        ? null
+                        : () async {
+                            setState(() => _saving = true);
+                            try {
+                              await ref
+                                  .read(savingsGoalsProvider.notifier)
+                                  .deleteGoal(widget.existing!.id);
+                              if (context.mounted) Navigator.pop(context);
+                            } finally {
+                              if (mounted) setState(() => _saving = false);
+                            }
+                          },
                   ),
               ],
             ),
@@ -557,7 +601,7 @@ class _GoalEditorSheetState extends ConsumerState<_GoalEditorSheet> {
               style: TextStyle(
                 color: p.textSecondary,
                 fontSize: 12,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 8),
@@ -594,7 +638,7 @@ class _GoalEditorSheetState extends ConsumerState<_GoalEditorSheet> {
               style: TextStyle(
                 color: p.textSecondary,
                 fontSize: 12,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 8),
@@ -620,17 +664,26 @@ class _GoalEditorSheetState extends ConsumerState<_GoalEditorSheet> {
             ),
             const SizedBox(height: 20),
             FilledButton(
-              onPressed: _save,
+              onPressed: _saving ? null : _save,
               style: FilledButton.styleFrom(
                 backgroundColor: p.accent,
                 foregroundColor: p.onAccent,
                 padding: const EdgeInsets.symmetric(vertical: 15),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
-              child: Text(
-                widget.existing == null ? 'Create Goal' : 'Update Goal',
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-              ),
+              child: _saving
+                  ? SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: p.onAccent,
+                      ),
+                    )
+                  : Text(
+                      widget.existing == null ? 'Create goal' : 'Update goal',
+                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                    ),
             ),
           ],
         ),

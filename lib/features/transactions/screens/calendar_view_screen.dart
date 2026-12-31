@@ -71,7 +71,7 @@ class _CalendarViewScreenState extends ConsumerState<CalendarViewScreen> {
                     style: TextStyle(
                       color: p.textPrimary,
                       fontSize: 15,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   IconButton(
@@ -99,7 +99,7 @@ class _CalendarViewScreenState extends ConsumerState<CalendarViewScreen> {
                         ? p.expense
                         : (isSat ? p.income : p.textSecondary),
                     fontSize: 11,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               );
@@ -144,7 +144,7 @@ class _CalendarViewScreenState extends ConsumerState<CalendarViewScreen> {
                         style: TextStyle(
                           color: isSelected ? p.textPrimary : p.textSecondary,
                           fontSize: 12,
-                          fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                          fontWeight: isSelected ? FontWeight.w600 : FontWeight.w600,
                         ),
                       ),
                       const Spacer(),
@@ -154,7 +154,7 @@ class _CalendarViewScreenState extends ConsumerState<CalendarViewScreen> {
                           style: TextStyle(
                             color: p.income,
                             fontSize: 8,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       if (exp > 0)
@@ -163,7 +163,7 @@ class _CalendarViewScreenState extends ConsumerState<CalendarViewScreen> {
                           style: TextStyle(
                             color: p.expense,
                             fontSize: 8,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                     ],
@@ -185,7 +185,7 @@ class _CalendarViewScreenState extends ConsumerState<CalendarViewScreen> {
                   style: TextStyle(
                     color: p.textPrimary,
                     fontSize: 14,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 Text(

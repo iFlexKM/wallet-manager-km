@@ -321,4 +321,14 @@ class NotificationService {
       debugPrint('Failed to cancel recurring reminder: $e');
     }
   }
+
+  /// Cancels all scheduled notifications (daily & recurring reminders).
+  Future<void> cancelAllNotifications() async {
+    try {
+      await _notificationsPlugin.cancelAll();
+      debugPrint('All scheduled notifications cancelled');
+    } catch (e) {
+      debugPrint('Failed to cancel all notifications: $e');
+    }
+  }
 }
